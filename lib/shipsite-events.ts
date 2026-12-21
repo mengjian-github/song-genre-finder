@@ -323,6 +323,9 @@ export function pageView(): void {
   try { host = w.document?.referrer ? new URL(w.document.referrer).hostname : ""; } catch { host = ""; }
   const navigation = w.performance?.getEntriesByType?.("navigation")?.[0] as { type?: string } | undefined;
   const first = !(w.__shipsitePageViews > 0);
+  if (first) w.addEventListener?.("shipsite:login-start", () => {
+    if (mayReport()) track("login_start", {}, { kit: true });
+  });
   w.__shipsitePageViews = (w.__shipsitePageViews || 0) + 1;
   if (first && host !== w.location.hostname && navigation?.type !== "reload" && navigation?.type !== "back_forward") {
     props.entrance = true;
