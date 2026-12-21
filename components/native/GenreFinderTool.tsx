@@ -270,7 +270,7 @@ export default function GenreFinderTool({
     <Dropzone
       over={over}
       choose={ui.chooseFile}
-      file={<input ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" aria-label={ui.chooseFileAria} className="gf-file-input" onChange={(e) => chooseFile(e.target.files?.[0] ?? null)} />}
+      file={<input ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" aria-label={ui.chooseFileAria} data-tool-input="audio-file" className="gf-file-input" onChange={(e) => chooseFile(e.target.files?.[0] ?? null)} />}
     >
       <button type="button" className="gf-drop-hit" onClick={() => inputRef.current?.click()}>
         <p className="gf-drop-lead">{over ? ui.dragOver : ui.dropHere}</p>
@@ -290,7 +290,7 @@ export default function GenreFinderTool({
     <PrimaryAction
       hint={file ? undefined : ui.analyzeNotReady}
       aria-disabled={!file || phase === "working"}
-      className="gf-primary"
+      className="gf-primary primary"
       onClick={() => { if (!file) { inputRef.current?.click(); return; } void analyze(); }}
     >
       {phase === "working" ? stageText : ui.analyzeButton}
@@ -308,7 +308,7 @@ export default function GenreFinderTool({
       >
         {drop}
       </div>
-      <div className="gf-run">
+      <div className="gf-run capability-actions">
         {action}
         {phase !== "working" ? <p className="gf-privacy">{ui.privacyLine}</p> : null}
       </div>
@@ -350,7 +350,7 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "result" && result ? (
-        <div className="gf-result" aria-live="polite">
+        <div className="gf-result capability-output" aria-live="polite">
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>
