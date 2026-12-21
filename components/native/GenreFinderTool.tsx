@@ -310,7 +310,7 @@ export default function GenreFinderTool({
       </div>
       <div className="gf-run capability-actions">
         {action}
-        {phase !== "working" ? <p className="gf-privacy">{ui.privacyLine}</p> : null}
+        {phase !== "working" ? <p className="gf-privacy gf-part">{ui.privacyLine}</p> : null}
       </div>
     </>
   );
@@ -320,7 +320,7 @@ export default function GenreFinderTool({
   const status = (
     <>
       {phase === "working" ? (
-        <div className="gf-progress" role="status" aria-live="polite">
+        <div className="gf-progress gf-part" role="status" aria-live="polite">
           <div className="gf-progress-label">{stageText}</div>
           <div
             className="gf-progress-bar"
@@ -336,7 +336,7 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "error" ? (
-        <div className="gf-error" role="alert" data-state="error">
+        <div className="gf-error gf-part" role="alert" data-state="error">
           <p className="gf-error-title">
             {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
               : errorKind === "silent" ? ui.errorSilent
@@ -350,7 +350,7 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "result" && result ? (
-        <div className="gf-result capability-output" aria-live="polite">
+        <div className="gf-result gf-part capability-output" aria-live="polite">
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>
@@ -435,7 +435,7 @@ export default function GenreFinderTool({
           className="gf-workbench"
         >
           {previewUrl ? (
-            <div className="gf-preview">
+            <div className="gf-preview gf-part">
               <button type="button" className="gf-play" onClick={togglePreview} aria-label={playing ? "Pause preview" : "Play preview"} data-playing={playing ? "" : undefined}>
                 {playing ? "❚❚" : "▶"}
               </button>

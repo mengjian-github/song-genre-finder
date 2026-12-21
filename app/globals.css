@@ -103,6 +103,22 @@
    column can hold a result whose own heights (bars, sections) size it, while
    the left keeps the drop zone filling the panel. Inputs align on one edge. */
 .gf-workbench .ss-tool-body { gap: var(--sp-4); }
+
+/* Phone: the workbench stacks, so a tall left column (drop zone, run
+   controls, privacy line) would sit between the start button and the result.
+   Keep the order the tool is used — inputs, start, result, its controls,
+   download — with the result directly under the start button. */
+@media (max-width: 719px) {
+  .gf-workbench .ss-tool-body {
+    display: flex;
+    flex-direction: column;
+  }
+  .gf-workbench .ss-tool-body > * { order: 0; }
+  .gf-workbench .gf-drop-wrap { order: 1; }
+  .gf-workbench .gf-run { order: 2; }
+  .gf-workbench .gf-part { order: 3; }
+  .gf-workbench .gf-preview { order: 4; }
+}
 .gf-workbench .ss-tool-part {
   display: flex; flex-direction: column; gap: var(--sp-3);
   align-items: stretch; justify-content: center; min-width: 0;
@@ -114,6 +130,13 @@
   .gf-workbench .ss-tool-body { grid-template-rows: auto; }
   .gf-workbench .ss-tool-part + .ss-tool-part { border-inline-start: 1px solid var(--gf-line); padding-inline-start: var(--sp-4); }
   .gf-workbench .ss-tool-part:first-child { padding-inline-end: var(--sp-1); }
+}
+
+/* Pricing prose: one measure of 45-75 characters a line. The section blocks
+   default to a 56rem container, which puts body copy at about 20 characters;
+   the plans table and comparison table keep their full width inside .ss-scroll. */
+.pricing-page .home-section {
+  max-inline-size: min(75ch, 100%);
 }
 
 /* --- Drop zone and picked file --- */

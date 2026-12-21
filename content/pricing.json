@@ -20,7 +20,7 @@
         },
         {
           "title": "Pro yearly — two months free",
-          "body": "$7.50/mo, save 17%, billed $90 yearly. Same 150 songs a month, 10 files per run and CSV export as monthly Pro."
+          "body": "$7.50/mo, save 17%, billed $90 yearly. Same monthly Pro allowances and CSV export as the monthly plan."
         },
         {
           "title": "Studio — for catalogs and small teams",
@@ -56,7 +56,7 @@
         "rows": [
           {
             "cells": [
-              "Songs included",
+              "Songs",
               "5 a month",
               "150 a month",
               "600 a month",
@@ -100,9 +100,9 @@
           },
           {
             "cells": [
-              "First-month price for new customers",
+              "Intro price",
               "—",
-              "$4.5, then $9/mo",
+              "Intro pricing",
               "$10, then $20/mo",
               "—"
             ],
@@ -132,7 +132,7 @@
   "faq": [
     {
       "question": "Who gets the first-month price?",
-      "answer": "New customers, on their first purchase only: $4.5 for the first month of Pro and $10 for the first month of Studio. From the second month the regular price applies, and the checkout shows both figures before you pay."
+      "answer": "New customers, on their first purchase only: the intro prices above are $4.5 for the first month of Pro and $10 for the first month of Studio. From the second month the regular price applies, and the checkout shows both figures before you pay."
     },
     {
       "question": "What happens when I cancel?",
@@ -215,7 +215,7 @@
             "name": "Who gets the first-month price?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "New customers, on their first purchase only: $4.5 for the first month of Pro and $10 for the first month of Studio."
+              "text": "New customers, on their first purchase only: the intro prices above apply to Pro and Studio."
             }
           },
           {

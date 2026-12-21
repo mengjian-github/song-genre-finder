@@ -2,7 +2,7 @@
   "title": "Free Song Genre Finder — Analyze Audio in Your Browser",
   "description": "Pick a local audio file and get its genre ranked with a confidence score, evidence, BPM and section changes — analyzed entirely in your browser, never uploaded.",
   "h1": "Song Genre Finder",
-  "heroText": "Pick a song from your computer and Song Genre Finder tells you what it plays as: ranked genres with a confidence score, the evidence behind each call, and how the style shifts section by section. The whole analysis is browser audio processing — your file is decoded and classified on your own device, nothing is uploaded, no account is needed, and your first five songs each month are free.",
+  "heroText": "Pick a song from your computer and Song Genre Finder tells you what it plays as: ranked genres with a confidence score, the evidence behind each call, and how the style shifts section by section. The whole analysis is browser audio processing — your file is decoded and classified on your own device, nothing is uploaded, no account is needed, and the first month of analysis is free.",
   "ctas": [
     {
       "label": "Find my song's genre",
@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "A genre classifier that runs where your files are",
-      "body": "Song Genre Finder decodes your track, samples it at several points and runs genre classification with an open model whose code and weights carry documented commercial rights ([the classifier's published weights](https://huggingface.co/audiomagic/yamnet-onnx) ship under a license that permits commercial use). The free tier is deliberately simple: five songs a month, one file at a time, the same full result a paid run gives. The paid plans add volume, multi-file runs and [batch CSV export](/pricing/)."
+      "body": "Song Genre Finder decodes your track, samples it at several points and runs genre classification with an open model whose code and weights carry documented commercial rights ([the classifier's published weights](https://huggingface.co/audiomagic/yamnet-onnx) ship under a license that permits commercial use). The free tier is deliberately simple: one file at a time, the same full result a paid run gives. The paid plans add volume, multi-file runs and [batch CSV export](/pricing/)."
     },
     {
       "id": "how-to-use",

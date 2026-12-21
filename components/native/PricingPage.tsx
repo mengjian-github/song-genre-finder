@@ -37,7 +37,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       name: "Pro",
       price: "$4.5",
       period: "first month, then $9/mo",
-      terms: "~~$9/mo~~ for new customers, then $9/mo from the second month",
+      terms: "~~$9/mo~~ for new customers",
       features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result", "Confidence, evidence, BPM, energy and section columns"],
       billing: "month",
       featured: true,
@@ -89,8 +89,8 @@ export default function PricingPage({ content }: NativeRouteProps) {
   return (
     <>
       <SiteHeader config={siteConfig} />
-      <main id="main" className="ss-page">
-        <h1>{content.h1}</h1>
+      <main id="main" className="ss-page pricing-page">
+        <h1 className="text-display">{content.h1}</h1>
         <p className="ss-lead lead">{inline(content.heroText)}</p>
         {plans ? (
           <Section id={plans.id} title={plans.title} className="home-section">
