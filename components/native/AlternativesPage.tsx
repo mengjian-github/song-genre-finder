@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { NativeRouteProps } from "./registry";
 import { Cards, Faq, FaqEntry, inline, Section } from "@/components/Layout";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
-import { siteConfig, type Route } from "@/lib/site-config";
+import { siteConfig } from "@/lib/site-config";
 
 type AlternativesSection = {
   id?: string;
@@ -30,7 +30,7 @@ export default function AlternativesPage({ content, route }: NativeRouteProps) {
 
   return (
     <>
-      <SiteHeader config={siteConfig} route={route as Route} />
+      <SiteHeader config={siteConfig} currentPath={route.path} />
       <main id="main" className="alternatives-page ss-page">
         {/* The page head: eyebrow above the H1 (the other content pages carry no eyebrow, so this one's own
             step keeps it out of the title's way), the title and its one-sentence lead on the content line —
