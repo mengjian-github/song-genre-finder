@@ -1,0 +1,48 @@
+/* The layout kit's Tailwind names (platform-owned, rewritten from the template on every build, like app/frame.css).
+   A site gets them with one line in app/globals.css, right after @import "tailwindcss":
+     @import "./frame-theme.css";
+
+   Purely additive: it names the kit's scale beside Tailwind's own and switches nothing off (owner, 2026-12-11: the
+   styling must never vanish). Key Finder and Bank Statement Converter, 2026-12-11: with the earlier reset on, every
+   p-4, max-w-5xl and md: a page still carried styled nothing, so a site was either fully moved or partly broken.
+   Now a site's own geometry and styles always keep working, and there is no half-migrated state. Its names: spacing
+   p-related, gap-group, py-section, px-gutter, m-s, gap-xs-s…; type text-0 to text-5, text-small and text-display /
+   text-title / text-heading / text-lead; widths max-w-content and max-w-feature. Colours stay as the site maps them. */
+@theme inline {
+  --spacing-0: 0px;
+  --spacing-px: 1px;
+  --spacing-3xs: var(--space-3xs);
+  --spacing-2xs: var(--space-2xs);
+  --spacing-xs: var(--space-xs);
+  --spacing-s: var(--space-s);
+  --spacing-m: var(--space-m);
+  --spacing-l: var(--space-l);
+  --spacing-xl: var(--space-xl);
+  --spacing-2xl: var(--space-2xl);
+  --spacing-3xl: var(--space-3xl);
+  --spacing-xs-s: var(--space-xs-s);
+  --spacing-s-m: var(--space-s-m);
+  --spacing-m-l: var(--space-m-l);
+  --spacing-l-xl: var(--space-l-xl);
+  --spacing-xl-2xl: var(--space-xl-2xl);
+  --spacing-s-l: var(--space-s-l);
+  --spacing-related: var(--ss-related);
+  --spacing-group: var(--ss-group);
+  --spacing-section: var(--ss-section);
+  --spacing-gutter: var(--ss-gutter);
+
+  --text-small: var(--step--1);
+  --text-0: var(--step-0);
+  --text-1: var(--step-1);
+  --text-2: var(--step-2);
+  --text-3: var(--step-3);
+  --text-4: var(--step-4);
+  --text-5: var(--step-5);
+  --text-display: var(--step-4);
+  --text-title: var(--step-3);
+  --text-heading: var(--step-1);
+  --text-lead: var(--step-1);
+
+  --container-content: var(--ss-measure);
+  --container-feature: var(--ss-feature);
+}

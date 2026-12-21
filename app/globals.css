@@ -1,0 +1,45 @@
+@import "tailwindcss";
+@import "./frame-theme.css";
+
+/* This site's stylesheet. It is the site's own file: its engineer writes the
+   look here (the :root colour, font, radius and motion values, the base
+   styles, anything else). The geometry is the platform's: app/frame.css
+   (imported first, by app/layout.tsx and components/Layout.tsx) sets the
+   page's lines, the spacing and type scale and the control sizes, and the
+   line above adds its names beside Tailwind's own (p-group, gap-related,
+   text-2, max-w-content; app/frame-theme.css lists them). The block below names Tailwind colour and
+   radius utilities after the site's CSS variables (bg-accent → var(--accent),
+   rounded-control → var(--radius-control), …); a variable the site does not
+   define paints nothing. Rename, extend or delete it as the design needs. */
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-foreground: var(--text);
+  --color-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
+  --color-secondary: var(--secondary);
+  --color-secondary-ink: var(--secondary-ink);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-secondary-line: var(--secondary-line);
+  --color-ok: var(--ok);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --color-ok-ink: var(--ok-ink);
+  --color-warn-ink: var(--warn-ink);
+  --color-bad-ink: var(--bad-ink);
+  --color-ok-soft: var(--ok-soft);
+  --color-warn-soft: var(--warn-soft);
+  --color-bad-soft: var(--bad-soft);
+  --color-ok-line: var(--ok-line);
+  --color-warn-line: var(--warn-line);
+  --color-bad-line: var(--bad-line);
+
+  --radius-panel: var(--radius);
+  --radius-control: var(--radius-control);
+}

@@ -1,0 +1,11 @@
+{
+  "available": [
+    "/images/entities/limits-songs.svg",
+    "/images/entities/limits-files.svg",
+    "/images/entities/limits-csv.svg",
+    "/images/entities/limits-seats.svg",
+    "/images/entities/limits-intro.svg",
+    "/images/entities/limits-duration.svg"
+  ],
+  "missing": []
+}

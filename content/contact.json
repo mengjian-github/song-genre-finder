@@ -1,0 +1,52 @@
+{
+  "title": "Contact Song Genre Finder",
+  "description": "Write to Song Genre Finder about a wrong result, a missing feature, a billing question or a privacy request.",
+  "h1": "Contact Song Genre Finder",
+  "heroText": "The message form below reaches the site's owner directly. Tell us what you need and include enough detail to act on it.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-to-write",
+      "title": "What to write about",
+      "body": "One form, four kinds of message.",
+      "items": [
+        {
+          "title": "A result that looks wrong",
+          "body": "Include the file's actual style, what the tool returned, and the input that produced it — the file format and roughly where the track changes. A result we can reproduce is a result we can fix."
+        },
+        {
+          "title": "A missing feature",
+          "body": "Tell us the job you were trying to finish and what stopped you. Feature requests shape what gets built next."
+        },
+        {
+          "title": "A plan or billing question",
+          "body": "Include the plan you bought and the date and amount of the charge. Refund eligibility is described on the [refund policy](/refund/) page."
+        },
+        {
+          "title": "A privacy or deletion request",
+          "body": "Say what you want removed and from which account. What the tool stores and does not store is on the [privacy policy](/privacy/) page."
+        }
+      ]
+    },
+    {
+      "id": "not-handled",
+      "title": "What this site cannot help with",
+      "body": "Song Genre Finder analyzes the audio file you give it. It cannot identify a song from its title or lyrics, judge licensing or rights questions for your release, or offer music production advice."
+    },
+    {
+      "id": "who-runs",
+      "title": "Who you are writing to",
+      "body": "Song Genre Finder is an independent site run by its owner. Messages are read by the same person who builds and maintains the tool, and replies usually go out within a few days."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Contact Song Genre Finder",
+    "url": "https://songgenrefinder.com/contact/",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Genre Finder"
+    }
+  }
+}

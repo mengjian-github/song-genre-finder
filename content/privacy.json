@@ -1,0 +1,71 @@
+{
+  "title": "Privacy — Song Genre Finder",
+  "description": "How Song Genre Finder handles your data: audio files never leave your device, and we keep only what a paid plan or a support message needs.",
+  "h1": "Privacy",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "audio-never-uploaded",
+      "title": "Your audio never leaves your device",
+      "body": "Song Genre Finder does local audio analysis entirely in your browser. When you select a file for genre classification, it is decoded and analyzed on your own device: there is no upload privacy trade-off to weigh, because no audio file, recording or extracted feature is ever sent to us or to anyone else."
+    },
+    {
+      "id": "what-we-collect",
+      "title": "What we do keep",
+      "body": "The analysis itself leaves nothing behind on our side. What reaches us falls into three groups:",
+      "items": [
+        {
+          "title": "Nothing from the tool",
+          "body": "Local audio analysis runs on your device, so there are no uploads to store and no history to leak. Closing the tab leaves no trace of your files anywhere but your own machine."
+        },
+        {
+          "title": "A paid account, if you make one",
+          "body": "Pro and Studio plans use Google sign-in. We keep the email address tied to that account so we can identify your plan and answer billing messages. If you never sign in, we hold no account data at all."
+        },
+        {
+          "title": "Payments, handled by Stripe",
+          "body": "Card details go straight to Stripe, our payment processor. We see only what Stripe returns: your plan, its price and its status. We never receive or store your card number."
+        },
+        {
+          "title": "A support message, if you send one",
+          "body": "The message you write on the contact page is kept so we can reply to it. Include only what we need to help you; delete requests are honored."
+        }
+      ]
+    },
+    {
+      "id": "what-we-do-not-do",
+      "title": "What we do not do",
+      "body": "No advertising, no third-party analytics scripts, no social pixels, no sale or sharing of data, and no reading of your audio files or results on our side. The site sets no tracking cookies of its own; the [cookies page](/cookies/) lists the exceptions that payment and sign-in need."
+    },
+    {
+      "id": "requests",
+      "title": "Your requests",
+      "body": "Write through the [form on the contact page](/contact/) to ask for a copy of your account data or to have it deleted. We need the email address your plan uses so we can find the right record."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Do my audio files get uploaded anywhere?",
+      "answer": "No. The genre analysis is local audio analysis: your file is decoded and sampled in your browser, and nothing about it leaves your device. We could not read your audio even if we wanted to, because it is never sent to us."
+    },
+    {
+      "question": "Do I need an account to use the tool?",
+      "answer": "No. The free analysis is anonymous and needs no sign-up. An account exists only if you buy a paid plan, so we can tie the plan to you and answer billing questions."
+    },
+    {
+      "question": "Can I have my data deleted?",
+      "answer": "Yes. Send a request through the [form on the contact page](/contact/) with the email address your plan uses, and we will delete the account data tied to it."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Privacy",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Genre Finder",
+      "url": "https://songgenrefinder.com/"
+    }
+  }
+}

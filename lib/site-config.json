@@ -1,0 +1,1011 @@
+{
+  "title": "Song Genre Finder — Find a Song's Genre in Your Browser",
+  "description": "Identify a song's genre without uploading it. Local browser analysis ranks genres with confidence and evidence — free, no sign-up, no account.",
+  "brandName": "Song Genre Finder",
+  "domain": "songgenrefinder.com",
+  "language": "en",
+  "locales": [],
+  "routes": [
+  {
+    "path": "/",
+    "contentKey": "home",
+    "title": "Free Song Genre Finder — Analyze Audio in Your Browser",
+    "description": "Pick a local audio file and get its genre ranked with a confidence score, evidence, BPM and section changes — analyzed entirely in your browser, never uploaded.",
+    "index": true,
+    "canonical": "/",
+    "navLabel": "Genre Finder",
+    "role": "home",
+    "routeArchetype": "home_tool",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "afb361d1dd5e635b0af37c484ae988bd611441309815f828a5add5aefa8cbd4f",
+    "requiredStates": [
+      "empty",
+      "selected_or_uploaded",
+      "processing",
+      "success",
+      "validation_error",
+      "runtime_error",
+      "reset"
+    ],
+    "requiredActions": [
+      "select_or_upload",
+      "preview_source",
+      "start_or_confirm_processing",
+      "preview_result",
+      "download",
+      "replace_or_reset"
+    ],
+    "copyContractRef": "copy:14d3c24f1e6c49b06c82b557949ec6899d66cedec88889ff1349831233746495",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  },
+  {
+    "path": "/pricing/",
+    "contentKey": "pricing",
+    "title": "Pricing — Song Genre Finder",
+    "description": "Free analysis in your browser, then Pro and Studio plans for batches and CSV export, a 14-day pass and a 50-song pack. Cancel anytime.",
+    "index": true,
+    "canonical": "/pricing/",
+    "navLabel": "Pricing",
+    "role": "pricing",
+    "routeArchetype": "pricing",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/pricing/",
+    "coverageMode": "direct_screen",
+    "representativeScreenId": null,
+    "designIrHash": "c4ed427b3b0f22360eed706a6af56396fdd1b984157513dcff2ad003657ed94d",
+    "requiredStates": [
+      "plans_ready",
+      "checkout_unavailable_or_removed"
+    ],
+    "requiredActions": [
+      "inspect_plan_limits",
+      "select_plan_or_contact"
+    ],
+    "copyContractRef": "copy:d93ae426293a0b26254bf52cdaa91982518b2f6c70a1ac527203516f263129ff",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  },
+  {
+    "path": "/contact/",
+    "contentKey": "contact",
+    "title": "Contact Song Genre Finder",
+    "description": "Write to Song Genre Finder about a wrong result, a missing feature, a billing question or a privacy request.",
+    "index": true,
+    "canonical": "/contact/",
+    "navLabel": "Contact",
+    "role": "contact",
+    "routeArchetype": "article_guide",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": "route:/contact/",
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": "f6c1c3ed5d72f46fc3196809199902e59495104d9c1dfbcaf59b851c1658f562",
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_context",
+      "follow_contextual_cta"
+    ],
+    "copyContractRef": "copy:8524489c5306b698b7928904f9e9cb7093bc8667e4971aa3e916e1ad5c6f54ac",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  },
+  {
+    "path": "/privacy/",
+    "contentKey": "privacy",
+    "title": "Privacy — Song Genre Finder",
+    "description": "How Song Genre Finder handles your data: audio files never leave your device, and we keep only what a paid plan or a support message needs.",
+    "index": true,
+    "canonical": "/privacy/",
+    "navLabel": "Privacy",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:22ad5f0cf9ad84e2e38bc2a2ddbbb75bb902ae2072f6f5bef41a0a1b7b98330e",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  },
+  {
+    "path": "/terms/",
+    "contentKey": "terms",
+    "title": "Terms of Service — Song Genre Finder",
+    "description": "The terms for using Song Genre Finder: what the browser tool does, paid plans, accounts, fair use and the limits of what results can claim.",
+    "index": true,
+    "canonical": "/terms/",
+    "navLabel": "Terms",
+    "role": "legal",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:fbd728cbd99faaab365b038f0cc327e54c437217b1ea00e5bf82f3cbb2e9f647",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  },
+  {
+    "path": "/cookies/",
+    "contentKey": "cookies",
+    "title": "Cookies — Song Genre Finder",
+    "description": "Which cookies Song Genre Finder uses: none for the free tool, only the ones sign-in and Stripe payments need, and no advertising trackers.",
+    "index": true,
+    "canonical": "/cookies/",
+    "navLabel": "Cookies — Song Genre Finder",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:4fedbadcc4ca153357918ccb8c1c75966001ebc850feeda7191c71e76e73eda2",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  },
+  {
+    "path": "/refund/",
+    "contentKey": "refund",
+    "title": "Refunds & Cancellation — Song Genre Finder",
+    "description": "How to cancel a Song Genre Finder plan and request a refund: what to include, what each plan type renews, and what we can and cannot reverse.",
+    "index": true,
+    "canonical": "/refund/",
+    "navLabel": "Refunds & Cancellation — Song Genre Finder",
+    "routeArchetype": "legal",
+    "indexPolicy": "index",
+    "publicExposure": true,
+    "routeCompositionRequired": true,
+    "compositionIdOrTemplateFamily": null,
+    "coverageMode": "inherited_template",
+    "representativeScreenId": null,
+    "designIrHash": null,
+    "requiredStates": [
+      "ready"
+    ],
+    "requiredActions": [
+      "navigate_document",
+      "return_to_product"
+    ],
+    "copyContractRef": "copy:6504bfd778ec28e59d2ed3097ed74c54d2110e7b15551449ab2e51ccb4cd76fa",
+    "verdict": "not_applicable",
+    "lastModified": "2026-12-21"
+  }
+],
+  "nav": [
+  {
+    "label": "Genre Finder",
+    "href": "/"
+  },
+  {
+    "label": "Pricing",
+    "href": "/pricing/"
+  }
+],
+  "navGroups": [],
+  "navMore": [],
+  "design": {
+  "background": "#eef3f0",
+  "surface": "#ffffff",
+  "text": "#0b1512",
+  "accent": "#0e6b52",
+  "font": "system-ui, sans-serif"
+},
+  "visual": {
+  "layoutArchetype": "",
+  "navigationModel": "",
+  "heroComposition": "",
+  "radiusFamily": "",
+  "buttonGeometry": "",
+  "surfaceTreatment": "",
+  "backgroundTexture": "",
+  "dataDisplay": "",
+  "sectionSequence": [
+    "tool",
+    "how-to-use",
+    "formats-and-limits",
+    "reading-results",
+    "why-local"
+  ],
+  "density": "comfortable",
+  "motion": "subtle",
+  "motionMotifs": [
+    "",
+    "",
+    ""
+  ],
+  "typeScale": 1.6,
+  "headingWeight": 600,
+  "headingCase": "none",
+  "contentMeasure": 74,
+  "maxWidth": 1180,
+  "colors": {
+    "background": "#eef3f0",
+    "surface": "#ffffff",
+    "text": "#0b1512",
+    "accent": "#0e6b52",
+    "secondary": "#46564f",
+    "gradient": {
+      "angle": 150,
+      "from": "#d3e3dd",
+      "to": "#abcac1"
+    },
+    "font": "\"Inter\", system-ui, -apple-system, \"Segoe UI\", Roboto, sans-serif",
+    "headingFont": "\"Libre Franklin\", \"Helvetica Neue\", Arial, sans-serif"
+  },
+  "variantDefaults": {
+    "hero": "",
+    "tool": "",
+    "cards": "",
+    "faq": "",
+    "actions": "",
+    "table": "",
+    "toast": "",
+    "primary": "",
+    "secondary": "",
+    "upload": "",
+    "input": "",
+    "select": ""
+  },
+  "aestheticDirection": "quiet green analysis bench",
+  "customDialect": {
+    "space": {
+      "related": 1,
+      "group": 1.1,
+      "section": 1.15
+    },
+    "headingTracking": "-0.01em",
+    "displayFloorBoost": 1.05,
+    "textureOpacity": 0,
+    "motion": {
+      "duration": 1,
+      "distance": 1,
+      "ease": "cubic-bezier(0.2,0.7,0.3,1)"
+    }
+  },
+  "firstScreenBrief": "",
+  "brandVoice": {
+    "headline": "Your file stays where it is.",
+    "lede": "Pick a song, get ranked genres with evidence, BPM and energy — analyzed in your browser, never uploaded."
+  },
+  "signatureObject": "",
+  "subjectInventory": []
+},
+  "composition": {
+  "root": {
+    "type": "shell",
+    "children": [
+      {
+        "type": "nav"
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "hero",
+                "source": "tool",
+                "emphasis": "lead"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "tool",
+                "source": "tool",
+                "capability": "local-genre-analysis"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "toast",
+        "label": "stage and errors"
+      },
+      {
+        "type": "group",
+        "span": 12,
+        "children": [
+          {
+            "type": "prose",
+            "source": "tool"
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "steps",
+                "source": "how-to-use"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "cards",
+                "source": "formats-and-limits"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "media",
+                "source": "why-local",
+                "label": "A local file stays local"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 12,
+            "children": [
+              {
+                "type": "cards",
+                "source": "reading-results"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "row",
+        "children": [
+          {
+            "type": "group",
+            "span": 7,
+            "children": [
+              {
+                "type": "prose",
+                "source": "why-local"
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "span": 5,
+            "children": [
+              {
+                "type": "faq"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "actions",
+        "label": "Find my song's genre"
+      },
+      {
+        "type": "footer"
+      }
+    ]
+  }
+},
+  "routeCompositions": {
+  "/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "hero",
+                  "source": "tool",
+                  "emphasis": "lead"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "tool",
+                  "source": "tool",
+                  "capability": "local-genre-analysis"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "toast",
+          "label": "stage and errors"
+        },
+        {
+          "type": "group",
+          "span": 12,
+          "children": [
+            {
+              "type": "prose",
+              "source": "tool"
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "steps",
+                  "source": "how-to-use"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "cards",
+                  "source": "formats-and-limits"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "media",
+                  "source": "why-local",
+                  "label": "A local file stays local"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "cards",
+                  "source": "reading-results"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "why-local"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 5,
+              "children": [
+                {
+                  "type": "faq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "actions",
+          "label": "Find my song's genre"
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/pricing/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "source": "plans",
+          "emphasis": "lead"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "table",
+                  "source": "comparison"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 8,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "trust"
+                }
+              ]
+            },
+            {
+              "type": "group",
+              "span": 4,
+              "children": [
+                {
+                  "type": "faq"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  },
+  "/contact/": {
+    "root": {
+      "type": "shell",
+      "children": [
+        {
+          "type": "nav"
+        },
+        {
+          "type": "hero",
+          "source": "what-to-write",
+          "emphasis": "lead"
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 7,
+              "children": [
+                {
+                  "type": "cards",
+                  "source": "what-to-write"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "cards",
+                  "source": "not-handled"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "group",
+              "span": 12,
+              "children": [
+                {
+                  "type": "prose",
+                  "source": "who-runs"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "footer"
+        }
+      ]
+    }
+  }
+},
+  "capabilities": [],
+  "toolSpecs": [
+  {
+    "id": "local-genre-analysis",
+    "title": "Local genre analysis",
+    "jtbd": "Analyzes local audio entirely in the visitor's browser: decodes it, classifies sampled sections with an on-device model, and ranks genres with confidence, evidence, section changes, BPM and energy; the audio never leaves the device.",
+    "inputs": [
+      {
+        "id": "audio-file",
+        "kind": "file",
+        "label": "Audio file",
+        "required": true
+      }
+    ],
+    "output": {
+      "label": "Ranked genres with evidence",
+      "description": "A ranked list of genres with a confidence score for each, the evidence behind every call, BPM and energy per section, the sections where the style changes, and Copy as text / Download CSV controls."
+    },
+    "acceptance": [
+      {
+        "id": "normal-wav",
+        "given": {},
+        "expect": [
+          {
+            "kind": "non-empty"
+          },
+          {
+            "kind": "json-has-fields",
+            "fields": [
+              "genres",
+              "bpm",
+              "energy",
+              "sections"
+            ]
+          },
+          {
+            "kind": "not-contains",
+            "value": "upload"
+          }
+        ],
+        "files": {
+          "audio-file": {
+            "name": "shipsite-test-music.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      },
+      {
+        "id": "renamed-file",
+        "given": {},
+        "expect": [
+          {
+            "kind": "non-empty"
+          },
+          {
+            "kind": "json-has-fields",
+            "fields": [
+              "genres"
+            ]
+          }
+        ],
+        "files": {
+          "audio-file": {
+            "name": "definitely-not-a-song.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      },
+      {
+        "id": "silence",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "not"
+          }
+        ],
+        "files": {
+          "audio-file": {
+            "name": "silent.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      },
+      {
+        "id": "corrupt-file",
+        "given": {},
+        "expect": [
+          {
+            "kind": "contains",
+            "value": "error"
+          }
+        ],
+        "files": {
+          "audio-file": {
+            "name": "broken.wav",
+            "mimeType": "audio/wav",
+            "base64": "aGVsbG8gd29ybGQ="
+          }
+        }
+      },
+      {
+        "id": "long-file-mobile",
+        "given": {},
+        "expect": [
+          {
+            "kind": "non-empty"
+          },
+          {
+            "kind": "equals",
+            "value": "audio never leaves the device"
+          }
+        ],
+        "files": {
+          "audio-file": {
+            "name": "long-live-set.wav",
+            "mimeType": "audio/wav",
+            "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+          }
+        }
+      }
+    ],
+    "execution": "client",
+    "privacy": "in-browser",
+    "privacyNote": "Runs entirely in this browser. Nothing is uploaded."
+  }
+],
+  "runtimeRequirements": {"requiresCapability":true,"requiredCapabilityOperations":[],"toolPromises":["Analyzes local audio entirely in the visitor's browser: decodes it, classifies sampled sections with an on-device model, and ranks genres with confidence, evidence, section changes, BPM and energy; the audio never leaves the device."],"requiresAuth":true,"requiresBilling":false},
+  "publicSalesAllowed": false,
+  "freeFirstLaunch": {"reason":"no_domain","deferred":["own_domain","google_sign_in"]},
+  "runtimePrivacy": {"analytics":"aggregate","requiresConsent":false},
+  "demandSelectionHash": "c1103aba2567e5977a0c040fe71e42d0b85bcb48aa6f6b5945bee50cb58e0273",
+  "assetPlan": [
+  {
+    "path": "/images/entities/limits-songs.svg",
+    "subject": "Songs included",
+    "purpose": "",
+    "alt": "Songs included",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "limits-songs",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/limits-files.svg",
+    "subject": "Files per run",
+    "purpose": "",
+    "alt": "Files per run",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "limits-files",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/limits-csv.svg",
+    "subject": "CSV export",
+    "purpose": "",
+    "alt": "CSV export",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "limits-csv",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/limits-seats.svg",
+    "subject": "Team seats",
+    "purpose": "",
+    "alt": "Team seats",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "limits-seats",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/limits-intro.svg",
+    "subject": "First-month price for new customers",
+    "purpose": "",
+    "alt": "First-month price for new customers",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "limits-intro",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  },
+  {
+    "path": "/images/entities/limits-duration.svg",
+    "subject": "How long it lasts",
+    "purpose": "",
+    "alt": "How long it lasts",
+    "source": "ai-generated-original",
+    "sourcePage": null,
+    "license": "ai-generated-original",
+    "attribution": "",
+    "kind": "decorative",
+    "role": "entity-icon",
+    "route": null,
+    "sectionId": null,
+    "recordKey": "limits-duration",
+    "generatedSvg": null,
+    "generationPrompt": null,
+    "fallbackQuery": null
+  }
+],
+  "recipeCss": ":root{--background:#EEF3F0;--surface:#FFFFFF;--surface-alt:#E4EBE7;--text:#0B1512;--text-muted:#46564F;--accent:#0E6B52;--accent-deep:#0A5641;--on-accent:#FFFFFF;--line:#C4D0CA;--error:#9A2C1E;--radius-panel:14px;--radius-control:10px;--radius-strip:2px;--font-display:\"Space Grotesk\",\"Helvetica Neue\",Arial,sans-serif;--font-body:\"Inter\",system-ui,-apple-system,\"Segoe UI\",Roboto,sans-serif}\nhtml,body{background:var(--background);color:var(--text);font-family:var(--font-body);font-size:17px;line-height:1.6}\nh1,h2,h3{font-family:var(--font-display);font-weight:600;letter-spacing:-0.01em;line-height:1.15}\n.ss-drop{background:var(--surface-alt);border:2px dashed var(--text);border-radius:12px}\n.ss-drop.is-over{border-style:solid;background:#DBE5E0}\n.ss-drop.is-error{border-color:var(--error);color:var(--error)}\nbutton.ss-primary{background:var(--accent);color:var(--on-accent);border:0;border-radius:var(--radius-control);height:52px;font-weight:600;transition:background .15s ease,transform .15s ease}\nbutton.ss-primary:hover{background:var(--accent-deep)}\nbutton.ss-primary:active{transform:translateY(1px)}\nbutton.ss-primary[aria-disabled=\"true\"]{opacity:.55;cursor:not-allowed}\nbutton.ss-secondary{background:var(--surface);color:var(--text);border:2px solid var(--text);border-radius:var(--radius-control);height:44px}\nbutton.ss-secondary:hover{background:var(--surface-alt)}\n:where(button,a,input,select,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--accent);outline-offset:2px}\n.strip{height:10px;border-radius:var(--radius-strip);background:var(--accent)}\n.strip.is-second{background:#7FA79A}\n.status-line{font-size:15px;color:var(--text-muted)}\n.status-line.is-error{color:var(--error)}\n@media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}",
+  "qualityContractVersion": "site-factory-v2.1@2.1.0",
+  "runtimeCapabilityTruth": {
+  "executableCapabilityIds": [
+    "local-genre-analysis"
+  ],
+  "authE2E": false,
+  "billingE2E": false,
+  "backendMode": "WORKER_REQUIRED"
+},
+  "fontLinks": ["https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap","https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;700&display=swap"],
+  "ogImage": null,
+  "brandLogo": "/brand/logo.svg",
+  "footerGroups": [
+  {
+    "title": "Product",
+    "links": [
+      {
+        "label": "Genre Finder",
+        "href": "/"
+      },
+      {
+        "label": "Pricing",
+        "href": "/pricing/"
+      },
+      {
+        "label": "Contact",
+        "href": "/contact/"
+      }
+    ]
+  },
+  {
+    "title": "Legal",
+    "links": [
+      {
+        "label": "Privacy",
+        "href": "/privacy/"
+      },
+      {
+        "label": "Terms",
+        "href": "/terms/"
+      },
+      {
+        "label": "Cookies",
+        "href": "/cookies/"
+      },
+      {
+        "label": "Refunds",
+        "href": "/refund/"
+      }
+    ]
+  }
+],
+  "footerNote": "Song Genre Finder runs entirely in your browser: audio files are never uploaded, stored or tracked. An independent site, not affiliated with any streaming service or label. Results are estimates for cataloguing, not professional mastering advice."
+}

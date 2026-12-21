@@ -1,0 +1,164 @@
+{
+  "title": "Free Song Genre Finder — Analyze Audio in Your Browser",
+  "description": "Pick a local audio file and get its genre ranked with a confidence score, evidence, BPM and section changes — analyzed entirely in your browser, never uploaded.",
+  "h1": "Song Genre Finder",
+  "heroText": "Pick a song from your computer and Song Genre Finder tells you what it plays as: ranked genres with a confidence score, the evidence behind each call, and how the style shifts section by section. The whole analysis is browser audio processing — your file is decoded and classified on your own device, nothing is uploaded, no account is needed, and your first five songs each month are free.",
+  "ctas": [
+    {
+      "label": "Find my song's genre",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See what the paid plans add",
+      "href": "/pricing/",
+      "primary": false
+    }
+  ],
+  "sections": [
+    {
+      "id": "tool",
+      "title": "A genre classifier that runs where your files are",
+      "body": "Song Genre Finder decodes your track, samples it at several points and runs genre classification with an open model whose code and weights carry documented commercial rights ([the classifier's published weights](https://huggingface.co/audiomagic/yamnet-onnx) ship under a license that permits commercial use). The free tier is deliberately simple: five songs a month, one file at a time, the same full result a paid run gives. The paid plans add volume, multi-file runs and [batch CSV export](/pricing/)."
+    },
+    {
+      "id": "how-to-use",
+      "title": "How to use it",
+      "body": "Three steps and no setup: there is nothing to install and no file leaves your machine.",
+      "steps": [
+        {
+          "title": "Choose a file",
+          "body": "Click the file button and pick any audio file from your computer or phone. Nothing is sent anywhere — the file stays in your browser and the page keeps working offline once it has loaded."
+        },
+        {
+          "title": "Let it listen",
+          "body": "The tool decodes your track and analyzes real samples at several points across it. It never reads the file name, so a renamed file gets exactly the same treatment as the original."
+        },
+        {
+          "title": "Read the ranking",
+          "body": "You get a ranked list of genres with a confidence score for each, plus BPM, energy and the sections where the style changes. Everything is shown with its evidence, so you can check a call by ear before you trust it."
+        },
+        {
+          "title": "Move on",
+          "body": "Tag the track, note the numbers, or drop in your next file. If you work through batches, the paid plans export every result to a CSV your spreadsheet can open."
+        }
+      ]
+    },
+    {
+      "id": "formats-and-limits",
+      "title": "Formats and limits",
+      "body": "What the tool accepts, and what it honestly will not do.",
+      "items": [
+        {
+          "title": "Audio file formats",
+          "body": "It works with widely supported audio file formats your browser can decode, such as MP3, WAV and M4A, including files that streaming platforms have never indexed."
+        },
+        {
+          "title": "No filename guessing",
+          "body": "A file name is never used as a clue. Silence, corrupted files and non-audio input are reported as errors — you never get a fabricated score for a file the model could not actually hear."
+        },
+        {
+          "title": "Long files on phones",
+          "body": "Decoding happens in your device's memory, so a phone may struggle with very long tracks. On a desktop browser the page also runs offline after it has loaded."
+        }
+      ]
+    },
+    {
+      "id": "reading-results",
+      "title": "Reading the results",
+      "body": "Every result is a ranking, not a single verdict, because real tracks mix styles.",
+      "items": [
+        {
+          "title": "Ranked genres with confidence",
+          "body": "Each genre comes with a confidence score, and a track that sits between two styles shows both honestly rather than forcing one winner."
+        },
+        {
+          "title": "Evidence you can check",
+          "body": "Every call lists the evidence behind it, so you can hear the moment that justified a genre label before you write it into your music metadata."
+        },
+        {
+          "title": "Section by section",
+          "body": "The result shows where the style changes across the track — a quiet intro, a heavy drop — with BPM detection and energy analysis on each section."
+        },
+        {
+          "title": "Use the numbers",
+          "body": "The genre, BPM and energy make useful AI music prompts for generative tools, and the paid plans export all of it to a spreadsheet-ready CSV."
+        }
+      ]
+    },
+    {
+      "id": "why-local",
+      "title": "Why local beats upload",
+      "body": "Upload-based genre finders ask you to send your song to their server, or to log in first: [NotaGen, for one, asks for an uploaded song or a streaming link before its model listens (as of 21 December 2026)](https://notagen.ai/song-genre-finder), and lookup tools return nothing for unreleased tracks. This tool has none of that: its classifier follows the same approach documented in [an open-source audio analysis guide](https://www.tensorflow.org/hub/tutorials/yamnet), and here it runs entirely on your side of the connection."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is my audio uploaded anywhere?",
+      "answer": "No. Decoding, sampling and classification all run in your browser. The audio never leaves your device, is never stored and never tracked — the [privacy policy](/privacy/) lists everything the site does and does not keep — and the page keeps working offline once it has loaded."
+    },
+    {
+      "question": "Does the file name matter?",
+      "answer": "No. The tool listens to real audio samples and ignores the file name completely, so a renamed or mislabeled file is classified no differently. Files the model cannot hear come back as errors, never as invented scores."
+    },
+    {
+      "question": "Why does a result show uncertainty?",
+      "answer": "Because honesty beats a confident guess. A track that blends two styles gets split confidence across both, and each ranking carries the evidence behind it. You decide with the full picture instead of a single number."
+    },
+    {
+      "question": "How many songs can I analyze for free?",
+      "answer": "Five songs a month, one file at a time, with the complete result: ranked genres, confidence, evidence, BPM, energy and section changes. Volume, multi-file runs and CSV export belong to the paid plans."
+    },
+    {
+      "question": "What can I do with the results?",
+      "answer": "Fill genre, BPM and energy into your release forms and catalog spreadsheets, tag files in your library, or feed the numbers into AI music prompts when you generate tracks in a matching style. If a result looks off, tell us through the [contact page](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "Song Genre Finder",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any modern browser",
+        "url": "https://songgenrefinder.com/",
+        "description": "Browser-local song genre analyzer: ranks genres with confidence, evidence, section changes, BPM and energy. Audio never leaves the device.",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Is my audio uploaded anywhere?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. Decoding, sampling and classification all run in your browser. The audio never leaves your device and the page keeps working offline once it has loaded."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Does the file name matter?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "No. The tool listens to real audio samples and ignores the file name completely. Files it cannot hear come back as errors, never as invented scores."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How many songs can I analyze for free?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Five songs a month, one file at a time, with the complete result. Volume, multi-file runs and CSV export belong to the paid plans."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

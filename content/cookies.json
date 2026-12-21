@@ -1,0 +1,44 @@
+{
+  "title": "Cookies — Song Genre Finder",
+  "description": "Which cookies Song Genre Finder uses: none for the free tool, only the ones sign-in and Stripe payments need, and no advertising trackers.",
+  "h1": "Cookies",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "no-tool-cookies",
+      "title": "The tool itself sets no cookies",
+      "body": "Free use is anonymous and runs entirely in your browser, so analyzing audio sets no cookie and no identifier. We also run no advertising or analytics scripts that could drop one."
+    },
+    {
+      "id": "cookie-list",
+      "title": "The exceptions",
+      "body": "Two things you choose to do use cookies neither of us can avoid:",
+      "items": [
+        {
+          "title": "Google sign-in",
+          "body": "If you sign in for a paid plan, Google sets cookies during sign-in to keep that session safe. They come from Google's own sign-in flow and we do not read them."
+        },
+        {
+          "title": "Stripe checkout",
+          "body": "Paying happens on Stripe, and Stripe uses cookies there for fraud prevention and to process your payment correctly. Their use is described in Stripe's own privacy terms."
+        }
+      ]
+    },
+    {
+      "id": "controls",
+      "title": "Your controls",
+      "body": "Because the free tool needs no cookie, clearing or blocking all cookies never stops it from working. What we keep instead of cookies is described on the [privacy page](/privacy/). Signing out of your Google account ends the sign-in session."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Cookies",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Genre Finder",
+      "url": "https://songgenrefinder.com/"
+    }
+  }
+}

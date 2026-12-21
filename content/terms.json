@@ -1,0 +1,58 @@
+{
+  "title": "Terms of Service — Song Genre Finder",
+  "description": "The terms for using Song Genre Finder: what the browser tool does, paid plans, accounts, fair use and the limits of what results can claim.",
+  "h1": "Terms of Service",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "what-the-service-is",
+      "title": "What the service is",
+      "body": "Song Genre Finder analyzes audio files you choose in your own browser. It decodes sampled sections, classifies them with an on-device model, and returns ranked genre labels with a genre confidence score for each, plus BPM, energy analysis and a section by section view of how a track's character shifts. Files are never uploaded, and the free tool works without an account."
+    },
+    {
+      "id": "acceptable-use",
+      "title": "Acceptable use",
+      "body": "Use the service on recordings you have the right to analyze, and keep files you are not licensed to have off the site. Do not try to extract the model or its weights, resell the output as a service, or interfere with payment processing. If you hold a paid plan, share it only within its seat limit."
+    },
+    {
+      "id": "results-and-accuracy",
+      "title": "What results do and do not claim",
+      "body": "Genre detection is an estimate, not a certificate. A genre confidence score tells you how sure the model is, and two cuts of the same recording can disagree, which is exactly what the section by section analysis shows. Machine-estimated genre labels and BPM are working aids for tagging, playlist pitching and picking songs to check further; they are not authoritative metadata and not a rights opinion."
+    },
+    {
+      "id": "accounts-and-plans",
+      "title": "Accounts, plans and cancellation",
+      "body": "Paid plans run on Google sign-in and are billed by Stripe. Monthly plans renew until you cancel, and cancelling stops future charges while keeping access to the end of the paid period. The prices, allowances and file limits for each plan are stated on the [pricing page](/pricing/), and refunds are handled as described on the [refund page](/refund/)."
+    },
+    {
+      "id": "disclaimer",
+      "title": "Independent and as-is",
+      "body": "Song Genre Finder is an independent site run by its owner, with no affiliation to Google, Stripe or any music service named on its pages. The service is provided as is, without warranties, and to the extent the law allows the owner is not liable for losses from decisions made on top of estimated results."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Who owns the files I analyze?",
+      "answer": "You do, and they stay with you. The tool reads them locally in your browser and stores nothing, so analyzing a file gives us no copy of it and no rights over it."
+    },
+    {
+      "question": "Can the tool tell me a song's copyright status?",
+      "answer": "No. It returns genre labels, BPM and energy analysis, all estimated from the audio itself. It cannot identify a song by name or clear rights to anything."
+    },
+    {
+      "question": "How do I cancel a paid plan?",
+      "answer": "Cancel any time; the charge stops at the end of the current billing period and your plan keeps working until then. Questions about charges go through the [form on the contact page](/contact/)."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    "headline": "Terms of Service",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Genre Finder",
+      "url": "https://songgenrefinder.com/"
+    }
+  }
+}

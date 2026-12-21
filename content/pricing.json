@@ -1,0 +1,233 @@
+{
+  "title": "Pricing — Song Genre Finder",
+  "description": "Free analysis in your browser, then Pro and Studio plans for batches and CSV export, a 14-day pass and a 50-song pack. Cancel anytime.",
+  "h1": "Pricing that fits how many songs you tag",
+  "heroText": "Made for independent artists, DJs and small catalog owners who tag the same numbers into release forms week after week. Start free in your browser; pay only when the volume grows.",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "plans",
+      "title": "Plans",
+      "body": "Every paid plan buys the same analysis in your browser — more volume, more files per run and CSV export.",
+      "items": [
+        {
+          "title": "Free — try it with your own songs",
+          "body": "$0. Five songs a month, one file at a time: full genre ranking with evidence, BPM, energy and section changes. No account needed to analyze; no CSV export."
+        },
+        {
+          "title": "Pro — for weekly tagging sessions",
+          "body": "$4.5 first month ~~$9~~ for new customers, then $9/mo. 150 songs a month, up to 10 files per run, and CSV export of every result — confidence, evidence, BPM, energy and section columns included."
+        },
+        {
+          "title": "Pro yearly — two months free",
+          "body": "$7.50/mo, save 17%, billed $90 yearly. Same 150 songs a month, 10 files per run and CSV export as monthly Pro."
+        },
+        {
+          "title": "Studio — for catalogs and small teams",
+          "body": "$10 first month ~~$20~~ for new customers, then $20/mo. 600 songs a month, up to 50 files per run, CSV export, and 3 team seats in one workspace."
+        },
+        {
+          "title": "Studio yearly — two months free",
+          "body": "$16.50/mo, save 18%, billed $198 yearly. Same 600 songs a month, 50 files per run, CSV export and 3 team seats as monthly Studio."
+        },
+        {
+          "title": "14-Day Pass — finish this week's batch",
+          "body": "$7 once. 60 songs in 14 days, up to 10 files per run, CSV export. No subscription to cancel; it simply ends."
+        },
+        {
+          "title": "50 Songs — buy once, label whenever",
+          "body": "$10 once. 50 songs that never expire, up to 10 files per run, CSV export. No renewal to remember."
+        }
+      ]
+    },
+    {
+      "id": "comparison",
+      "title": "What separates the plans",
+      "body": "One table, the differences only.",
+      "table": {
+        "caption": "Plan limits at a glance",
+        "columns": [
+          "Free",
+          "Pro",
+          "Studio",
+          "14-Day Pass",
+          "50 Songs"
+        ],
+        "rows": [
+          {
+            "cells": [
+              "Songs included",
+              "5 a month",
+              "150 a month",
+              "600 a month",
+              "60 total in 14 days"
+            ],
+            "status": "working",
+            "recordKey": "limits-songs"
+          },
+          {
+            "cells": [
+              "Files per run",
+              "1",
+              "10",
+              "50",
+              "10"
+            ],
+            "status": "working",
+            "recordKey": "limits-files"
+          },
+          {
+            "cells": [
+              "CSV export",
+              "No",
+              "Yes",
+              "Yes",
+              "Yes"
+            ],
+            "status": "working",
+            "recordKey": "limits-csv"
+          },
+          {
+            "cells": [
+              "Team seats",
+              "—",
+              "—",
+              "3",
+              "—"
+            ],
+            "status": "working",
+            "recordKey": "limits-seats"
+          },
+          {
+            "cells": [
+              "First-month price for new customers",
+              "—",
+              "$4.5, then $9/mo",
+              "$10, then $20/mo",
+              "—"
+            ],
+            "status": "working",
+            "recordKey": "limits-intro"
+          },
+          {
+            "cells": [
+              "How long it lasts",
+              "Always free",
+              "Monthly or yearly",
+              "Monthly or yearly",
+              "14 days"
+            ],
+            "status": "working",
+            "recordKey": "limits-duration"
+          }
+        ]
+      }
+    },
+    {
+      "id": "trust",
+      "title": "Payments",
+      "body": "Verified payment methods below the plans: card, Link and Google Pay through Stripe's hosted checkout, which states any tax before you pay."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Who gets the first-month price?",
+      "answer": "New customers, on their first purchase only: $4.5 for the first month of Pro and $10 for the first month of Studio. From the second month the regular price applies, and the checkout shows both figures before you pay."
+    },
+    {
+      "question": "What happens when I cancel?",
+      "answer": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier. Cancelling takes two clicks from your account and no email is required."
+    },
+    {
+      "question": "Can I get a refund?",
+      "answer": "One-time purchases and subscriptions are handled case by case; the full eligibility, process and timing are on the [refund policy](/refund/) page, linked from checkout as well."
+    },
+    {
+      "question": "Do my songs reset?",
+      "answer": "Subscription allowances reset at the start of each billing cycle. The 14-Day Pass counts 60 songs across its 14 days and then ends. Pack songs never expire."
+    },
+    {
+      "question": "A billing question I can't find here?",
+      "answer": "Write through the form on the [contact page](/contact/) — include the plan you bought and, for a payment problem, the date and amount of the charge."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        "name": "Song Genre Finder plans",
+        "description": "Browser-local genre analysis plans: Pro and Studio subscriptions, a 14-day pass and a 50-song pack.",
+        "brand": {
+          "@type": "Brand",
+          "name": "Song Genre Finder"
+        },
+        "offers": [
+          {
+            "@type": "Offer",
+            "name": "Pro",
+            "price": "9.00",
+            "priceCurrency": "USD",
+            "url": "https://songgenrefinder.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Pro yearly",
+            "price": "90.00",
+            "priceCurrency": "USD",
+            "url": "https://songgenrefinder.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio",
+            "price": "20.00",
+            "priceCurrency": "USD",
+            "url": "https://songgenrefinder.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "Studio yearly",
+            "price": "198.00",
+            "priceCurrency": "USD",
+            "url": "https://songgenrefinder.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "14-Day Pass",
+            "price": "7.00",
+            "priceCurrency": "USD",
+            "url": "https://songgenrefinder.com/pricing/"
+          },
+          {
+            "@type": "Offer",
+            "name": "50 Songs",
+            "price": "10.00",
+            "priceCurrency": "USD",
+            "url": "https://songgenrefinder.com/pricing/"
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "Who gets the first-month price?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "New customers, on their first purchase only: $4.5 for the first month of Pro and $10 for the first month of Studio."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "What happens when I cancel?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

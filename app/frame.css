@@ -1,0 +1,583 @@
+/* The page's geometry: Shipsite's layout kit (platform-owned; the builder rewrites this file from the template on
+   every build, so an edit here never ships). Owner, 2026-12-10: "在不加检查和返工的情况下，把UI和排版做的归整一点…把基建打好。
+   尤其是pc端". The kit owns widths, the page grid, the spacing and type scale and control sizing; colour, fonts, radius,
+   imagery, motion, voice and each page's composition stay with the site, whose own stylesheet sets every look. The kit
+   carries no colour, font, shadow or picture of its own: where it paints (a band, the tool's card), it reads the
+   site's variables.
+
+   - Lines: every kit block (Section, HeroTool, Header, Footer, `.ss-lines`) is a grid with three named lines:
+     `content` (80ch of prose, 36em in CJK), `feature` (1200px: the tool, cards, tables, comparisons) and `full`
+     (bands, header, footer), with a fluid gutter. `content` starts where `feature` starts and only its measure ends
+     it sooner, so prose never sits on a second, centred edge. A block only says which line it uses, so a page has
+     one left edge by construction.
+   - Compositions (no viewport media queries; each reflows by its own width): ss-stack, ss-cluster, ss-repel,
+     ss-sidebar, ss-switcher, ss-grid, ss-region, ss-band. Adapted from cube-boilerplate by Set Creative Studio
+     (https://github.com/Set-Creative-Studio/cube-boilerplate, MIT License, Copyright (c) 2023 Set Creative Studio;
+     permission is hereby granted, free of charge, to any person obtaining a copy of this software, to deal in it
+     without restriction, provided this notice is kept).
+   - Scale: Utopia fluid type (steps -1 to 5; 16px at 390 on a 1.2 ratio, 18px at 1440 on 1.25) and space (3xs to 3xl
+     and their pairs), each clamp() computed once with utopia-core's calculateClamp (ISC, Trys Mudford,
+     https://github.com/trys/utopia-core) between the widths the owner measures at, 390 and 1440. These are the only
+     sizes there are: related = xs-s, group = m-l, section = xl-2xl, gutter = s-l.
+   - Controls: 44px tall, one filled primary button whose not-ready state keeps its colour and fades with a hint, an
+     upload area at least 12rem tall, native inputs themed through accent-color.
+
+   The rules sit in the components layer: the site's own utilities and unlayered CSS win on look. */
+@layer theme, base, components, utilities;
+
+@media (max-width: 480px) {
+  table.data-table {
+    display: block;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+}
+
+@layer components {
+  :root {
+    --step--1: clamp(0.8333rem, 0.8086rem + 0.1016vw, 0.9rem);
+    --step-0: clamp(1rem, 0.9536rem + 0.1905vw, 1.125rem);
+    --step-1: clamp(1.2rem, 1.1234rem + 0.3143vw, 1.4063rem);
+    --step-2: clamp(1.44rem, 1.322rem + 0.4843vw, 1.7578rem);
+    --step-3: clamp(1.728rem, 1.5537rem + 0.7151vw, 2.1973rem);
+    --step-4: clamp(2.0736rem, 1.8236rem + 1.0255vw, 2.7466rem);
+    --step-5: clamp(2.4883rem, 2.1374rem + 1.4399vw, 3.4332rem);
+    --space-3xs: clamp(0.25rem, 0.2384rem + 0.0476vw, 0.2813rem);
+    --space-2xs: clamp(0.5rem, 0.4768rem + 0.0952vw, 0.5625rem);
+    --space-xs: clamp(0.75rem, 0.7152rem + 0.1429vw, 0.8438rem);
+    --space-s: clamp(1rem, 0.9536rem + 0.1905vw, 1.125rem);
+    --space-m: clamp(1.5rem, 1.4304rem + 0.2857vw, 1.6875rem);
+    --space-l: clamp(2rem, 1.9071rem + 0.381vw, 2.25rem);
+    --space-xl: clamp(3rem, 2.8607rem + 0.5714vw, 3.375rem);
+    --space-2xl: clamp(4rem, 3.8143rem + 0.7619vw, 4.5rem);
+    --space-3xl: clamp(6rem, 5.7214rem + 1.1429vw, 6.75rem);
+    --space-3xs-2xs: clamp(0.25rem, 0.1339rem + 0.4762vw, 0.5625rem);
+    --space-2xs-xs: clamp(0.5rem, 0.3723rem + 0.5238vw, 0.8438rem);
+    --space-xs-s: clamp(0.75rem, 0.6107rem + 0.5714vw, 1.125rem);
+    --space-s-m: clamp(1rem, 0.7446rem + 1.0476vw, 1.6875rem);
+    --space-m-l: clamp(1.5rem, 1.2214rem + 1.1429vw, 2.25rem);
+    --space-l-xl: clamp(2rem, 1.4893rem + 2.0952vw, 3.375rem);
+    --space-xl-2xl: clamp(3rem, 2.4429rem + 2.2857vw, 4.5rem);
+    --space-2xl-3xl: clamp(4rem, 2.9786rem + 4.1905vw, 6.75rem);
+    --space-s-l: clamp(1rem, 0.5357rem + 1.9048vw, 2.25rem);
+    --ss-related: var(--space-xs-s);
+    --ss-group: var(--space-m-l);
+    --ss-section: var(--space-xl-2xl);
+    --ss-gutter: var(--space-s-l);
+    --ss-measure: 80ch;
+    --ss-feature: 1200px;
+    --ss-lead: 880px;
+    --ss-control: 44px;
+    --ss-lines:
+      [full-start] minmax(var(--ss-gutter), 1fr)
+      [feature-start content-start] min(var(--ss-feature), var(--ss-measure), 100% - 2 * var(--ss-gutter))
+      [content-end] minmax(0, calc(var(--ss-feature) - var(--ss-measure)))
+      [feature-end] minmax(var(--ss-gutter), 1fr) [full-end];
+  }
+  :where(:lang(zh), :lang(ja), :lang(ko)) { --ss-measure: 36em; }
+  :where(img, svg, video, canvas, iframe) { max-inline-size: 100%; }
+
+  /* ── Lines ─────────────────────────────────────────────────────────────── */
+  .ss-lines { display: grid; grid-template-columns: var(--ss-lines); }
+  .ss-lines > * { grid-column: content; min-inline-size: 0; }
+  .ss-lines > .ss-feature, .ss-lines > .ss-container { grid-column: feature; }
+  .ss-lines > :is(.ss-full, .ss-band) { grid-column: full; }
+  /* The one page container outside the lines: the feature width, centred. */
+  .ss-container { box-sizing: border-box; inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter)); margin-inline: auto; }
+  .ss-lines > .ss-container { inline-size: auto; margin-inline: 0; }
+  /* The page's main is on the lines too: every child of main sits on the feature line, inside the gutter, unless it
+     draws its own lines (.ss-lines: Section, HeroTool) or asks for the full width (.ss-full, .ss-band), or wraps such
+     blocks. So nothing a page renders reaches the window's edge (Key Finder's plan cards and Audio Tools' FAQ,
+     2026-12-11, sat at x=0 outside every Section). */
+  :where(main) { display: grid; grid-template-columns: var(--ss-lines); align-content: start; }
+  :where(main) > :where(*) { grid-column: feature; min-inline-size: 0; }
+  :where(main) > :where(.ss-lines, .ss-full, .ss-band, :has(> .ss-lines, > .ss-full, > .ss-band)) { grid-column: full; }
+
+  /* ── Compositions ──────────────────────────────────────────────────────── */
+  .ss-stack { display: flex; flex-direction: column; justify-content: flex-start; }
+  .ss-stack > * { margin-block: 0; }
+  .ss-stack > * + * { margin-block-start: var(--flow-space, var(--ss-related)); }
+  .ss-cluster { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-related)); justify-content: var(--cluster-horizontal-alignment, flex-start); align-items: var(--cluster-vertical-alignment, center); }
+  .ss-repel { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: var(--repel-vertical-alignment, center); gap: var(--gutter, var(--ss-related)); }
+  .ss-repel[data-nowrap] { flex-wrap: nowrap; }
+  .ss-sidebar { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-group)); }
+  .ss-sidebar > :first-child { flex-basis: var(--sidebar-target, 20rem); flex-grow: 1; }
+  .ss-sidebar > :last-child { flex-basis: 0; flex-grow: 999; min-inline-size: var(--sidebar-content-min-width, 55%); }
+  .ss-sidebar[data-direction="rtl"] { flex-direction: row-reverse; }
+  .ss-switcher { display: flex; flex-wrap: wrap; gap: var(--gutter, var(--ss-group)); align-items: var(--switcher-vertical-alignment, flex-start); }
+  .ss-switcher > * { flex-grow: 1; flex-basis: calc((var(--switcher-target-container-width, 40rem) - 100%) * 999); min-inline-size: 0; }
+  .ss-switcher > :nth-last-child(n + 4), .ss-switcher > :nth-last-child(n + 4) ~ * { flex-basis: 100%; }
+  .ss-grid { display: grid; grid-template-columns: repeat(var(--grid-placement, auto-fit), minmax(min(var(--min, 16rem), 100%), 1fr)); gap: var(--gutter, var(--ss-group)); }
+  .ss-region { padding-block: var(--region-space, var(--ss-section)); }
+  .ss-band { background: var(--surface-alt, var(--surface, transparent)); }
+  .ss-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  .ss-scroll > table { min-inline-size: 100%; }
+  /* A result can introduce a wide table and several export actions after
+     input. Let the scroll box shrink through its nested grid parents and
+     let flex rows of actions wrap inside the tool, even on a laptop. */
+  :where(.ss-tool, .ss-hero-tool) :where(div, section, form, fieldset, article):where(:has(table)) { min-inline-size: 0; }
+  :where(.ss-tool, .ss-hero-tool) :where(div, section, footer, fieldset):where(:has(> :is(button, a[download]) ~ :is(button, a[download]))) {
+    min-inline-size: 0;
+    flex-wrap: wrap;
+  }
+
+  /* ── Type: the scale on the kit's own blocks; the site's fonts, weights and colours are its own ─────────── */
+  :where(.ss-lines, .ss-container, .ss-tool) { font-size: var(--step-0); }
+  :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(h1, h2, h3, h4) { margin-block: 0; line-height: 1.15; text-wrap: balance; }
+  :where(.ss-hero, .ss-section, .ss-tool, .ss-footer) :where(p, li, figcaption, dd) { line-height: 1.55; text-wrap: pretty; }
+  :where(.ss-hero) :where(h1) { font-size: var(--step-3); }
+  :where(.ss-section) :where(h1) { font-size: var(--step-4); }
+  :where(.ss-section) :where(h2) { font-size: var(--step-3); }
+  :where(.ss-section, .ss-tool) :where(h3) { font-size: var(--step-1); }
+  :where(.ss-lead, .ss-hero-lead) { font-size: var(--step-1); line-height: 1.45; }
+  :where(.ss-small) { font-size: var(--step--1); }
+
+  /* ── Section: its heading on top, its parts below, one spacing scale ───── */
+  .ss-section { padding-block: var(--ss-section); }
+  .ss-section:not(.ss-band) + .ss-section:not(.ss-band) { padding-block-start: 0; }
+  .ss-section > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
+  /* Put a short paragraph beside its title. Longer copy and expanding FAQs
+     share a centred column with the title unless the page has an index. */
+  .ss-section[data-reading] { container: ss-reading / inline-size; }
+  .ss-section[data-reading] > .ss-container { grid-column: content; }
+  @container ss-reading (min-width: 60rem) {
+    .ss-section[data-brief] > .ss-container {
+      grid-column: feature;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+      column-gap: var(--space-l-xl);
+      align-items: start;
+    }
+    .ss-section[data-reading]:not([data-brief]) > .ss-container {
+      grid-column: feature;
+      inline-size: min(100%, var(--ss-measure));
+      margin-inline: auto;
+    }
+  }
+  .ss-head, .ss-flow, .ss-point { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; }
+  .ss-head { max-inline-size: var(--ss-lead); }
+  .ss-head > *, .ss-flow > *, .ss-point > * { margin-block: 0; }
+  .ss-flow > :where(p, ul, ol, dl, blockquote) { max-inline-size: var(--ss-measure); }
+  .ss-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ss-group); min-inline-size: 0; }
+  :where(.ss-head, .ss-flow, .ss-point, .ss-hero-head, .ss-hero-intro, .ss-footer, .ss-drop) { overflow-wrap: anywhere; }
+  .ss-body[data-aside] { display: flex; flex-wrap: wrap; align-items: flex-start; }
+  .ss-body[data-aside] > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: 55%; }
+  .ss-body[data-aside] > :last-child { flex-basis: 20rem; flex-grow: 1; }
+  /* Closing: its one line and its one action read as one block, closer than two parts of a section. */
+  .ss-closing > .ss-container { gap: var(--space-s-m); }
+  .ss-closing-action { display: flex; flex-wrap: wrap; gap: var(--ss-related); }
+
+  /* ── Points and Cards: the count rule by their own width, rows aligned by subgrid ─────────────────────── */
+  .ss-set { container-type: inline-size; }
+  .ss-points { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  .ss-points > li { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); align-items: baseline; }
+  .ss-points > li::before { content: "\2022"; color: var(--accent, currentColor); font-weight: 700; }
+  ol.ss-points { counter-reset: ss-point; }
+  ol.ss-points > li { counter-increment: ss-point; grid-template-columns: 1.75em minmax(0, 1fr); }
+  ol.ss-points > li::before { content: counter(ss-point) "."; }
+  .ss-point-title { font-weight: 600; }
+  .ss-cards { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  /* Different row spans let the next card start underneath a shorter neighbour.
+     Share tracks only when every card has the same number of parts. */
+  .ss-cards > * { min-inline-size: 0; }
+  /* A Stack starts its flex children at the top. In a grid the same
+     justify-content would shrink the implicit column to the longest label. */
+  .ss-cards > :where(:has(> :nth-child(2))) { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; row-gap: var(--ss-related); }
+  .ss-cards:where(:has(> * > :nth-child(2)):not(:has(> * > :last-child:not(:nth-child(2))))) > * { grid-row: span 2; grid-template-rows: subgrid; }
+  .ss-cards:where(:has(> * > :nth-child(3)):not(:has(> * > :last-child:not(:nth-child(3))))) > * { grid-row: span 3; grid-template-rows: subgrid; }
+  .ss-cards:where(:has(> * > :nth-child(4)):not(:has(> * > :last-child:not(:nth-child(4))))) > * { grid-row: span 4; grid-template-rows: subgrid; }
+  .ss-cards:where(:has(> * > :nth-child(5)):not(:has(> * > :last-child:not(:nth-child(5))))) > * { grid-row: span 5; grid-template-rows: subgrid; }
+  .ss-cards > :where(*) > :where(*) { margin-block: 0; }
+  /* Keep standalone preview controls and links tappable, leaving inline links in copy alone. */
+  .ss-cards > :where(:has(> :is(canvas, img, video, picture))) > :is(button, a[href]) {
+    min-block-size: var(--ss-control);
+    min-inline-size: min(100%, var(--ss-control));
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .ss-cards > * > :is(button, a)[hidden] { display: none; }
+  @container (min-width: 36rem) {
+    .ss-points:is([data-columns="2"], [data-columns="3"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ss-cards:not([data-columns="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .ss-cards:not([data-columns="1"])[data-odd] > :last-child { grid-column: 1 / -1; }
+  }
+  @container (min-width: 56rem) {
+    .ss-points[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ss-cards[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ss-cards[data-columns="4"] { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .ss-cards[data-columns="4"] > :nth-child(4n+1):nth-last-child(2) { grid-column-start: 2; }
+    .ss-cards:is([data-columns="3"], [data-columns="4"])[data-odd] > :last-child { grid-column: auto; }
+    .ss-cards:is([data-columns="3"], [data-columns="4"])[data-lone] > :last-child { grid-column: 1 / -1; }
+  }
+
+  /* ── The first screen is the tool (owner, 2026-12-11, on BPM Finder: 「工具要保持极致的简洁，极致的大，上面不要放乱七八糟的
+     文字，首屏应该尽快出现，SEO文字放在工具下方做好排版」; 12-10: 「工具要简单、大方、专注、聚焦」): one compact H1 line, then the
+     tool, large and centred, filling the first screen at 1440 and on a phone. The short answer (HeroTool's `intro`) and
+     anything else written into the head (a sentence, an eyebrow, a badge, a picture) fall in below the tool, on the
+     content line: the head is not a box of its own, its H1 is the only part placed above the tool. ─────────────── */
+  .ss-hero { padding-block: var(--space-s-m) var(--ss-section); row-gap: var(--ss-related); }
+  /* One gap between a plain introduction and its contact form. Keep
+     bands and tool heroes independent. */
+  .ss-hero:not(.ss-band):not(:has(.ss-hero-tool, .ss-tool, form)):has(+ .ss-section:not(.ss-band) form[data-shipsite-contact]) {
+    padding-block-end: var(--ss-group);
+  }
+  .ss-hero:not(.ss-band):not(:has(.ss-hero-tool, .ss-tool, form)) + .ss-section:not(.ss-band):has(form[data-shipsite-contact]) {
+    padding-block-start: 0;
+  }
+  .ss-hero > .ss-hero-head { display: contents; }
+  .ss-hero-head > * { grid-column: content; order: 3; margin-block: 0; }
+  .ss-hero-head > :is(h1, :has(h1)) { grid-column: feature; order: 1; justify-self: center; max-inline-size: 100%; text-align: center; margin-block-end: var(--space-2xs-xs); }
+  .ss-hero > .ss-hero-tool { grid-column: feature; order: 2; min-inline-size: 0; margin-block-end: calc(var(--ss-group) - var(--ss-related)); }
+  .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
+  .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
+  /* The frame fills the first screen only when its upload area can grow into that room (ToolFrame's input holding the
+     Dropzone): a frame whose content cannot grow keeps its own height, never a tall box with its content centred in
+     empty space (Key Finder, 2026-12-12: a 724px frame around 282px of tool read as a page still loading). */
+  .ss-hero-tool .ss-tool { display: flex; flex-direction: column; justify-content: center; }
+  .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop) { min-block-size: min(42rem, 100svh - var(--ss-first-screen-top, 11rem)); }
+  .ss-hero-tool .ss-tool-body .ss-action,
+  .ss-hero-tool .ss-tool > .ss-action { align-items: center; text-align: center; }
+  /* Use a single gap around a standalone action, including when options precede it.
+     A site's own row gap replaces this spacing instead of adding to a margin. */
+  .ss-hero-tool .ss-tool:where(:has(> .ss-action):not(.ss-stack)) { row-gap: var(--ss-related); }
+  .ss-hero-tool .ss-tool:where(:has(> .ss-action):not(.ss-stack)) > .ss-tool-more { margin-block-start: 0; }
+  /* The main control is large: the tool's body takes the frame's room, an upload area grows into it (at least a third of
+     a phone's screen, more on a wide tool), the parts' other content sits centred in theirs, and the one button is taller. */
+  .ss-hero-tool .ss-tool > .ss-tool-body { flex-grow: 1; }
+  .ss-hero-tool .ss-tool-body[data-split] { align-items: stretch; }
+  .ss-hero-tool .ss-tool-body > .ss-tool-part { justify-content: center; }
+  .ss-hero-tool .ss-tool-part > .ss-drop { flex-grow: 1; }
+  .ss-hero-tool .ss-drop { min-block-size: clamp(12rem, 32svh, 22rem); }
+  .ss-hero-tool .ss-primary { min-block-size: 3.5rem; padding-inline: var(--space-l); font-size: var(--step-1); }
+  /* Size the entry controls themselves, even for a short label. Keep the input's other
+     buttons, the result and the folded settings at their own sizes. */
+  .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child .ss-drop > .ss-file {
+    min-inline-size: min(100%, 11rem);
+    min-block-size: 3.25rem;
+    font-size: var(--step-1);
+  }
+  .ss-hero-tool .ss-tool > .ss-action > .ss-primary,
+  .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child > .ss-action > .ss-primary {
+    min-inline-size: min(100%, 12rem);
+    overflow-wrap: anywhere;
+  }
+
+  /* ── The tool: one bounded frame; input and result side by side or stacked by its own width ──────────── */
+  .ss-tool { container: ss-tool ss-form / inline-size; box-sizing: border-box; padding: var(--space-s-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); scroll-margin-block-start: var(--space-xl); }
+  .ss-tool-body { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
+  .ss-tool-body:has(> .ss-tool-part:first-child > .ss-drop) { grid-template-rows: 1fr; }
+  .ss-tool-body[data-split] > .ss-tool-part:last-child:empty { display: none; }
+  .ss-tool-body[data-split] > .ss-tool-part:last-child:has(> :only-child:is(p, [data-state="empty"])) { text-align: center; }
+  /* Two file inputs share the space of one. Stacked, leave the main action in view.
+     Side by side, keep later controls on their own full row. */
+  @container ss-form (width < 46rem) {
+    .ss-hero-tool .ss-tool-body > .ss-tool-part:first-child :where(.ss-drop + .ss-drop, .ss-drop:has(+ .ss-drop)) {
+      min-block-size: clamp(8rem, 19svh, 14rem);
+    }
+  }
+  @container ss-tool (min-width: 46rem) {
+    /* Only a useful second surface earns half the desk. Leave a lone action,
+       hint or empty output under the input, without hiding its status text. */
+    .ss-tool-body[data-split]:not(:has(> .ss-tool-part:last-child:empty, > .ss-tool-part:last-child > :only-child:is(.ss-action, .ss-primary, p, [data-state="empty"]))) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part:has(> .ss-drop:first-child + .ss-drop) {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: 1fr;
+    }
+    .ss-hero-tool .ss-tool-body:not([data-split]) > .ss-tool-part > .ss-drop + .ss-drop ~ * { grid-column: 1 / -1; }
+    /* A wide first-screen tool: the upload area grows with the screen. */
+    .ss-hero-tool .ss-drop { min-block-size: clamp(14rem, 40svh, 26rem); }
+  }
+  /* The settings most visitors leave alone: one closed fold after the tool's content, labelled in the page's language. */
+  .ss-tool-more { margin-block-start: var(--ss-related); }
+  .ss-tool-more > summary { display: inline-flex; align-items: center; gap: var(--space-2xs); min-block-size: var(--ss-control); cursor: pointer; font-weight: 600; }
+  .ss-tool-more > :is(.ss-tool-part, .ss-fields) { padding-block-start: var(--ss-related); }
+  /* In a split tool the form only gets half the frame. Keep labels above the controls in a narrow part,
+     and bound the shared label and output tracks so one long translation can't squeeze every input. */
+  .ss-tool-part { display: flex; flex-direction: column; gap: var(--ss-related); min-inline-size: 0; container: ss-form / inline-size; }
+  .ss-tool-part > * { margin-block: 0; }
+  .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(35%); column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
+  .ss-field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-3xs); }
+  .ss-field-label, .ss-field-value { min-inline-size: 0; overflow-wrap: anywhere; }
+  .ss-field > .ss-field-label { grid-column: 1 / -1; }
+  .ss-field > .ss-field-control { grid-column: 1; min-inline-size: 0; }
+  .ss-field > .ss-field-value { grid-column: 2; font-variant-numeric: tabular-nums; text-align: end; }
+  .ss-field > .ss-field-control:last-child { grid-column: 1 / -1; }
+  /* A contact form can use bare label/control pairs without a Fields grid.
+     Keep each label closer to its own control than to the previous one. */
+  :where(form.ss-contact[data-shipsite-contact]:has(> .ss-field + .ss-field)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ss-related);
+    justify-items: start;
+  }
+  :where(form.ss-contact[data-shipsite-contact]) > .ss-field:where(:has(> label + :is(input, select, textarea))) {
+    grid-template-columns: minmax(0, 1fr);
+    justify-self: stretch;
+    min-inline-size: 0;
+  }
+  /* A newly revealed label should not move the existing controls. Take the shared label
+     width from the available space, so separate settings groups use the same edge. */
+  @container ss-form (min-width: 32rem) {
+    .ss-fields:not([data-columns]) { grid-template-columns: min(26%, 12rem) minmax(0, 1fr) fit-content(24%); }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-label { grid-column: 1; }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-control { grid-column: 2; }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-value { grid-column: 3; }
+    .ss-fields:not([data-columns]) > .ss-field > .ss-field-control:last-child { grid-column: 2 / -1; }
+  }
+  /* Short settings share the label and control rows even if one translation wraps.
+     The column count belongs to the group and stays fixed when optional fields appear. */
+  .ss-fields[data-columns] { grid-template-columns: minmax(0, 1fr); }
+  .ss-fields[data-columns] > .ss-field {
+    grid-column: auto;
+    grid-row: span 2;
+    grid-template-columns: minmax(0, 1fr) fit-content(35%);
+    grid-template-rows: subgrid;
+    align-self: stretch;
+  }
+  .ss-fields[data-columns] > .ss-field > .ss-field-label { align-self: end; }
+  .ss-fields[data-columns] > .ss-field > .ss-field-control { align-self: start; }
+  @container ss-form (min-width: 32rem) {
+    .ss-fields[data-columns="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container ss-form (min-width: 48rem) {
+    .ss-fields[data-columns="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .ss-field-control > :where(input[type="range"], select, input:not([type="checkbox"], [type="radio"]), textarea) { box-sizing: border-box; inline-size: 100%; min-inline-size: 0; margin-inline: 0; }
+  .ss-tool :where(input, select, textarea, progress, meter) { accent-color: var(--accent, AccentColor); }
+  .ss-tool :where(button, select, input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"])) { min-block-size: var(--ss-control); box-sizing: border-box; }
+  .ss-tool :where(input[type="range"]) { min-block-size: 24px; }
+  .ss-tool :where(textarea) { min-block-size: 6rem; }
+  .ss-tool :where(a, button, label, summary) { min-block-size: 24px; }
+  .ss-drop { box-sizing: border-box; display: grid; place-items: center; align-content: center; gap: var(--ss-related); min-block-size: 12rem; padding: var(--space-m); border: 2px dashed var(--line, color-mix(in srgb, currentColor 30%, transparent)); border-radius: var(--radius, 12px); text-align: center; cursor: pointer; }
+  .ss-drop:focus-within, .ss-drop[data-over] { border-color: var(--accent, currentColor); }
+  .ss-primary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-block-size: var(--ss-control); padding-inline: var(--space-m); border: 0; border-radius: var(--radius-control, var(--radius, 8px)); background: var(--accent, CanvasText); color: var(--on-accent, Canvas); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .ss-primary:where(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: not-allowed; }
+  .ss-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); }
+  .ss-hint { margin: 0; font-size: var(--step--1); color: var(--text-muted, inherit); }
+
+  /* ── The parts every site needs and agents used to invent class names for (ss-faq, ss-plan-grid, ss-brand,
+     kf-file-input on 2026-12-11, styled by nothing): Brand, Faq, Plans / PlanCard, the file button and the secondary
+     button. Geometry and states only; every colour, border and radius reads the site's own variables. ─────────── */
+  .ss-secondary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-block-size: var(--ss-control); padding-inline: var(--space-m); border: 1px solid var(--line, color-mix(in srgb, currentColor 30%, transparent)); border-radius: var(--radius-control, var(--radius, 8px)); background: transparent; color: inherit; font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
+  .ss-secondary:where(:hover, :focus-visible) { border-color: var(--accent, currentColor); }
+  /* A native file input inside a label (the Choose file button) or a Dropzone with its own button: the button shows, the
+     browser's "Choose File / No file chosen" does not. */
+  :where(label, .ss-drop:has(label, button)) :where(input[type="file"]) { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; opacity: 0; }
+  :where(label:has(input[type="file"]:focus-visible)) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+  .ss-file { position: relative; }
+  .ss-tool .ss-cluster:has(> .ss-file) { min-inline-size: 0; overflow-wrap: anywhere; }
+  .ss-brand { display: inline-flex; align-items: center; gap: var(--space-2xs); min-inline-size: 0; color: inherit; font-weight: 700; text-decoration: none; white-space: nowrap; }
+  /* The name: one line beside its mark; a name longer than a phone's header row ends in an ellipsis instead of pushing
+     the account off the row (Pitch Changer, 2026-12-11: ss-brand-name was rendered by Brand and styled by nothing). */
+  .ss-brand-name { display: block; min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; }
+  .ss-header-row > .ss-brand { max-inline-size: 30%; }
+  .ss-brand-mark { display: inline-flex; flex: none; }
+  .ss-brand-mark > :where(img, svg) { display: block; block-size: 32px; inline-size: auto; }
+  .ss-faq { display: flex; flex-direction: column; border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  /* A bare <details> anywhere in the page's content reads as one FAQ row (Pitch Changer, 2026-12-12: a "Common
+     questions" block written as raw details and plain text, outside every Section); one inside the tool stays the tool's. */
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) { border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(main details:not([class], .ss-tool details)):where(:not(details:not([class]) + details)) { border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > summary { display: flex; align-items: center; justify-content: space-between; gap: var(--space-s); min-block-size: var(--ss-control); padding-block: var(--space-xs-s); cursor: pointer; font-weight: 600; list-style: none; }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > summary::-webkit-details-marker { display: none; }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > summary::after { content: "+"; flex: none; font-weight: 400; color: var(--text-muted, inherit); }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details))[open] > summary::after { content: "\2212"; }
+  :where(.ss-faq-item, main details:not([class], .ss-tool details)) > :not(summary) { margin-block: 0 var(--space-s-m); max-inline-size: var(--ss-measure); }
+  .ss-faq-answer { display: flex; flex-direction: column; gap: var(--ss-related); }
+  .ss-faq-answer > * { margin-block: 0; }
+  .ss-plans-wrap { display: flex; flex-direction: column; gap: var(--ss-group); }
+  .ss-plan-periods { display: inline-grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-self: center; box-sizing: border-box; min-inline-size: 0; max-inline-size: 100%; gap: var(--space-3xs); margin: 0; padding: 4px; border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: 999px; }
+  .ss-plan-periods > label { display: inline-flex; align-items: center; justify-content: center; text-align: center; overflow-wrap: anywhere; min-block-size: var(--ss-control); padding-inline: var(--space-s); border-radius: 999px; cursor: pointer; font-weight: 600; }
+  /* The switch is its two labels: the radio's own dot does not show (Tempo Finder lab, 2026-12-11). */
+  .ss-plan-periods input { position: absolute; inline-size: 1px; block-size: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); opacity: 0; }
+  .ss-plan-periods > label:has(input:focus-visible) { outline: 2px solid var(--accent, currentColor); outline-offset: 2px; }
+  .ss-plans { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr)); align-items: stretch; }
+  .ss-plan { box-sizing: border-box; display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-m-l); border: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); border-radius: var(--radius, 12px); background: var(--surface, transparent); }
+  .ss-plan[data-featured] { border-color: var(--accent, currentColor); box-shadow: 0 0 0 1px var(--accent, currentColor); }
+  .ss-plan > * { margin-block: 0; }
+  .ss-plan-name { font-size: var(--step-1); }
+  :where(.ss-plan-name:has(> .ss-plan-rec)) { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2xs); }
+  :where(.ss-plan-name > .ss-plan-rec) { font-size: var(--step--1); overflow-wrap: anywhere; }
+  .ss-plan-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3xs); }
+  .ss-plan-amount { font-size: var(--step-4); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+  .ss-plan-period, .ss-plan-terms { font-size: var(--step--1); color: var(--text-muted, inherit); }
+  .ss-plan-features { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2xs); }
+  .ss-plan-features > li { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); }
+  .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
+  .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
+  .ss-plan-action > :where(a, button) { inline-size: 100%; }
+  /* Count the active billing period, including any shared plan. Leave
+     custom card bodies and other tier counts on the flexible layout. */
+  .ss-plans-wrap:where(
+    :not(:has(> .ss-plan-periods)):has(> .ss-plans > :nth-child(3):last-child),
+    :has(> .ss-plan-periods input[value="month"]:checked):has(> .ss-plans > :nth-child(3 of :not([data-billing="year"])):nth-last-child(1 of :not([data-billing="year"]))),
+    :has(> .ss-plan-periods input[value="year"]:checked):has(> .ss-plans > :nth-child(3 of :not([data-billing="month"])):nth-last-child(1 of :not([data-billing="month"])))
+  ):not(:has(> .ss-plans > :is(:not(.ss-plan), [hidden]),
+             > .ss-plans > .ss-plan > :not(.ss-plan-name, .ss-plan-price, .ss-plan-terms, .ss-plan-features, .ss-plan-action))) {
+    container: ss-three-plans / inline-size;
+  }
+  @container ss-three-plans (width < 44rem) {
+    .ss-plans { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container ss-three-plans (min-width: 44rem) {
+    .ss-plans { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .ss-plans > .ss-plan { min-inline-size: 0; overflow-wrap: anywhere; }
+    /* Independent flex cards remain the fallback. Optional rows collapse
+       if no plan uses them. A retry notice inside an action is not a row. */
+    @supports (grid-template-rows: subgrid) {
+      .ss-plans { row-gap: 0; }
+      .ss-plans > .ss-plan { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: subgrid; grid-row: span 5; row-gap: 0; }
+      .ss-plan > * + * { margin-block-start: var(--ss-related); }
+      .ss-plan > .ss-plan-name { grid-row: 1; }
+      .ss-plan > .ss-plan-price { grid-row: 2; }
+      .ss-plan > .ss-plan-terms { grid-row: 3; }
+      /* Share a row when the cards with terms have no benefits list.
+         A hidden monthly list must not reserve space on annual plans. */
+      .ss-plans:not(:has(> .ss-plan > .ss-plan-terms + .ss-plan-features)),
+      .ss-plans-wrap:has(> .ss-plan-periods input[value="month"]:checked) > .ss-plans:not(:has(> .ss-plan:not([data-billing="year"]) > .ss-plan-terms + .ss-plan-features)),
+      .ss-plans-wrap:has(> .ss-plan-periods input[value="year"]:checked) > .ss-plans:not(:has(> .ss-plan:not([data-billing="month"]) > .ss-plan-terms + .ss-plan-features)) {
+        --ss-benefit-row: 3 / span 2;
+      }
+      .ss-plan > .ss-plan-features { grid-row: var(--ss-benefit-row, 4); }
+      .ss-plan > .ss-plan-action { grid-row: 5; }
+      .ss-plan-action > :where(a, button) { flex: auto; }
+    }
+  }
+  @container ss-three-plans (44rem <= width < 60rem) {
+    .ss-plans { column-gap: var(--ss-related); }
+    .ss-plans > .ss-plan { padding: var(--space-s); }
+  }
+  /* Bare elements in the page's content look designed without a class (2026-12-12: a later change wrote a raw table,
+     details, audio or a long button label and each sat unstyled on Slowed and Reverb, Mashup Maker, BPM Finder and Bank
+     Statement Converter). Each selector is a :where() in the kit's layer, so any rule of the site's own wins.
+     Tables read in aligned rows, and on a narrow screen a table too wide for it scrolls inside its own box instead of
+     being cut at the screen's edge (a table the page wraps in .ss-scroll scrolls there already). */
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(table) { border-collapse: collapse; inline-size: 100%; }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(caption) { padding-block-end: var(--space-2xs); text-align: start; font-weight: 600; }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(th, td) { padding: var(--space-2xs) var(--space-s); text-align: start; vertical-align: top; border-block-end: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(thead th) { vertical-align: bottom; }
+  :where(main, .ss-section, .ss-container, .ss-tool) :where(th) { font-weight: 600; }
+  @media (max-width: 47.99rem) {
+    :where(main, .ss-section, .ss-container, .ss-tool) :where(table:not(.ss-scroll > table)) { display: block; max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
+  }
+  /* A player is the column's width; a media element never pushes past its box. */
+  :where(main) :where(audio) { display: block; inline-size: 100%; max-inline-size: 100%; }
+  /* A button's label may run long ("Get Pro: $1 the first month, then $5.99 a month"): it wraps to balanced lines inside the
+     button, which grows to hold them, never past its box. */
+  :where(main) :where(button, input[type="submit"], input[type="button"], a[class*="btn"], a[class*="button"], .ss-primary, .ss-secondary) { max-inline-size: 100%; line-height: 1.25; text-wrap: balance; }
+  .ss-primary, .ss-secondary { padding-block: var(--space-3xs); text-align: center; }
+  /* A card is a bounded box with room inside its edge (Slowed and Reverb's sign-in card, 2026-12-12, had its text on
+     the border); the site's own padding wins. */
+  :where(main) :where(.card, [class$="-card"], [class*="-card "]) { box-sizing: border-box; padding: var(--space-m-l); }
+  :where(.ss-footer) :where(ul, ol) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); }
+  :where(.ss-footer) :where(a) { color: inherit; text-decoration: none; }
+  :where(.ss-footer) :where(a:hover) { text-decoration: underline; }
+
+  /* ── Header and footer ─────────────────────────────────────────────────── */
+  .ss-header { position: relative; z-index: 20; container: ss-header / inline-size; }
+  .ss-header-row { grid-column: feature; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; container: ss-nav / inline-size; }
+  .ss-header-row > * { flex: none; }
+  /* Reserve the brand and account first. Long labels can wrap inside their own link on one navigation row.
+     The full four links plus a group switch to the drawer earlier on small laptops. */
+  .ss-header-row > .ss-header-nav { display: flex; flex: 0 1 auto; align-items: center; gap: var(--space-xs-s); margin-inline-start: auto; min-inline-size: 0; text-wrap: balance; overflow-wrap: anywhere; }
+  .ss-header-nav > * { min-inline-size: 0; }
+  .ss-header-row:not(:has(> .ss-header-nav)) > .ss-header-actions { margin-inline-start: auto; }
+  .ss-header-actions { display: flex; align-items: center; gap: var(--ss-related); white-space: nowrap; }
+  .ss-header-group, .ss-header-menu { position: relative; }
+  .ss-header-group > summary, .ss-header-menu > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-block-size: 40px; }
+  .ss-header-group > summary::-webkit-details-marker, .ss-header-menu > summary::-webkit-details-marker { display: none; }
+  .ss-header-group > summary::after { content: ""; inline-size: 6px; block-size: 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); }
+  .ss-header-group[open] > summary::after { transform: translateY(1px) rotate(225deg); }
+  .ss-header-group:has([aria-current="page"]) > summary { color: var(--accent, inherit); }
+  .ss-header-drop, .ss-header-drawer { position: absolute; top: calc(100% + 8px); display: flex; flex-direction: column; gap: var(--ss-related); padding: var(--space-s); background: var(--surface, Canvas); border: 1px solid var(--line, color-mix(in srgb, currentColor 15%, transparent)); border-radius: var(--radius, 8px); box-shadow: 0 12px 32px rgb(0 0 0 / 0.12); }
+  .ss-header-drop, .ss-header-drawer { box-sizing: border-box; white-space: normal; overflow-wrap: anywhere; max-block-size: calc(100svh - 6rem); overflow-y: auto; }
+  .ss-header-drop { inset-inline-end: 0; inline-size: max-content; min-inline-size: 12rem; max-inline-size: 22rem; }
+  .ss-header-menu { display: none; flex: none; }
+  .ss-header-drawer { inset-inline-end: 0; inline-size: min(20rem, 100cqi); }
+  .ss-header-drawer > * { min-block-size: 32px; display: flex; align-items: center; }
+  @container ss-nav (width < 68rem) {
+    .ss-header-row > .ss-header-nav:has(> :nth-child(5)) { display: none; }
+    .ss-header-nav:has(> :nth-child(5)) + .ss-header-actions { margin-inline-start: auto; }
+    .ss-header-nav:has(> :nth-child(5)) + .ss-header-actions .ss-header-menu { display: block; }
+  }
+  @container ss-header (width < 64rem) {
+    .ss-header-row { gap: var(--ss-related); }
+  }
+  @container ss-nav (width < 60rem) {
+    .ss-header-row > .ss-header-nav { display: none; }
+    .ss-header-row > :first-child:not(.ss-header-nav, .ss-header-actions) { flex-shrink: 1; min-inline-size: 0; max-inline-size: 100%; }
+    .ss-header-row > a:first-child > span:not(.ss-brand-mark) { min-inline-size: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ss-header-actions { margin-inline-start: auto; max-inline-size: 65%; white-space: normal; overflow-wrap: anywhere; gap: var(--space-2xs); }
+    .ss-header-menu { display: block; }
+  }
+  /* Narrow account headers already have the page gutter. Older sites add
+     another inset here and set the login label's font, padding and wrapping
+     inline. Keep the complete disabled message, with room for the drawer. */
+  @container ss-header (width < 26rem) {
+    .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) { padding-inline: 0 !important; gap: 6px; }
+  }
+  @container ss-nav (width < 26rem) {
+    .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand { gap: 4px; font-size: 0.875rem; }
+    .ss-header-actions:has(> [data-shipsite-account]) { gap: 6px; }
+    .ss-header-actions:has(> [data-shipsite-account]) .ss-header-menu > summary { min-inline-size: 40px; justify-content: center; }
+    .ss-header-actions > [data-shipsite-account] > [data-shipsite-google-login] {
+      box-sizing: border-box; max-inline-size: 6.25rem; justify-content: center; text-align: center;
+      font-size: var(--step--1) !important; line-height: 1.2 !important; padding: 4px 6px !important;
+      white-space: normal !important; text-wrap: balance;
+    }
+    .ss-header-actions > [data-shipsite-account] > button[aria-expanded] { max-inline-size: 6.25rem !important; }
+  }
+  .ss-footer { padding-block: var(--ss-section) var(--ss-group); }
+  .ss-footer > .ss-container { grid-column: feature; display: flex; flex-direction: column; gap: var(--ss-group); }
+  .ss-footer-columns { display: grid; gap: var(--ss-group); grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr)); }
+  .ss-footer-columns > * { display: flex; flex-direction: column; align-items: flex-start; gap: var(--ss-related); min-inline-size: 0; }
+  .ss-footer-columns > * > * { margin: 0; }
+  .ss-footer-small { display: flex; flex-wrap: wrap; gap: var(--ss-related) var(--ss-group); font-size: var(--step--1); color: var(--text-muted, inherit); }
+
+  /* ── A long read: its "On this page" index beside the prose (PageIndex.tsx). The index is fixed to the window,
+     so this one rule reads the window's width; every composition above reads its own. ─────────────────── */
+  .ss-index { display: none; }
+  .ss-index-label { margin: 0 0 var(--ss-related); padding-inline-start: 16px; font-size: var(--step--1); font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted, inherit); }
+  .ss-index-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); border-inline-start: 1px solid var(--line, color-mix(in srgb, currentColor 18%, transparent)); }
+  .ss-index-list a { display: block; margin-inline-start: -1px; padding: 2px 0 2px 15px; border-inline-start: 2px solid transparent; font-size: var(--step--1); line-height: 1.45; color: var(--text-muted, inherit); text-decoration: none; text-wrap: pretty; }
+  .ss-index-list a:hover { color: var(--text, inherit); text-decoration: underline; }
+  .ss-index-list a[aria-current] { border-inline-start-color: var(--accent, currentColor); color: var(--text, inherit); font-weight: 600; }
+  @media (min-width: 64rem) {
+    :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container {
+      grid-column: feature; inline-size: auto; margin-inline: 0; display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); row-gap: var(--ss-group); align-content: start;
+    }
+    :is(main, div, article):has(> .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby] ~ .ss-section[data-reading][aria-labelledby]):not(:has(.ss-body[data-aside], [data-operation], .ss-tool)) > :is(.ss-section[data-reading], .ss-section[data-reading] ~ .ss-section) > .ss-container > * { grid-column: 1; }
+    .ss-index { display: block; position: fixed; inset-inline: 0; top: var(--ss-sticky-top, 96px); block-size: 0; z-index: 5; pointer-events: none; }
+    .ss-index > .ss-container { display: grid; grid-template-columns: minmax(0, var(--ss-measure)) minmax(16rem, 1fr); column-gap: var(--space-l-xl); }
+    .ss-index-nav { grid-column: 2; max-inline-size: 18rem; max-block-size: calc(100vh - var(--ss-sticky-top, 96px) - 32px); overflow-y: auto; pointer-events: auto; }
+  }
+}
+
+/* Outside the layer on purpose: a site's unlayered `a { color: var(--accent) }` beat the layered button colour, so a
+   link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
+   read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
+.ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }
+/* A site's unlayered article/label resets must not reveal both billing periods or erase which one is selected. */
+.ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
+.ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
+.ss-plan-periods > label:has(input:checked) { background: var(--accent, CanvasText); color: var(--on-accent, Canvas); font-weight: 700; }
+@media (forced-colors: active) {
+  .ss-plan-periods > label:has(input:checked) { text-decoration: underline; }
+}
+/* The same for the header's links: they take the bar's own colour, not the prose link colour a site gives every `a`
+   (Bank Statement Converter's 404, 2026-12-12: its `a { color: var(--accent-ink) }` painted the brand dark green on the
+   navy header, unreadable). Two element names: above a bare `a {}` rule, below any class rule of the site's. The menus
+   that open on their own surface keep the site's link colour. */
+header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-drop a, .ss-header-drawer a)) { color: inherit; text-decoration: none; }
+/* Some older headers pair a logo with bare text. The text has no span to
+   shrink, and a site's unlayered .brand rule can push it into the account. */
+@container ss-nav (width < 26rem) {
+  .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > a.brand:first-child:has(> img:only-child) {
+    gap: 4px; font-size: clamp(.875rem, 4.5cqi, 1rem); line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
+  }
+}

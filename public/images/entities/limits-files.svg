@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="Files per run">
+  <rect width="256" height="256" fill="#eef3f0"/>
+  <rect width="256" height="256" fill="hsl(196 62% 42%)" opacity="0.88"/>
+  <circle cx="128" cy="128" r="78" fill="none" stroke="#0e6b52" stroke-width="8" opacity="0.9"/>
+  <text x="128" y="148" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="72" font-weight="800" fill="#0b1512">FR</text>
+</svg>

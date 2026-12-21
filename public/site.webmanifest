@@ -1,0 +1,16 @@
+{
+  "name": "Song Genre Finder",
+  "short_name": "Song Genre Finder",
+  "description": "Identify a song's genre without uploading it. Local browser analysis ranks genres with confidence and evidence — free, no sign-up, no account.",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#eef3f0",
+  "theme_color": "#eef3f0",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any"
+    }
+  ]
+}

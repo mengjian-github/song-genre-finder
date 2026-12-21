@@ -1,0 +1,72 @@
+{
+  "title": "Refunds & Cancellation — Song Genre Finder",
+  "description": "How to cancel a Song Genre Finder plan and request a refund: what to include, what each plan type renews, and what we can and cannot reverse.",
+  "h1": "Refunds and cancellation",
+  "heroText": "",
+  "ctas": [],
+  "sections": [
+    {
+      "id": "cancel-anytime",
+      "title": "Cancelling a subscription",
+      "body": "Monthly and yearly plans renew until cancelled, and you can cancel at any time. Cancelling stops the next charge and keeps your plan active until the end of the period you already paid for."
+    },
+    {
+      "id": "intro-offers",
+      "title": "First-month offers",
+      "body": "New customers see an intro price on monthly plans: $4.5 for the first month of Pro, then $9/mo, and $10 for the first month of Studio, then $20/mo. The offer applies once; a later resubscription bills at the regular price from the first month."
+    },
+    {
+      "id": "one-time-purchases",
+      "title": "One-time purchases",
+      "body": "The 14-Day Pass ($7, 14 days, 60 songs) and the 50 Songs pack ($10, 50 songs) are single charges that do not renew. The pass simply expires after its 14 days."
+    },
+    {
+      "id": "requesting-a-refund",
+      "title": "Requesting a refund",
+      "body": "Every request is reviewed by the owner, and Stripe can reverse a charge once we approve it. Write through the [form on the contact page](/contact/) with:",
+      "items": [
+        {
+          "title": "What to include",
+          "body": "The email your plan uses, the date and amount of the charge, and what went wrong — a double charge, a plan that does not do what this site says, or a purchase made by mistake."
+        },
+        {
+          "title": "What we cannot refund",
+          "body": "Time already used on a working plan. A subscription or pack that did its job covers the period it was bought for, so it is not refundable in part."
+        },
+        {
+          "title": "Where the money goes back",
+          "body": "Approved refunds are issued to the original card through Stripe, the way the charge arrived. It usually shows up within a few business days."
+        }
+      ]
+    },
+    {
+      "id": "questions",
+      "title": "Billing questions first",
+      "body": "If something about a charge looks wrong, ask before assuming: most billing questions are answered in one message. The [pricing page](/pricing/) shows every plan's price and renewal, and the [contact page](/contact/) is the fastest way to reach the owner."
+    }
+  ],
+  "faq": [
+    {
+      "question": "How do I stop my plan from renewing?",
+      "answer": "Cancel any time before your next billing date. You keep access until the end of the period you paid for, and nothing is charged after that."
+    },
+    {
+      "question": "Can I get the intro price again later?",
+      "answer": "No. The $4.5 first month on Pro and the $10 first month on Studio are for new customers, once. A returning account bills at the regular $9 or $20 monthly rate."
+    },
+    {
+      "question": "What if I was charged twice?",
+      "answer": "Send the email your plan uses, both charge dates and amounts through the [form on the contact page](/contact/), and the duplicate will be refunded once confirmed."
+    }
+  ],
+  "schema": {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Refunds and cancellation",
+    "publisher": {
+      "@type": "Organization",
+      "name": "Song Genre Finder",
+      "url": "https://songgenrefinder.com/"
+    }
+  }
+}
