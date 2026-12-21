@@ -224,17 +224,6 @@
       "copyContractRef": "copy:6504bfd778ec28e59d2ed3097ed74c54d2110e7b15551449ab2e51ccb4cd76fa",
       "verdict": "not_applicable",
       "lastModified": "2026-12-21"
-    },
-    {
-      "path": "/alternatives/",
-      "contentKey": "alternatives",
-      "role": "compare",
-      "title": "Song Genre Finder Alternatives: 7 Tools Compared",
-      "description": "Compare song genre finder alternatives: link-based lookups, upload tools, and local file analysis — plus which one fits your situation.",
-      "index": true,
-      "navLabel": "Alternatives",
-      "lastModified": "2026-12-21",
-      "canonical": "/alternatives/"
     }
   ],
   "nav": [
