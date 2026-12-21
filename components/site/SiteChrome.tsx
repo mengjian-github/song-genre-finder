@@ -1,7 +1,9 @@
+"use client";
+
 import { Header, Footer, Brand } from "../Layout";
-import { AccountArea } from "../AccountArea";
-import { siteConfig } from "@/lib/site-config";
+import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
+import { usePathname } from "next/navigation";
 
 const ui = uiStringsFor(siteConfig.language ?? "en");
 
@@ -12,40 +14,41 @@ function NavLink({ label, href, here }: { label: string; href: string; here?: st
   );
 }
 
-/** The site's header row: skip link, brand, grouped nav links, account at the right end; every inner page in the footer. */
-export function SiteHeader({ path }: { path?: string }) {
-  const nav = siteConfig.nav ?? [];
-  const main = nav.slice(0, 4);
+/** The site's header row: skip link, brand (logo painted when the config sets one), the whole config.nav
+ * grouped together, and nothing else at the right end — this site launches free first, with no sign-in. */
+export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
+  const pathname = usePathname();
+  const here = currentPath ?? pathname ?? "/";
+  const logo = config.brandLogo
+    ? <img className="brand-logo" src={config.brandLogo} alt="" width={28} height={28} />
+    : undefined;
   return (
     <>
       <a className="ss-skip" href="#tool">{ui.skipToTool}</a>
       <Header
-        brand={<Brand name={siteConfig.brandName ?? siteConfig.title} logo={
-          siteConfig.brandLogo ? <img src={siteConfig.brandLogo} alt="" width={28} height={28} /> : undefined
-        } />}
-        links={main.map((item) => <NavLink key={item.href} label={item.label} href={item.href} here={path} />)}
-        actions={<AccountArea />}
+        brand={<Brand name={config.brandName ?? config.title} logo={logo} />}
+        links={config.nav.map((item) => <NavLink key={item.href} label={item.label} href={item.href} here={here} />)}
         menuLabel={ui.headerMenuLabel}
       />
     </>
   );
 }
 
-/** The site's footer: one column per group (every published page is in one), then the small print. */
-export function SiteFooter() {
+/** The site's footer: one column per group of config.footerGroups (every published page is in one), then the small print. */
+export function SiteFooter({ config }: { config: SiteConfig }) {
   return (
     <Footer smallprint={
       <>
-        <p>{siteConfig.footerNote}</p>
+        <p>{config.footerNote}</p>
         <nav aria-label={ui.footerHeading} className="ss-footer-legal">
-          {(siteConfig.footerGroups ?? [])
+          {(config.footerGroups ?? [])
             .filter((group) => /legal/i.test(group.title))
             .flatMap((group) => group.links)
             .map((item) => <a key={item.href} href={item.href}>{item.label}</a>)}
         </nav>
       </>
     }>
-      {(siteConfig.footerGroups ?? []).map((group) => (
+      {(config.footerGroups ?? []).map((group) => (
         <section key={group.title}>
           <h2>{group.title}</h2>
           <ul>

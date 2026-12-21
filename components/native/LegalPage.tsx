@@ -1,6 +1,7 @@
 import type { NativeRouteProps } from "./registry";
 import { Faq, FaqEntry, Section, inline } from "@/components/Layout";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { siteConfig } from "@/lib/site-config";
 
 /** A policy document: the approved sections in their order, then the page's FAQ. */
 export default function LegalPage({ content }: NativeRouteProps) {
@@ -17,7 +18,7 @@ export default function LegalPage({ content }: NativeRouteProps) {
   }));
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main" className="ss-page">
         <article className="ss-article">
         <h1>{content.h1}</h1>
@@ -46,7 +47,7 @@ export default function LegalPage({ content }: NativeRouteProps) {
         ) : null}
         </article>
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

@@ -4,6 +4,7 @@ import { Faq, FaqEntry, inline } from "@/components/Layout";
 import type { NativeRouteProps } from "./registry";
 import GenreFinderTool from "./GenreFinderTool";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { siteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 
 export default function HomePage({ content }: NativeRouteProps) {
@@ -22,7 +23,7 @@ export default function HomePage({ content }: NativeRouteProps) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main" className="ss-main">
         <GenreFinderTool ui={uiStringsFor("en")} title={content.h1} intro={content.heroText} />
         <div className="ss-container ss-flow">
@@ -73,7 +74,7 @@ export default function HomePage({ content }: NativeRouteProps) {
           </div>
         </section>
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

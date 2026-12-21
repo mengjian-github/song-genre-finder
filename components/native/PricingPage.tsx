@@ -1,6 +1,7 @@
 import type { NativeRouteProps } from "./registry";
 import { Faq, FaqEntry, Plans, PlanCard, Section, inline } from "@/components/Layout";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { siteConfig } from "@/lib/site-config";
 
 type PricingSection = {
   id?: string;
@@ -81,7 +82,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main" className="ss-page">
         <h1>{content.h1}</h1>
         <p className="ss-lead lead">{inline(content.heroText)}</p>
@@ -147,7 +148,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
           </section>
         ) : null}
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }

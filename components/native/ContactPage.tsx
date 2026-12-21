@@ -1,6 +1,7 @@
 import type { NativeRouteProps } from "./registry";
 import { Section, inline } from "@/components/Layout";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+import { siteConfig } from "@/lib/site-config";
 import ContactForm from "./ContactForm";
 
 /** The contact page: the form where the eye lands, then what to write about. */
@@ -16,7 +17,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
 
   return (
     <>
-      <SiteHeader />
+      <SiteHeader config={siteConfig} />
       <main id="main" className="ss-page">
         <h1>{content.h1}</h1>
         <p className="ss-lead lead">{inline(content.heroText)}</p>
@@ -45,7 +46,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
           </Section>
         ))}
       </main>
-      <SiteFooter />
+      <SiteFooter config={siteConfig} />
     </>
   );
 }
