@@ -42,6 +42,11 @@
       "id": "requests",
       "title": "Your requests",
       "body": "Write through the [form on the contact page](/contact/) to ask for a copy of your account data or to have it deleted. We need the email address your plan uses so we can find the right record."
+    },
+    {
+      "id": "your-files",
+      "title": "Your Files",
+      "body": "Processing that runs on your device uploads no file. The site records only an anonymous summary of each job (such as its length, format and whether it succeeded), never a file's content or name."
     }
   ],
   "faq": [

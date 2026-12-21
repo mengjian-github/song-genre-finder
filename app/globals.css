@@ -1,16 +1,50 @@
 @import "tailwindcss";
 @import "./frame-theme.css";
 
-/* This site's stylesheet. It is the site's own file: its engineer writes the
-   look here (the :root colour, font, radius and motion values, the base
-   styles, anything else). The geometry is the platform's: app/frame.css
-   (imported first, by app/layout.tsx and components/Layout.tsx) sets the
-   page's lines, the spacing and type scale and the control sizes, and the
-   line above adds its names beside Tailwind's own (p-group, gap-related,
-   text-2, max-w-content; app/frame-theme.css lists them). The block below names Tailwind colour and
-   radius utilities after the site's CSS variables (bg-accent → var(--accent),
-   rounded-control → var(--radius-control), …); a variable the site does not
-   define paints nothing. Rename, extend or delete it as the design needs. */
+/* Song Genre Finder's own tokens — cool green mist ground, white workbench,
+   deep green accent. Set once here; every page and the chrome read them. */
+:root {
+  color-scheme: light;
+  --background: #eef3f0;
+  --surface: #ffffff;
+  --surface-alt: #f4f8f5;
+  --text: #0b1512;
+  --text-muted: #46564f;
+  --line: #d5e0da;
+  --accent: #0e6b52;
+  --accent-ink: #0e6b52;
+  --on-accent: #ffffff;
+  --accent-soft: #e2f0ea;
+  --accent-line: #9dc7b8;
+  --secondary: #46564f;
+  --secondary-ink: #46564f;
+  --on-secondary: #ffffff;
+  --secondary-soft: #ecf1ee;
+  --secondary-line: #c3cdc7;
+  --ok: #166534; --ok-ink: #166534; --ok-soft: #dcfce7; --ok-line: #86cfa4;
+  --warn: #92400e; --warn-ink: #92400e; --warn-soft: #fef3c7; --warn-line: #f2cf8a;
+  --bad: #991b1b; --bad-ink: #991b1b; --bad-soft: #fee2e2; --bad-line: #f2a9a9;
+  --radius: 12px;
+  --radius-control: 8px;
+
+  /* Spacing steps the site's own styles use. */
+  --sp-1: 0.5rem;
+  --sp-2: 0.75rem;
+  --sp-3: 1rem;
+  --sp-4: 1.5rem;
+  --sp-5: 2rem;
+
+  /* Tool-local names, mapped onto the palette. */
+  --gf-ink: var(--text);
+  --gf-muted: var(--text-muted);
+  --gf-bg: var(--background);
+  --gf-surface: var(--surface);
+  --gf-line: var(--line);
+  --gf-accent: var(--accent);
+  --gf-accent-deep: #0a5641;
+  --gf-accent-soft: var(--accent-soft);
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-surface: var(--surface);
@@ -39,7 +73,166 @@
   --color-ok-line: var(--ok-line);
   --color-warn-line: var(--warn-line);
   --color-bad-line: var(--bad-line);
-
   --radius-panel: var(--radius);
   --radius-control: var(--radius-control);
 }
+
+/* The footer's smallprint row: named links that would otherwise run together
+   into one word. One wrapping row, an even gap, and the current page marked. */
+.ss-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.35rem 1.5rem;
+  margin-block-start: var(--space-s);
+}
+.ss-footer-legal a { text-decoration: underline; text-underline-offset: 3px; }
+.ss-footer-legal a:hover { text-decoration-thickness: 2px; }
+.ss-footer-legal a[aria-current="page"] { font-weight: 600; text-decoration-thickness: 2px; }
+
+/* The comparison table: no column ever collapses to a few characters wide.
+   Cells keep a readable minimum and the table scrolls inside its own
+   .ss-scroll box on a phone (frame.css sets the box up for exactly that). */
+.ss-scroll table { border-collapse: collapse; }
+.ss-scroll th,
+.ss-scroll td { min-inline-size: 7.5rem; }
+.ss-scroll th:first-child,
+.ss-scroll td:first-child { min-inline-size: 9rem; }
+
+/* The tool workbench: one bounded panel. Its columns are flex so the right
+   column can hold a result whose own heights (bars, sections) size it, while
+   the left keeps the drop zone filling the panel. Inputs align on one edge. */
+.gf-workbench .ss-tool-body { gap: var(--sp-4); }
+.gf-workbench .ss-tool-part {
+  display: flex; flex-direction: column; gap: var(--sp-3);
+  align-items: stretch; justify-content: center; min-width: 0;
+}
+.gf-workbench .ss-drop { flex: 1 1 auto; }
+.gf-workbench .gf-status { flex: 0 0 auto; }
+.gf-workbench .gf-result { flex: 1 1 auto; }
+@media (min-width: 900px) {
+  .gf-workbench .ss-tool-body { grid-template-rows: auto; }
+  .gf-workbench .ss-tool-part + .ss-tool-part { border-inline-start: 1px solid var(--gf-line); padding-inline-start: var(--sp-4); }
+  .gf-workbench .ss-tool-part:first-child { padding-inline-end: var(--sp-1); }
+}
+
+/* --- Drop zone and picked file --- */
+.gf-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
+.gf-drop-wrap { min-height: 220px; display: flex; }
+.gf-drop-wrap .ss-drop { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; }
+.gf-drop-hit {
+  appearance: none; background: none; border: 0; padding: var(--sp-4); cursor: pointer;
+  min-height: 132px; display: flex; align-items: center; justify-content: center;
+  flex: 1 1 auto; font: inherit; width: 100%;
+}
+.gf-drop-lead {
+  font-size: var(--step-0); line-height: 1.45; color: var(--gf-ink);
+  text-align: center; max-inline-size: 24rem; text-wrap: balance; margin: 0;
+}
+.gf-drop-wrap:hover .gf-drop-lead { color: var(--gf-accent); }
+.gf-picked {
+  display: flex; flex-direction: column; gap: 2px;
+  padding: var(--sp-3) var(--sp-4);
+  background: var(--gf-accent-soft); border: 1px solid var(--accent-line); border-radius: var(--radius-control);
+}
+.gf-picked-name { font-weight: 600; color: var(--gf-ink); overflow-wrap: anywhere; }
+.gf-picked-meta { font-size: var(--step--1); color: var(--gf-muted); font-variant-numeric: tabular-nums; }
+.gf-sample {
+  appearance: none; align-self: center; background: none; cursor: pointer;
+  border: 0; padding: var(--sp-2) var(--sp-1); min-height: 44px;
+  font: inherit; font-size: var(--step--1); color: var(--gf-accent);
+  text-decoration: underline; text-underline-offset: 3px;
+}
+.gf-sample:hover { color: var(--gf-accent-deep); text-decoration-thickness: 2px; }
+.gf-sample:focus-visible, .gf-drop-hit:focus-visible { outline: 2px solid var(--gf-accent); outline-offset: 2px; }
+
+/* --- Run row --- */
+.gf-run { display: flex; flex-direction: column; gap: var(--sp-2); align-items: stretch; }
+.gf-privacy { font-size: var(--step--1); color: var(--gf-muted); margin: 0; }
+
+/* --- Progress --- */
+.gf-progress { display: flex; flex-direction: column; gap: 6px; }
+.gf-progress-label { font-size: var(--step--1); color: var(--gf-muted); }
+.gf-progress-bar {
+  height: 10px; border-radius: 999px; background: var(--gf-accent-soft);
+  border: 1px solid var(--accent-line); overflow: hidden;
+}
+.gf-progress-fill {
+  display: block; height: 100%; background: var(--gf-accent);
+  transition: width 0.4s ease-out;
+}
+
+/* --- Preview player --- */
+.gf-preview { display: flex; align-items: center; gap: var(--sp-3); padding-top: var(--sp-2); }
+.gf-preview-hint { font-size: var(--step--1); color: var(--gf-muted); }
+.gf-play {
+  appearance: none; cursor: pointer; flex: 0 0 auto;
+  width: 44px; height: 44px; border-radius: 999px;
+  border: 1px solid var(--accent-line); background: var(--gf-surface); color: var(--gf-accent);
+  display: inline-flex; align-items: center; justify-content: center; font-size: 0.85rem;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.gf-play:hover { background: var(--gf-accent-soft); border-color: var(--gf-accent); }
+.gf-play[data-playing] { background: var(--gf-accent); border-color: var(--gf-accent); color: var(--on-accent); }
+.gf-play:focus-visible { outline: 2px solid var(--gf-accent); outline-offset: 2px; }
+.gf-audio { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* --- The tool's own marks: the result bar chart, the level-style section list
+   and the two states of the primary action. All drawn from the result data. */
+.gf-result { animation: gf-rise 0.3s ease-out; }
+@keyframes gf-rise { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .gf-result { animation: none; } }
+
+.gf-top { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--sp-4); }
+.gf-top-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 12rem; }
+.gf-top-label { font-size: var(--step--1); letter-spacing: 0.06em; text-transform: uppercase; color: var(--gf-muted); }
+.gf-top-name { font-size: clamp(2.5rem, 1.8rem + 2.4vw, 3.6rem); font-weight: 700; letter-spacing: -0.02em; color: var(--gf-ink); line-height: 1; }
+.gf-top-stats { display: flex; flex-wrap: wrap; gap: var(--sp-5); }
+.gf-stat { display: flex; flex-direction: column; gap: 2px; }
+.gf-stat-num { font-size: var(--step-2); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--gf-ink); line-height: 1.1; }
+.gf-stat-cap { font-size: 0.78rem; color: var(--gf-muted); }
+
+.gf-ranking { margin-top: var(--sp-4); }
+.gf-ranking-title { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gf-muted); margin-bottom: var(--sp-2); }
+.gf-bars { display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.gf-bar-row { display: grid; grid-template-columns: 6.5rem 1fr 3rem; align-items: center; gap: var(--sp-2); }
+.gf-bar-name { font-size: var(--step-0); color: var(--gf-ink); overflow-wrap: anywhere; }
+.gf-bar-track { height: 12px; background: var(--gf-bg); border-radius: 4px; overflow: hidden; }
+.gf-bar-fill { display: block; height: 100%; background: var(--gf-accent); border-radius: 4px; transition: width 0.35s ease-out; }
+.gf-bar-row[data-top] .gf-bar-name { font-weight: 700; }
+.gf-bar-val { font-size: var(--step-0); font-variant-numeric: tabular-nums; color: var(--gf-muted); text-align: right; }
+
+.gf-detail { display: grid; gap: var(--sp-4); margin-top: var(--sp-4); }
+@media (min-width: 700px) { .gf-detail { grid-template-columns: 1fr 1fr; } }
+.gf-evidence h4, .gf-sections h4 { font-size: 0.8rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--gf-muted); margin-bottom: 6px; }
+.gf-evidence p { font-size: 0.9rem; line-height: 1.55; color: var(--gf-ink); text-wrap: pretty; }
+.gf-section-list { display: flex; flex-direction: column; gap: 6px; list-style: none; }
+.gf-section-list li { display: grid; grid-template-columns: 3.6rem 1fr; gap: 2px var(--sp-2); font-size: 0.85rem; }
+.gf-section-at { font-variant-numeric: tabular-nums; color: var(--gf-muted); }
+.gf-section-genre { font-weight: 600; color: var(--gf-ink); }
+.gf-section-note { grid-column: 2; color: var(--gf-muted); font-size: 0.8rem; }
+
+.gf-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-4); }
+.gf-evidence-list { margin: 0 0 var(--sp-3); padding: 0 0 0 1.1em; color: var(--gf-muted); font-size: var(--step--1); }
+.gf-evidence-list li + li { margin-top: 0.3em; }
+.gf-secondary {
+  appearance: none; border: 1px solid var(--gf-line); background: var(--gf-surface); color: var(--gf-ink);
+  border-radius: var(--radius-control); padding: 0.55rem 0.9rem; min-height: 40px; font: inherit; font-size: 0.9rem; cursor: pointer;
+  transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+}
+.gf-secondary:hover { background: var(--gf-accent-soft); border-color: var(--gf-accent); }
+.gf-secondary:focus-visible { outline: 2px solid var(--gf-accent); outline-offset: 2px; }
+.gf-secondary:active { background: var(--gf-bg); }
+
+.gf-error { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3); padding: var(--sp-3); background: #fef2f2; border: 1px solid #fca5a5; border-radius: 10px; }
+.gf-error-title { font-size: 0.9rem; color: #991b1b; flex: 1 1 16rem; text-wrap: pretty; }
+.gf-retry { appearance: none; border: 1px solid var(--gf-line); background: var(--gf-surface); color: var(--gf-ink); border-radius: var(--radius-control); padding: 0.55rem 1rem; min-height: 40px; font: inherit; font-size: 0.9rem; cursor: pointer; }
+.gf-retry:hover { background: var(--gf-accent-soft); border-color: var(--gf-accent); }
+.gf-retry:focus-visible { outline: 2px solid var(--gf-accent); outline-offset: 2px; }
+
+/* Primary action states: one shape and one hue through every state. */
+.gf-workbench .ss-action .gf-primary { transition: background-color 0.15s, opacity 0.15s; }
+.gf-workbench .ss-action .gf-primary[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
+.gf-workbench .ss-action .gf-primary[aria-disabled="true"]:hover { opacity: 0.55; }
+.gf-workbench .ss-action .gf-primary[aria-disabled="true"]:active { transform: none; }
+.gf-workbench .ss-action .gf-primary:not([aria-disabled="true"]):active { transform: translateY(1px); }

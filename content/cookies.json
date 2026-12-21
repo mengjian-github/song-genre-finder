@@ -1,44 +1,25 @@
 {
-  "title": "Cookies — Song Genre Finder",
-  "description": "Which cookies Song Genre Finder uses: none for the free tool, only the ones sign-in and Stripe payments need, and no advertising trackers.",
-  "h1": "Cookies",
-  "heroText": "",
+  "title": "Cookie Policy — Song Genre Finder",
+  "description": "Cookie Policy for Song Genre Finder: data practices, commitments, and how to reach the operator.",
+  "h1": "Cookie Policy",
+  "heroText": "This page states the cookie policy for Song Genre Finder. Practices change only after this page is updated.",
   "ctas": [],
   "sections": [
     {
-      "id": "no-tool-cookies",
-      "title": "The tool itself sets no cookies",
-      "body": "Free use is anonymous and runs entirely in your browser, so analyzing audio sets no cookie and no identifier. We also run no advertising or analytics scripts that could drop one."
+      "id": "cookies",
+      "title": "Cookies",
+      "body": "This site uses no non-essential cookies, so no consent banner is required. If analytics or advertising cookies are ever introduced, this policy will be updated first and consent collected as described. To learn which pages help visitors, the live site counts page views and clicks in aggregate. These counts use no cookies, no visitor or session identifier and no storage on your device; individual counts are not linked to each other or to you, and browsers that send Do Not Track or Global Privacy Control are not counted."
     },
     {
-      "id": "cookie-list",
-      "title": "The exceptions",
-      "body": "Two things you choose to do use cookies neither of us can avoid:",
-      "items": [
-        {
-          "title": "Google sign-in",
-          "body": "If you sign in for a paid plan, Google sets cookies during sign-in to keep that session safe. They come from Google's own sign-in flow and we do not read them."
-        },
-        {
-          "title": "Stripe checkout",
-          "body": "Paying happens on Stripe, and Stripe uses cookies there for fraud prevention and to process your payment correctly. Their use is described in Stripe's own privacy terms."
-        }
-      ]
-    },
-    {
-      "id": "controls",
-      "title": "Your controls",
-      "body": "Because the free tool needs no cookie, clearing or blocking all cookies never stops it from working. What we keep instead of cookies is described on the [privacy page](/privacy/). Signing out of your Google account ends the sign-in session."
+      "id": "non-affiliation",
+      "title": "Non-Affiliation",
+      "body": "This site is an independent, unofficial reference and is not affiliated with, sponsored by, or endorsed by any product or trademark holder it describes. All trademarks belong to their respective owners."
     }
   ],
   "schema": {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    "name": "Cookies",
-    "publisher": {
-      "@type": "Organization",
-      "name": "Song Genre Finder",
-      "url": "https://songgenrefinder.com/"
-    }
+    "name": "Cookie Policy",
+    "dateModified": "2026-12-21"
   }
 }

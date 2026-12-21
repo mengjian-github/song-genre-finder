@@ -1,0 +1,153 @@
+import type { NativeRouteProps } from "./registry";
+import { Faq, FaqEntry, Plans, PlanCard, Section, inline } from "@/components/Layout";
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
+
+type PricingSection = {
+  id?: string;
+  title?: string;
+  body?: string;
+  items?: { title: string; body: string }[];
+  table?: {
+    caption?: string;
+    columns?: string[];
+    rows?: { cells: string[] }[];
+  };
+};
+
+/** Plans side by side with a monthly/yearly switch (both sets in the HTML), then the comparison table and the FAQ. */
+export default function PricingPage({ content }: NativeRouteProps) {
+  const sections = (content.sections ?? []) as PricingSection[];
+  const plans = sections.find((section) => section.id === "plans");
+  const rest = sections.filter((section) => section.id !== "plans");
+  const faq = ((content.faq ?? []) as { question: string; answer: string }[]).map<FaqEntry>((entry) => ({
+    key: entry.question,
+    question: entry.question,
+    answer: entry.answer,
+  }));
+
+  const planCards: { name: string; price: string; period?: string; terms?: string; features: string[]; billing?: "month" | "year"; featured?: boolean }[] = [
+    {
+      name: "Free",
+      price: "$0",
+      period: "always",
+      features: ["5 songs a month", "One file at a time", "Full genre ranking with evidence, BPM, energy and section changes", "No account needed to analyze", "No CSV export"],
+    },
+    {
+      name: "Pro",
+      price: "$4.5",
+      period: "first month, then $9/mo",
+      terms: "~~$9/mo~~ for new customers, then $9/mo from the second month",
+      features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result", "Confidence, evidence, BPM, energy and section columns"],
+      billing: "month",
+      featured: true,
+    },
+    {
+      name: "Studio",
+      price: "$10",
+      period: "first month, then $20/mo",
+      terms: "~~$20/mo~~ for new customers, then $20/mo from the second month",
+      features: ["600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats in one workspace"],
+      billing: "month",
+    },
+    {
+      name: "Pro yearly",
+      price: "$7.50",
+      period: "per month",
+      terms: "billed $90 yearly (save 17%, two months free)",
+      features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result"],
+      billing: "year",
+    },
+    {
+      name: "Studio yearly",
+      price: "$16.50",
+      period: "per month",
+      terms: "billed $198 yearly (save 18%, two months free)",
+      features: ["600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats"],
+      billing: "year",
+    },
+    {
+      name: "14-Day Pass",
+      price: "$7",
+      period: "once",
+      features: ["60 songs in 14 days", "Up to 10 files per run", "CSV export", "No subscription to cancel; it simply ends"],
+    },
+    {
+      name: "50 Songs",
+      price: "$10",
+      period: "once",
+      features: ["50 songs that never expire", "Up to 10 files per run", "CSV export", "No renewal to remember"],
+    },
+  ];
+
+  return (
+    <>
+      <SiteHeader />
+      <main id="main" className="ss-page">
+        <h1>{content.h1}</h1>
+        <p className="ss-lead lead">{inline(content.heroText)}</p>
+        {plans ? (
+          <Section id={plans.id} title={plans.title} className="home-section">
+            {plans.body ? <p>{inline(plans.body)}</p> : null}
+            <Plans
+              periods={{ month: "Monthly", year: "Yearly", label: "Billing period" }}
+              defaultPeriod="month"
+            >
+              {planCards.map((plan) => (
+                <PlanCard
+                  key={plan.name}
+                  name={plan.name}
+                  price={plan.price}
+                  period={plan.period}
+                  terms={plan.terms}
+                  features={plan.features}
+                  billing={plan.billing}
+                  featured={plan.featured}
+                />
+              ))}
+            </Plans>
+            <p className="ss-smallprint" role="note">
+              Purchases are paused right now — the free analysis in your browser stays exactly as it is. When sales resume, every plan above is bought through Stripe's hosted checkout.
+            </p>
+          </Section>
+        ) : null}
+        {rest.map((section) => (
+          <Section key={section.id} id={section.id} title={section.title} className="home-section">
+            {section.body ? <p>{inline(section.body)}</p> : null}
+            {section.table ? (
+              <div className="ss-scroll">
+                <table>
+                  <caption>{section.table.caption}</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">What changes</th>
+                      {(section.table.columns ?? []).map((column) => (
+                        <th key={column} scope="col">{column}</th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(section.table.rows ?? []).map((row) => (
+                      <tr key={row.cells[0]}>
+                        <th scope="row">{row.cells[0]}</th>
+                        {row.cells.slice(1).map((cell, index) => (
+                          <td key={index}>{cell}</td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+          </Section>
+        ))}
+        {faq.length ? (
+          <section className="ss-section home-section" id="questions" aria-labelledby="questions-title">
+            <h2 id="questions-title">Pricing questions</h2>
+            <Faq items={faq} />
+          </section>
+        ) : null}
+      </main>
+      <SiteFooter />
+    </>
+  );
+}

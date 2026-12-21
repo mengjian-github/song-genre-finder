@@ -1,4 +1,5 @@
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
+import { handleApi } from "./backend/api.mjs";
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
 //                            object-src, frame-src, frame-ancestors and
@@ -202,8 +203,10 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
-    const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);
-    const headers = new Headers(response.headers);
+    // The site's own API routes answer before the asset layer.
+    const apiResponse = await handleApi(request, env);
+    if (apiResponse) return apiResponse;
+    const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);    const headers = new Headers(response.headers);
     const cacheControl = cacheControlFor(new URL(request.url).pathname, response.status);
     if (cacheControl) headers.set("Cache-Control", cacheControl);
     // The assets layer answers a miss (404) with no Content-Type header at
