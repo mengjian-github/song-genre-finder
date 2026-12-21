@@ -139,6 +139,77 @@
   max-inline-size: min(75ch, 100%);
 }
 
+/* Equal-width cards for this page's comparison galleries: the kit's Cards
+   grid lays the children out; the child's own class gives it the panel look
+   (background, border, radius) the grid never sets. One rule for every card. */
+.alternatives-page .ss-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--sp-4);
+}
+.alternatives-page .ss-card p {
+  margin: 0;
+}
+.alternatives-page .ss-card .ss-card-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: var(--step-0);
+  line-height: 1.25;
+  margin: 0 0 var(--sp-1);
+}
+
+/* The page head, on the page's own lines: eyebrow first (the other content pages carry no eyebrow), then the
+   title and its one-sentence lead in the kit's own .ss-head — the same 80ch content line every Section below
+   uses, at the step (.ss-section h1) the other pages' H1s carry. */
+.alternatives-page > * {
+  grid-column: content;
+  margin-block: 0;
+}
+/* The head is the kit's own .ss-head (frame.css: flex column, gap var(--ss-related),
+   max-inline-size var(--ss-lead), children's margins zeroed) — nothing to override
+   here; the page's own rules below only size the eyebrow and the title. */
+.alternatives-page .ss-eyebrow {
+  font-size: var(--step--1);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.alternatives-page h1 {
+  font-size: var(--text-display);
+  text-wrap: balance;
+}
+/* The two actions under the lead: inline buttons on one flex row (frame.css has
+   no .ss-cta/.ss-btn recipe of its own; the site's own controls use --sp-* and
+   --line). Every control keeps a 44px touch target. */
+.alternatives-page .ss-cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-block: 0;
+}
+.alternatives-page .ss-cta .ss-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  padding: 0 var(--sp-4);
+  border: 1px solid var(--accent, currentColor);
+  border-radius: var(--radius);
+  background: var(--accent, currentColor);
+  color: var(--surface, #fff);
+  font-family: var(--font-display);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+.alternatives-page .ss-cta .ss-btn-quiet {
+  background: transparent;
+  color: var(--text, inherit);
+  border-color: var(--line);
+}
+
 /* --- Drop zone and picked file --- */
 .gf-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
 .gf-drop-wrap { min-height: 220px; display: flex; }

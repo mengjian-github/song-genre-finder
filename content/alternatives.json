@@ -1,0 +1,132 @@
+{
+  "title": "Song Genre Finder Alternatives: 7 Tools Compared",
+  "description": "Compare song genre finder alternatives: link-based lookups, upload tools, and local file analysis — plus which one fits your situation.",
+  "h1": "Song genre finder alternatives compared",
+  "heroText": "One question decides this page: do you have a URL, or do you have the audio file? Link-based tools (Chosic, SubmitHub's What's My Genre) answer the first; upload tools (AudioTag) and reference maps (Every Noise at Once, Tunebat) answer nearby jobs; Song Genre Finder reads the file itself in your browser. Below, each tool's input, output and limits — then a decision guide by what you actually hold.",
+  "ctas": [
+    {
+      "label": "Analyze a file in your browser",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See plans and limits",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "link-lookups",
+      "title": "Link- and name-based lookups",
+      "body": "Chosic and SubmitHub's What's My Genre both take a song name or a Spotify link and return the platform's genre tags for that track (sources: musicianwave.com, anygen.io). They are the right first stop when the song is already released and you already know it — you are asking what a catalog has filed it as, not what the audio sounds like. Neither has your file, so an unreleased mix, a demo bounce or a renamed WAV has nothing to look up.",
+      "items": [
+        {
+          "title": "What you get",
+          "body": "Platform genre tags pulled from a released track's listing, keyed by name or Spotify URL."
+        },
+        {
+          "title": "Where they win",
+          "body": "Fastest path for a track that exists on a streaming service — no file, no upload, no listening."
+        },
+        {
+          "title": "Where they stop",
+          "body": "They cannot answer for audio that is not in the catalog, and the tags reflect the platform's filing, not an analysis of your mix."
+        }
+      ]
+    },
+    {
+      "id": "upload-tools",
+      "title": "Upload-based identification",
+      "body": "AudioTag takes an audio clip you upload and returns genre and mood for it (source: topmediai.com). Because it works from the clip rather than a catalog entry, it can reach files that are not released — the trade is that the file leaves your machine to be analyzed. For a folder of unreleased material that means a round trip per clip, plus whatever the service's upload and account terms require at the time you use it (check them before committing a batch).",
+      "items": [
+        {
+          "title": "What you get",
+          "body": "Genre and mood labels derived from the uploaded clip itself."
+        },
+        {
+          "title": "Where it wins",
+          "body": "Works on audio that no catalog has ever seen — the case where link lookups return nothing."
+        },
+        {
+          "title": "Where it stops",
+          "body": "The file is uploaded to be analyzed, so it is the wrong destination for material you would rather keep local."
+        }
+      ]
+    },
+    {
+      "id": "reference-maps",
+      "title": "Released-track references",
+      "body": "Every Noise at Once maps the genre landscape itself, and Tunebat checks BPM and key for tracks that are already in their databases (sources: harment.co.uk, jackrighteous.com). Both are reference tools: they are excellent for learning how genres relate to each other, or for getting tempo and key of a known released track, and neither analyzes a file you hold. If your job is BPM and key only, on a track that is already listed, Tunebat answers it directly and this page's tool is not the shorter route.",
+      "items": [
+        {
+          "title": "What you get",
+          "body": "A genre map to browse and learn from; BPM and key lookups for cataloged tracks."
+        },
+        {
+          "title": "Where they win",
+          "body": "Orientation and quick numeric checks on released material, with no audio analysis needed."
+        },
+        {
+          "title": "Where they stop",
+          "body": "Both depend on the track being in a database; your own unreleased file is out of scope."
+        }
+      ]
+    },
+    {
+      "id": "where-this-sits",
+      "title": "Where Song Genre Finder sits",
+      "body": "Song Genre Finder reads the audio file itself, in your browser, and returns ranked genres with a confidence score, the evidence behind each call, BPM, energy and section changes. The file never leaves the device and no account is needed. It occupies the slot none of the tools above cover: a file you own, analyzed locally, with the reasoning shown rather than a single label asserted.\n\nA worked example: you select a rough mix of an unreleased track from your desktop. The page decodes it, ranks the candidate genres, and shows each call with its confidence score and the segments that produced it — plus BPM, energy and where sections change. You check the top result against the second and read the evidence rows before copying anything into a release form; if the top two are close, the confidence score tells you the call is a judgment, not a fact. Nothing was uploaded at any point, which is also why the [refund policy](/refund/) applies to purchases rather than to files: there is no upload to reverse. [Free plans and allowances](/pricing/) are on the pricing page.",
+      "items": [
+        {
+          "title": "What you get",
+          "body": "Ranked genres with a confidence score, per-call evidence, BPM, energy and section changes — from the file, locally."
+        },
+        {
+          "title": "Where it wins",
+          "body": "Unreleased, renamed or private audio: any file on your device, with no account and no outbound upload."
+        },
+        {
+          "title": "Where it stops",
+          "body": "It needs the actual file. If all you have is a URL, the link tools above are the shorter path."
+        }
+      ]
+    },
+    {
+      "id": "decision-guide",
+      "title": "Which one fits your situation",
+      "body": "Four cases, one line each:",
+      "items": [
+        {
+          "title": "You have a link",
+          "body": "Use Chosic or SubmitHub's What's My Genre — a released track's catalog tags, returned from its name or Spotify URL."
+        },
+        {
+          "title": "You have a local file",
+          "body": "Use the [home tool](/): pick the file, get ranked genres with confidence, evidence, BPM, energy and section changes, all in your browser."
+        },
+        {
+          "title": "You have a folder of unreleased WAVs",
+          "body": "AudioTag can label a clip you upload, but the file leaves your device; the browser tool analyzes each file locally instead — batch handling and export sit on [paid plans](/pricing/)."
+        },
+        {
+          "title": "You need BPM or key only",
+          "body": "Tunebat looks up both for tracks already in its database; for a file of your own, the home tool reports BPM alongside the genre call."
+        }
+      ]
+    }
+  ],
+  "faq": [
+    {
+      "question": "Can any of these analyze a track that was never released?",
+      "answer": "Only tools that work from the audio itself: AudioTag analyzes an uploaded clip, and Song Genre Finder analyzes the file in your browser. The link and reference tools depend on the track being in a catalog, so they return nothing for unreleased material."
+    },
+    {
+      "question": "Which alternative keeps my file on my device?",
+      "answer": "Song Genre Finder — it decodes and classifies in the browser with no upload. The link tools never receive a file at all, but they also cannot analyze one; AudioTag requires the clip to be uploaded."
+    },
+    {
+      "question": "What does this tool show that a single-label lookup does not?",
+      "answer": "A ranked list with a confidence score, the evidence behind each call, and BPM, energy and section changes — so you can see why a genre was chosen and how close the runner-up was, instead of one undocumented label."
+    }
+  ]
+}
