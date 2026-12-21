@@ -1021,6 +1021,7 @@
     }
   ],
   "footerNote": "Song Genre Finder runs entirely in your browser: audio files are never uploaded, stored or tracked. An independent site, not affiliated with any streaming service or label. Results are estimates for cataloguing, not professional mastering advice.",
+  "contactEmail": "hello@songgenrefinder.com",
   "freeFirstLaunch": {
     "reason": "no_domain",
     "deferred": [
@@ -1028,6 +1029,7 @@
       "google_sign_in"
     ]
   },
+  "attribution": false,
   "analyticsTags": {
     "clarity": "zwjjfm4u98",
     "gtm": "GTM-MMRK3R9N",
