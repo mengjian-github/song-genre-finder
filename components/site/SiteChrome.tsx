@@ -24,7 +24,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
     : undefined;
   return (
     <>
-      <a className="ss-skip" href="#tool">{ui.skipToTool}</a>
+      <a className="ss-skip" href={here === "/" ? "#tool" : "#main"}>{ui.skipToTool}</a>
       <Header
         brand={<Brand name={config.brandName ?? config.title} logo={logo} />}
         links={config.nav.map((item) => <NavLink key={item.href} label={item.label} href={item.href} here={here} />)}

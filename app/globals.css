@@ -90,6 +90,13 @@
 .ss-footer-legal a:hover { text-decoration-thickness: 2px; }
 .ss-footer-legal a[aria-current="page"] { font-weight: 600; text-decoration-thickness: 2px; }
 
+/* Pricing: the page title is the display-level heading (text-display), and
+   body copy keeps a 45-75 character measure. */
+.ss-page h1 { font-size: var(--step-4); }
+.ss-pricing-section > p,
+.ss-pricing-section > .ss-lead,
+.ss-pricing-section li { max-width: 70ch; }
+
 /* The comparison table: no column ever collapses to a few characters wide.
    Cells keep a readable minimum and the table scrolls inside its own
    .ss-scroll box on a phone (frame.css sets the box up for exactly that). */
@@ -121,7 +128,7 @@
 .gf-drop-wrap { min-height: 220px; display: flex; }
 .gf-drop-wrap .ss-drop { display: flex; flex-direction: column; gap: var(--sp-2); width: 100%; }
 .gf-drop-hit {
-  appearance: none; background: none; border: 0; padding: var(--sp-4); cursor: pointer;
+  appearance: none; background: var(--gf-panel); border: 1px dashed var(--gf-line); padding: var(--sp-4); cursor: pointer;
   min-height: 132px; display: flex; align-items: center; justify-content: center;
   flex: 1 1 auto; font: inherit; width: 100%;
 }
@@ -145,6 +152,13 @@
 }
 .gf-sample:hover { color: var(--gf-accent-deep); text-decoration-thickness: 2px; }
 .gf-sample:focus-visible, .gf-drop-hit:focus-visible { outline: 2px solid var(--gf-accent); outline-offset: 2px; }
+
+/* The label column keeps its words together on a phone: "What changes" and
+   the long row labels never squeeze to two words a line. */
+@media (max-width: 640px) {
+  .ss-scroll th:first-child,
+  .ss-scroll td:first-child { min-inline-size: 10.5rem; }
+}
 
 /* --- Run row --- */
 .gf-run { display: flex; flex-direction: column; gap: var(--sp-2); align-items: stretch; }

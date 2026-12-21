@@ -1,52 +1,82 @@
 {
+  "id": "pricing",
+  "route": "/pricing/",
+  "keyword": "genre finder pricing",
   "title": "Pricing — Song Genre Finder",
-  "description": "Free analysis in your browser, then Pro and Studio plans for batches and CSV export, a 14-day pass and a 50-song pack. Cancel anytime.",
-  "h1": "Pricing that fits how many songs you tag",
-  "heroText": "Made for independent artists, DJs and small catalog owners who tag the same numbers into release forms week after week. Start free in your browser; pay only when the volume grows.",
-  "ctas": [],
+  "description": "Free, Pro and Studio plans for the Song Genre Finder, with a 14-Day Pass and a 50 Songs pack. See exactly what each tier includes and what changes between them.",
+  "h1": "Pricing that fits how you use the finder",
+  "heroText": "Free analysis, five songs a month, with paid plans for heavier use. Every tier gives the same ranked genres, confidence, evidence, BPM, energy and section changes.",
+  "introOffer": "New customers, on their first purchase only: $4.5 for the first month of Pro and $10 for the first month of Studio.",
+  "plans": {
+    "id": "plans",
+    "title": "Pick a plan",
+    "body": "No card needed to start — the free tier runs entirely in your browser. Paid plans are on their way; these are the terms as they will stand.",
+    "periods": ["Monthly", "Yearly"],
+    "items": [
+      {
+        "id": "free",
+        "name": "Free",
+        "tagline": "Try the finder",
+        "price": "$0",
+        "period": "month",
+        "yearly": "$0",
+        "yearlyNote": "no card, no account",
+        "features": ["5 songs a month", "1 file at a time", "Ranked genres with confidence and evidence", "BPM, energy and section changes", "CSV export is not included"],
+        "cta": "Start free"
+      },
+      {
+        "id": "pro",
+        "name": "Pro",
+        "tagline": "For regular releases",
+        "price": "$9",
+        "period": "month",
+        "intro": "$4.5 first month, then $9/mo",
+        "yearly": "$90",
+        "yearlyNote": "billed $90 yearly (save 17%, that's $7.50 a month) — the same plan, the same limits",
+        "features": ["150 songs a month", "10 files at a time", "CSV export of every result", "Section-level notes on every run"],
+        "cta": "Choose Pro"
+      },
+      {
+        "id": "studio",
+        "name": "Studio",
+        "tagline": "For a whole roster",
+        "price": "$20",
+        "period": "month",
+        "intro": "$10 first month, then $20/mo",
+        "yearly": "$240",
+        "yearlyNote": "billed $240 yearly (save 17%, that's $20 a month) — the same plan, the same limits",
+        "features": ["600 songs a month", "50 files at a time", "CSV export of every result", "Priority processing", "3 team seats"],
+        "cta": "Choose Studio"
+      },
+      {
+        "id": "pass14",
+        "name": "14-Day Pass",
+        "tagline": "One project, one sprint",
+        "price": "$7",
+        "period": "once",
+        "features": ["60 songs in 14 days", "10 files at a time", "CSV export", "No renewal to remember"],
+        "cta": "Get the pass"
+      },
+      {
+        "id": "pack50",
+        "name": "50 Songs",
+        "tagline": "One batch, no expiry",
+        "price": "$10",
+        "period": "once",
+        "features": ["50 songs that never expire", "10 files at a time", "CSV export", "No renewal to remember"],
+        "cta": "Get the pack"
+      }
+    ]
+  },
   "sections": [
     {
-      "id": "plans",
-      "title": "Plans",
-      "body": "Every paid plan buys the same analysis in your browser — more volume, more files per run and CSV export.",
-      "items": [
-        {
-          "title": "Free — try it with your own songs",
-          "body": "$0. Five songs a month, one file at a time: full genre ranking with evidence, BPM, energy and section changes. No account needed to analyze; no CSV export."
-        },
-        {
-          "title": "Pro — for weekly tagging sessions",
-          "body": "$4.5 first month ~~$9~~ for new customers, then $9/mo. 150 songs a month, up to 10 files per run, and CSV export of every result — confidence, evidence, BPM, energy and section columns included."
-        },
-        {
-          "title": "Pro yearly — two months free",
-          "body": "$7.50/mo, save 17%, billed $90 yearly. Same 150 songs a month, 10 files per run and CSV export as monthly Pro."
-        },
-        {
-          "title": "Studio — for catalogs and small teams",
-          "body": "$10 first month ~~$20~~ for new customers, then $20/mo. 600 songs a month, up to 50 files per run, CSV export, and 3 team seats in one workspace."
-        },
-        {
-          "title": "Studio yearly — two months free",
-          "body": "$16.50/mo, save 18%, billed $198 yearly. Same 600 songs a month, 50 files per run, CSV export and 3 team seats as monthly Studio."
-        },
-        {
-          "title": "14-Day Pass — finish this week's batch",
-          "body": "$7 once. 60 songs in 14 days, up to 10 files per run, CSV export. No subscription to cancel; it simply ends."
-        },
-        {
-          "title": "50 Songs — buy once, label whenever",
-          "body": "$10 once. 50 songs that never expire, up to 10 files per run, CSV export. No renewal to remember."
-        }
-      ]
-    },
-    {
-      "id": "comparison",
-      "title": "What separates the plans",
-      "body": "One table, the differences only.",
+      "id": "terms",
+      "title": "What changes between tiers",
+      "body": "Each tier's terms are on its card above, and the table below lines the limits up side by side so you can see the difference at a glance.",
       "table": {
         "caption": "Plan limits at a glance",
         "columns": [
+          "What changes",
           "Free",
           "Pro",
           "Studio",
@@ -60,7 +90,8 @@
               "5 a month",
               "150 a month",
               "600 a month",
-              "60 total in 14 days"
+              "60 total in 14 days",
+              "50 total, never expire"
             ],
             "status": "working",
             "recordKey": "limits-songs"
@@ -71,6 +102,7 @@
               "1",
               "10",
               "50",
+              "10",
               "10"
             ],
             "status": "working",
@@ -80,6 +112,7 @@
             "cells": [
               "CSV export",
               "No",
+              "Yes",
               "Yes",
               "Yes",
               "Yes"
@@ -93,6 +126,7 @@
               "—",
               "—",
               "3",
+              "—",
               "—"
             ],
             "status": "working",
@@ -104,6 +138,7 @@
               "—",
               "$4.5, then $9/mo",
               "$10, then $20/mo",
+              "—",
               "—"
             ],
             "status": "working",
@@ -115,7 +150,8 @@
               "Always free",
               "Monthly or yearly",
               "Monthly or yearly",
-              "14 days"
+              "14 days",
+              "Never expires"
             ],
             "status": "working",
             "recordKey": "limits-duration"
@@ -153,81 +189,8 @@
   ],
   "schema": {
     "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Product",
-        "name": "Song Genre Finder plans",
-        "description": "Browser-local genre analysis plans: Pro and Studio subscriptions, a 14-day pass and a 50-song pack.",
-        "brand": {
-          "@type": "Brand",
-          "name": "Song Genre Finder"
-        },
-        "offers": [
-          {
-            "@type": "Offer",
-            "name": "Pro",
-            "price": "9.00",
-            "priceCurrency": "USD",
-            "url": "https://songgenrefinder.com/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Pro yearly",
-            "price": "90.00",
-            "priceCurrency": "USD",
-            "url": "https://songgenrefinder.com/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio",
-            "price": "20.00",
-            "priceCurrency": "USD",
-            "url": "https://songgenrefinder.com/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "Studio yearly",
-            "price": "198.00",
-            "priceCurrency": "USD",
-            "url": "https://songgenrefinder.com/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "14-Day Pass",
-            "price": "7.00",
-            "priceCurrency": "USD",
-            "url": "https://songgenrefinder.com/pricing/"
-          },
-          {
-            "@type": "Offer",
-            "name": "50 Songs",
-            "price": "10.00",
-            "priceCurrency": "USD",
-            "url": "https://songgenrefinder.com/pricing/"
-          }
-        ]
-      },
-      {
-        "@type": "FAQPage",
-        "mainEntity": [
-          {
-            "@type": "Question",
-            "name": "Who gets the first-month price?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "New customers, on their first purchase only: $4.5 for the first month of Pro and $10 for the first month of Studio."
-            }
-          },
-          {
-            "@type": "Question",
-            "name": "What happens when I cancel?",
-            "acceptedAnswer": {
-              "@type": "Answer",
-              "text": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier."
-            }
-          }
-        ]
-      }
-    ]
+    "@type": "WebPage",
+    "name": "Pricing — Song Genre Finder",
+    "description": "Free, Pro and Studio plans for the Song Genre Finder, with a 14-Day Pass and a 50 Songs pack."
   }
 }
