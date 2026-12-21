@@ -232,7 +232,7 @@
 
 /* Primary action states: one shape and one hue through every state. */
 .gf-workbench .ss-action .gf-primary { transition: background-color 0.15s, opacity 0.15s; }
-.gf-workbench .ss-action .gf-primary[aria-disabled="true"] { opacity: 0.55; cursor: not-allowed; }
-.gf-workbench .ss-action .gf-primary[aria-disabled="true"]:hover { opacity: 0.55; }
+.gf-workbench .ss-action .gf-primary[aria-disabled="true"] { opacity: 1; cursor: not-allowed; }
+.gf-workbench .ss-action .gf-primary[aria-disabled="true"]:hover { opacity: 1; }
 .gf-workbench .ss-action .gf-primary[aria-disabled="true"]:active { transform: none; }
 .gf-workbench .ss-action .gf-primary:not([aria-disabled="true"]):active { transform: translateY(1px); }

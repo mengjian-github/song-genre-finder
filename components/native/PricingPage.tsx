@@ -26,7 +26,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
     answer: entry.answer,
   }));
 
-  const planCards: { name: string; price: string; period?: string; terms?: string; features: string[]; billing?: "month" | "year"; featured?: boolean }[] = [
+  const planCards: { name: string; price: string; period?: string; terms?: string; features: string[]; billing?: "month" | "year"; featured?: boolean; action?: string }[] = [
     {
       name: "Free",
       price: "$0",
@@ -41,6 +41,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result", "Confidence, evidence, BPM, energy and section columns"],
       billing: "month",
       featured: true,
+      action: "Coming soon",
     },
     {
       name: "Studio",
@@ -49,6 +50,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       terms: "~~$20/mo~~ for new customers, then $20/mo from the second month",
       features: ["600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats in one workspace"],
       billing: "month",
+      action: "Coming soon",
     },
     {
       name: "Pro yearly",
@@ -57,6 +59,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       terms: "billed $90 yearly (save 17%, two months free)",
       features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result"],
       billing: "year",
+      action: "Coming soon",
     },
     {
       name: "Studio yearly",
@@ -65,18 +68,21 @@ export default function PricingPage({ content }: NativeRouteProps) {
       terms: "billed $198 yearly (save 18%, two months free)",
       features: ["600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats"],
       billing: "year",
+      action: "Coming soon",
     },
     {
       name: "14-Day Pass",
       price: "$7",
       period: "once",
       features: ["60 songs in 14 days", "Up to 10 files per run", "CSV export", "No subscription to cancel; it simply ends"],
+      action: "Coming soon",
     },
     {
       name: "50 Songs",
       price: "$10",
       period: "once",
       features: ["50 songs that never expire", "Up to 10 files per run", "CSV export", "No renewal to remember"],
+      action: "Coming soon",
     },
   ];
 
