@@ -172,6 +172,7 @@
 /* --- Run row --- */
 .gf-run { display: flex; flex-direction: column; gap: var(--sp-2); align-items: stretch; }
 .gf-privacy { font-size: var(--step--1); color: var(--gf-muted); margin: 0; }
+  .gf-result-privacy { margin-top: 0.25rem; }
 
 /* --- Progress --- */
 .gf-progress { display: flex; flex-direction: column; gap: 6px; }

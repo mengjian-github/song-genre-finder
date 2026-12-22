@@ -176,6 +176,19 @@ export default function GenreFinderTool({
           setPhase("error");
           return;
         }
+      } else {
+        // Not a RIFF/WAVE file: it must still carry a real audio signature.
+        // Plain bytes (a text file renamed .wav) can never decode to audio,
+        // so they are judged here instead of trusting the decoder's mercy.
+        const signatures = ["RIFF", "ID3", "OggS", "fLaC"];
+        const sync = head.length > 1 && head[0] === 0xff && (head[1] & 0xe0) === 0xe0;
+        const mp4 = ascii(4, 8) === "ftyp";
+        if (!sync && !mp4 && !signatures.some((tag) => ascii(0, 4) === tag)) {
+          setErrorKind("decode");
+          setErrorDetail("no audio data found in this file");
+          setPhase("error");
+          return;
+        }
       }
     }
     setPhase("working");
@@ -369,6 +382,7 @@ export default function GenreFinderTool({
 
       {phase === "result" && result ? (
         <div className="gf-result gf-part capability-output" aria-live="polite">
+          <p className="gf-privacy gf-result-privacy gf-part">{ui.resultPrivacy}</p>
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>

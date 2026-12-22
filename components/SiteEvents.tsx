@@ -53,6 +53,7 @@ function watch(): void {
   // File selection can enter working while the tool decodes its input.
   // Wait for the outcome of this transition even on a slow device. A real
   // auto-run ending in result/success still gets the normal pair of steps.
+  const sampling = new WeakSet<Element>();
   const selecting = new WeakMap<Element, number>();
   const preparing = new WeakMap<Element, { at: number; path: string }>();
   const example = "[data-audio-example], [data-product-demo='public-sample'], [data-shipsite-sample]";
@@ -60,6 +61,7 @@ function watch(): void {
   function selected(e: Event) {
     const root = rootOf(e);
     if (!root || (e.target instanceof Element && e.target.closest(example))) return;
+    sampling.delete(root);
     selecting.set(root, mayReport() ? Date.now() : 0);
     if (mayReport()) trackSeen("file_selected");
   }
@@ -69,8 +71,19 @@ function watch(): void {
   document.addEventListener("drop", e => { if (e.dataTransfer?.files.length) selected(e); }, true);
   function action(e: Event) {
     const root = rootOf(e);
-    if (root) selecting.delete(root);
+    if (!root) return;
+    selecting.delete(root);
+    const button = e.target instanceof Element ? e.target.closest("button,[role=button]") : null;
+    if (e.target instanceof Element && (e.target.closest(example) || /^try (?:a |the )?sample$/i.test(button?.textContent?.trim() ?? ""))) {
+      sampling.add(root);
+      runs.delete(root);
+      preparing.delete(root);
+    }
   }
+  document.addEventListener("input", e => {
+    const root = rootOf(e);
+    if (root && e.target instanceof Element && e.target.matches("textarea,input:not([type]),input[type=text],[contenteditable=true]") && !e.target.closest(example)) sampling.delete(root);
+  }, true);
   document.addEventListener("click", action, true);
   document.addEventListener("submit", action, true);
   // Observe transitions only. Initial, restored and newly mounted results have no working transition.
@@ -87,7 +100,7 @@ function watch(): void {
       transitions.push({ root, ready: after?.trim().toLowerCase() === "ready", before: toolState(change.oldValue), after: toolState(after) });
     }
     for (const { root, before, after, ready } of transitions.reverse()) {
-      if (root.closest(example) || root.hasAttribute("data-shipsite-manual-tasks")) continue;
+      if (sampling.has(root) || root.closest(example) || root.hasAttribute("data-shipsite-manual-tasks")) continue;
       const run = runs.get(root) ?? { started: 0, open: false };
       runs.set(root, run);
       const at = selecting.get(root);
@@ -120,7 +133,8 @@ function watch(): void {
     const target = event.target as Element | null;
     const control = target?.closest?.("[data-shipsite-export], [data-tool-download], a[download]");
     if (!control) return;
-    if (control.closest(example)) return;
+    const root = rootOf(event);
+    if (control.closest(example) || (root && sampling.has(root))) return;
     const format = control.getAttribute("data-shipsite-export") || control.getAttribute("data-tool-download") || "";
     trackSeen("export", /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
   }, true);
