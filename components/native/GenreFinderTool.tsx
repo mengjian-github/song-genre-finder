@@ -424,12 +424,10 @@ export default function GenreFinderTool({
         data-capability="local-genre-analysis"
         data-operation="analyze"
         data-state={phase === "working" ? "working" : phase === "result" ? "success" : phase === "error" ? "error" : "idle"}
-        data-task-reason={phase === "error" ? errorKind : undefined}
+        data-error={phase === "error" ? errorKind : undefined}
       >
         <ToolFrame
           label={ui.frameLabel}
-          state={phase === "working" ? "working" : phase === "result" ? "success" : phase === "error" ? "error" : "idle"}
-          error={phase === "error" ? errorKind : undefined}
           input={input}
           result={status}
           className="gf-workbench"
