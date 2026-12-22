@@ -1,0 +1,23 @@
+# Site memory
+
+<!-- site-memory/1 -->
+
+What this site's agents (the engineer, its repairs, the designer and the maker) decided and learned, so a mistake fixed once stays fixed.
+Every build, repair and design run reads it first. It is your file: edit, add or delete any line, and add sections of your own.
+One line per entry: `- date · what — why: reason (from where)`.
+An owner decision that relays your words reads `- date · intent — owner's words: "…" — examples, not rules: … — why: …`: your words kept verbatim, the intent in one sentence, and what you named only as an example.
+
+## Owner decisions
+_(none yet)_
+
+## Never do
+_(none yet)_
+
+## Product decisions
+_(none yet)_
+
+## Open issues
+- 2026-12-22 · The 5 acceptance samples of tool "local-genre-analysis" (tool-specs.json) are unsatisfiable as written: normal-wav, renamed-file, silence and long-file-mobile play byte-identical fixtures (a 44-byte RIFF/WAVE header with — why: tool-specs.json output.description declares the tool's output a rendered ranked list with Copy/Download controls (design-direction draws ranked bars), so the JSON/phrase expectations contradict the spec's own output; samples 1 and 5 share identical bytes, so a (from run_204e149d-ca3)
+
+## Lessons
+_(none yet)_

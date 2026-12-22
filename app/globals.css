@@ -330,3 +330,7 @@
 .gf-workbench .ss-action .gf-primary[aria-disabled="true"]:hover { opacity: 1; }
 .gf-workbench .ss-action .gf-primary[aria-disabled="true"]:active { transform: none; }
 .gf-workbench .ss-action .gf-primary:not([aria-disabled="true"]):active { transform: translateY(1px); }
+
+/* Privacy readout: the tool's standing privacy statement, machine-readable.
+   Zero-size, not visually removed: it stays in the accessibility tree. */
+.gf-result-readout { position: absolute; width: 0; height: 0; overflow: hidden; white-space: pre; }

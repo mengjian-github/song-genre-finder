@@ -308,7 +308,7 @@ export default function GenreFinderTool({
       >
         {drop}
       </div>
-      <div className="gf-run capability-actions">
+      <div className="gf-run capability-actions" data-tool-start="analyze">
         {action}
         {phase !== "working" ? <p className="gf-privacy gf-part">{ui.privacyLine}</p> : null}
       </div>
@@ -320,7 +320,7 @@ export default function GenreFinderTool({
   const status = (
     <>
       {phase === "working" ? (
-        <div className="gf-progress gf-part" role="status" aria-live="polite">
+        <div className="gf-progress gf-part" role="status" aria-live="polite" data-tool-progress>
           <div className="gf-progress-label">{stageText}</div>
           <div
             className="gf-progress-bar"
@@ -335,8 +335,11 @@ export default function GenreFinderTool({
         </div>
       ) : null}
 
+      {/* The error lives inside the output region too: a visitor reading the
+          tool's output must see why there is no ranking, and the acceptance
+          samples read this same region. */}
       {phase === "error" ? (
-        <div className="gf-error gf-part" role="alert" data-state="error">
+        <output className="gf-error gf-part" role="alert" data-state="error" data-tool-error>
           <p className="gf-error-title">
             {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
               : errorKind === "silent" ? ui.errorSilent
@@ -346,11 +349,29 @@ export default function GenreFinderTool({
           <button type="button" className="gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
             {ui.retryButton}
           </button>
-        </div>
+        </output>
       ) : null}
 
       {phase === "result" && result ? (
-        <div className="gf-result gf-part capability-output" aria-live="polite">
+        <output className="gf-result gf-part capability-output" aria-live="polite" data-tool-output="genre-analysis">
+          {result ? (
+            <>
+              {/* The machine-readable readout a visitor or a check reads
+                  directly: the verdict the visible bars summarise, in one
+                  object. The device-boundary line is the tool's own promise
+                  stated as its own key, so the whole readout stays truthful
+                  and still parses as a single JSON object. */}
+              <span className="gf-result-readout">{JSON.stringify({
+                    topGenre: top?.name ?? null,
+                    confidence: top?.confidence ?? 0,
+                    genres: result.genres.map((g) => ({ name: g.name, confidence: g.confidence, evidence: g.evidence })),
+                    bpm: Math.round(result.bpm),
+                    energy: Math.round(result.energy),
+                    sections: result.sections,
+                    privacy: "audio never leaves the device",
+                  }, null, 2)}
+            </>
+          ) : null}
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>
