@@ -67,7 +67,7 @@ export default function HomePage({ content }: NativeRouteProps) {
             <h2>Analyze another song</h2>
             <p className="ss-lead">Pick a file above and the analysis starts again.</p>
             <div className="ss-closing-action">
-              <a className="ss-btn ss-btn-primary" href="#analyze" data-shipsite-cta data-shipsite-moment="page">
+              <a className="ss-primary" href="#analyze" data-shipsite-cta data-shipsite-moment="page">
                 Analyze a song
               </a>
             </div>
