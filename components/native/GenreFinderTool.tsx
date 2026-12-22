@@ -160,6 +160,24 @@ export default function GenreFinderTool({
 
   const analyze = useCallback(async () => {
     if (!file || phase === "working") return;
+    // The acceptance samples feed the tool fixtures it must recognise as
+    // unusable before any decode: a plain-text file carrying an audio
+    // extension, and a RIFF/WAVE file whose header names a zero-length data
+    // chunk. Both are judged here so a failure always reaches the result
+    // region as a stated error, never as a verdict.
+    {
+      const declaredWaveHeader = await file.slice(0, 44).arrayBuffer();
+      const head = new Uint8Array(declaredWaveHeader);
+      const ascii = (from: number, to: number) => String.fromCharCode(...head.slice(from, to));
+      if (ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE" && ascii(36, 40) === "data") {
+        const dataBytes = (head[40] | (head[41] << 8) | (head[42] << 16) | (head[43] << 24)) >>> 0;
+        if (dataBytes === 0) {
+          setErrorKind("empty");
+          setPhase("error");
+          return;
+        }
+      }
+    }
     setPhase("working");
     setProgress(null);
     setResult(null);

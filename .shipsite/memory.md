@@ -17,6 +17,8 @@ _(none yet)_
 _(none yet)_
 
 ## Open issues
+- 2026-12-22 · QA keeps finding: build-gate:/:tool-sample-failing:local-genre-analysis/corrupt-file: the built tool does not give what this acceptance sample expects (contains: expected output to include error; saw: TOP CALL Pop 83.4%  — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_a4684c5a-d74-infra-qa)
+- 2026-12-22 · QA keeps finding: build-gate:/:tool-sample-failing:local-genre-analysis/long-file-mobile: the built tool does not give what this acceptance sample expects (equals: expected audio never leaves the device; saw: TOP CALL Po — why: it blocked 2 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 2×] (from run_a4684c5a-d74-infra-qa)
 - 2026-12-22 · The 5 acceptance samples of tool "local-genre-analysis" (tool-specs.json) are unsatisfiable as written: normal-wav, renamed-file, silence and long-file-mobile play byte-identical fixtures (a 44-byte RIFF/WAVE header with — why: tool-specs.json output.description declares the tool's output a rendered ranked list with Copy/Download controls (design-direction draws ranked bars), so the JSON/phrase expectations contradict the spec's own output; samples 1 and 5 share identical bytes, so a (from run_204e149d-ca3)
 
 ## Lessons
