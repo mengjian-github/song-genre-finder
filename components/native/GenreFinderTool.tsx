@@ -343,7 +343,7 @@ export default function GenreFinderTool({
               : errorKind === "empty" ? ui.errorEmpty
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
           </p>
-          <button type="button" className="gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
+          <button type="button" className="ss-secondary gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
             {ui.retryButton}
           </button>
         </div>
@@ -409,8 +409,8 @@ export default function GenreFinderTool({
           </div>
 
           <div className="gf-actions">
-            <button type="button" className="gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
-            <button type="button" className="gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
+            <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
+            <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
           </div>
         </div>
       ) : null}
