@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Section } from "../Layout";
 
 /**
  * /how-it-works/ — the method page. Answers "song genre analysis how it works"
@@ -6,6 +7,10 @@ import Link from "next/link";
  * with a figure beside every block of prose (a real table of the features and
  * the profile comparison), ending in a reproduce block the visitor can run
  * themselves with the free tool. No invented results, no customer quotes.
+ *
+ * Every block is a Section from the layout kit: the kit owns the heading
+ * scale, the section padding and the reading measure, so repeated full-width
+ * sections always carry space before their body-sized headings.
  */
 
 type Row = { step: string; what: string; note: string };
@@ -68,25 +73,9 @@ const FEATURES = [
 
 export default function HowItWorksPage() {
   return (
-    <main className="container">
-      <section className="ss-hero">
-        <p className="ss-eyebrow">Method</p>
-        <h1 className="text-display">How song genre analysis works</h1>
-        <p className="ss-lead">
-          The same steps every time, running entirely in your browser: decode
-          the audio, sample several points, measure acoustic features, compare
-          them against genre profiles, and report the ranked result with its
-          confidence and section-by-section shifts.
-        </p>
-        <p className="ss-lead">
-          This page explains each step with the actual numbers the classifier
-          reads — so you can reproduce the method yourself with the free tool
-          and see whether the description matches what you get.
-        </p>
-      </section>
-
-      <section id="try" className="hiw-repro">
-        <h2>Try the method in 30 seconds</h2>
+    <>
+      <Section id="method" title="How song genre analysis works" level={1} lead="The same steps every time, running entirely in your browser: decode the audio, sample several points, measure acoustic features, compare them against genre profiles, and report the ranked result with its confidence and section-by-section shifts." />
+      <Section id="try" title="Try the method in 30 seconds">
         <p>
           Open the tool, press <strong>Try a sample</strong> (an 118 BPM loop),
           then <strong>Find the genre</strong>. You get a ranked genre with a
@@ -99,12 +88,10 @@ export default function HowItWorksPage() {
             Open the free tool
           </Link>
         </p>
-      </section>
-
-      <section id="pipeline">
-        <h2>The pipeline, step by step</h2>
+      </Section>
+      <Section id="pipeline" title="The pipeline, step by step">
         <div className="ss-table-wrap">
-          <table className="ss-table hiw-table">
+          <table className="ss-table">
             <thead>
               <tr>
                 <th scope="col">Step</th>
@@ -123,17 +110,15 @@ export default function HowItWorksPage() {
             </tbody>
           </table>
         </div>
-      </section>
-
-      <section id="features">
-        <h2>What the classifier actually measures</h2>
+      </Section>
+      <Section id="features" title="What the classifier actually measures">
         <p>
           Genre analysis here is not a lookup of your file&apos;s name or tags —
           it is a measurement of the sound itself. Four families of features go
           into every comparison:
         </p>
         <div className="ss-table-wrap">
-          <table className="ss-table hiw-table">
+          <table className="ss-table">
             <thead>
               <tr>
                 <th scope="col">Feature</th>
@@ -161,10 +146,8 @@ export default function HowItWorksPage() {
           Confidence is a measure of agreement, never a promise that a genre
           label is the only right answer.
         </p>
-      </section>
-
-      <section id="sections">
-        <h2>Section by section</h2>
+      </Section>
+      <Section id="sections" title="Section by section">
         <p>
           A whole-track average flattens a song that starts acoustic and ends
           in a drop. The tool reports style shifts per section, so you see where
@@ -173,10 +156,8 @@ export default function HowItWorksPage() {
           plans — the free result on this page already shows the ranked genre,
           confidence, BPM, energy and section changes.
         </p>
-      </section>
-
-      <section id="limits">
-        <h2>Why filenames and tags are ignored</h2>
+      </Section>
+      <Section id="limits" title="Why filenames and tags are ignored">
         <p>
           A file named <code>techno.mp3</code> full of jazz proves nothing, and
           ID3 tags are copied freely — so the classifier never reads them. It
@@ -190,10 +171,8 @@ export default function HowItWorksPage() {
           Re-encode the file and run it again; the analysis itself stays on your
           device either way.
         </p>
-      </section>
-
-      <section id="reproduce" className="hiw-repro">
-        <h2>Reproduce it yourself</h2>
+      </Section>
+      <Section id="reproduce" title="Reproduce it yourself">
         <p>
           Every claim on this page is checkable with the free tool: run the
           118 BPM sample or your own file, and match the fields above — ranked
@@ -202,7 +181,7 @@ export default function HowItWorksPage() {
           <Link href="/contact/">tell us</Link> and we will fix the page or the
           method description.
         </p>
-      </section>
-    </main>
+      </Section>
+    </>
   );
 }
