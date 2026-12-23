@@ -22,6 +22,11 @@ import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 type Phase = "idle" | "working" | "result" | "error";
 type ErrorKind = "decode" | "silent" | "empty" | "generic";
 
+/** The sample's file name: a run started by "Try a sample" is the site's
+ *  reproducible example, clearly distinguished from a visitor's own upload so
+ *  the funnel never counts it as an organic visitor success. */
+const SAMPLE_FILE_NAME = "sample-house-loop-118bpm.wav";
+
 const STAGE_KEYS: Record<string, keyof UiStrings> = {
   decoding: "workingDecoding",
   listening: "workingFrames",
@@ -116,6 +121,10 @@ export default function GenreFinderTool({
   intro: string;
 }) {
   const [phase, setPhase] = useState<Phase>("idle");
+  // True only while the run comes from the tool's own demo buffer (the site's
+  // example marker), so a sample run is recorded as an example rather than as
+  // an organic result on a visitor's own file.
+  const [isExample, setIsExample] = useState(false);
   const [file, setFile] = useState<File | null>(null);
   const [over, setOver] = useState(false);
   const [progress, setProgress] = useState<Progress | null>(null);
@@ -276,12 +285,21 @@ export default function GenreFinderTool({
         <p className="gf-drop-lead">{over ? ui.dragOver : ui.dropHere}</p>
       </button>
       {file ? (
-        <div className="gf-picked">
+        // Marked with the site's example marker while the picked file is the
+        // built-in sample, so a sample run is recorded as an example.
+        <div className="gf-picked" data-shipsite-sample={isExample ? "" : undefined}>
           <span className="gf-picked-name">{file.name}</span>
           <span className="gf-picked-meta">{(file.size / 1048576).toFixed(1)} MB</span>
         </div>
       ) : (
-        <button type="button" className="gf-sample" onClick={trySample}>{ui.sampleButton}</button>
+        // The site's example marker: a sample run is recorded as an example,
+        // never as an organic result on a visitor's own file.
+        <button
+          type="button"
+          className="gf-sample"
+          data-shipsite-sample=""
+          onClick={() => { setIsExample(true); trySample(); }}
+        >{ui.sampleButton}</button>
       )}
     </Dropzone>
   );
@@ -350,7 +368,12 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "result" && result ? (
-        <div className="gf-result gf-part capability-output" aria-live="polite">
+        <div
+          className="gf-result gf-part capability-output"
+          data-tool-output=""
+          data-shipsite-sample={isExample ? "" : undefined}
+          aria-live="polite"
+        >
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>
@@ -371,6 +394,12 @@ export default function GenreFinderTool({
               </div>
             </div>
           </div>
+
+          {isExample && (
+            <p className="ss-smallprint">
+              Example run: this is the site's own built-in 118 BPM sample, marked as an example in our analytics so it never counts as a visitor's own result. Run your own file to compare.
+            </p>
+          )}
 
           <div className="gf-ranking">
             <div className="gf-ranking-title">{ui.rankingTitle}</div>
@@ -407,6 +436,20 @@ export default function GenreFinderTool({
               </ul>
             </div>
           </div>
+
+          <p className="ss-smallprint">
+            {isExample ? (
+              <>
+                Try your own file next — the same fields come back for your song. This run is the site's example, marked as an example in our analytics rather than counted as a visitor's result.{" "}
+                <a href="/contact/">Share feedback</a> once your own file has run.
+              </>
+            ) : (
+              <>
+                Got this result on your own file? <a href="/contact/">Share feedback with the site</a> — what matched, what looked wrong.{" "}
+                <a href="/pricing/">See what a paid plan adds</a>.
+              </>
+            )}
+          </p>
 
           <div className="gf-actions">
             <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>

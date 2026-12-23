@@ -95,6 +95,9 @@ export default function PricingPage({ content }: NativeRouteProps) {
         {plans ? (
           <Section id={plans.id} title={plans.title} className="home-section">
             {plans.body ? <p>{inline(plans.body)}</p> : null}
+            <p>
+              The free tier costs nothing and needs no account. Try the built-in 118 BPM sample or your own file in the <a href="/#analyze">free browser analysis</a>: you get the full ranked genre with confidence, BPM, energy and section changes — the same result fields a paid run shows. Paid plans add volume, batch files and CSV export.
+            </p>
             <Plans
               periods={{ month: "Monthly", year: "Yearly", label: "Billing period" }}
               defaultPeriod="month"
@@ -109,6 +112,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
                   features={plan.features}
                   billing={plan.billing}
                   featured={plan.featured}
+                  action={plan.action}
                 />
               ))}
             </Plans>

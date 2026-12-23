@@ -525,7 +525,7 @@
     .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > .ss-brand { gap: 4px; font-size: 0.875rem; }
     .ss-header-actions:has(> [data-shipsite-account]) { gap: 6px; }
     .ss-header-actions:has(> [data-shipsite-account]) .ss-header-menu > summary { min-inline-size: 40px; justify-content: center; }
-    .ss-header-actions > [data-shipsite-account] > [data-shipsite-google-login] {
+    .ss-header-actions > [data-shipsite-account] > :is([data-shipsite-google-login], [data-shipsite-retry-config]) {
       box-sizing: border-box; max-inline-size: 6.25rem; justify-content: center; text-align: center;
       font-size: var(--step--1) !important; line-height: 1.2 !important; padding: 4px 6px !important;
       white-space: normal !important; text-wrap: balance;
@@ -579,5 +579,71 @@ header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-dro
 @container ss-nav (width < 26rem) {
   .ss-header-row:has(> .ss-header-actions > [data-shipsite-account]) > a.brand:first-child:has(> img:only-child) {
     gap: 4px; font-size: clamp(.875rem, 4.5cqi, 1rem); line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
+  }
+}
+
+/* Keep the plain explanations below a tool on one reading edge. Outside the
+   layer so a site's generic heading/paragraph caps don't split the column.
+   Leave the hero, sidebars, cards, illustrated sections and closing CTA alone. */
+main > .ss-hero:has(.ss-tool) ~ .ss-section:not(.ss-band, .ss-closing) > .ss-container:not(:has(
+  .ss-cards, .ss-body[data-aside], .ss-tool, .ss-closing-action, img, video,
+  .ss-grid, .ss-sidebar, .ss-switcher, .ss-cluster, .ss-repel,
+  > .ss-body > .ss-flow > :not(p, .ss-set, .ss-figure, .ss-scroll)
+)) {
+  &:has(> .ss-head > h2 + .ss-lead) {
+    grid-column: feature;
+    inline-size: min(100%, 64rem);
+    margin-inline: auto;
+    gap: var(--space-m);
+
+    & > .ss-head {
+      gap: var(--space-xs);
+      margin-inline: 0;
+      inline-size: 100%;
+      max-inline-size: 100%;
+    }
+    & > .ss-head > :where(h2, .ss-lead), & > .ss-body > .ss-flow > p {
+      margin-inline: 0;
+      text-align: start;
+      inline-size: 100%;
+      max-inline-size: min(100%, var(--ss-measure), 48rem);
+    }
+    & > .ss-head > h2 {
+      max-inline-size: 100%;
+      font-size: var(--step-2);
+      line-height: 1.22;
+    }
+    & > .ss-head > .ss-lead { font-size: var(--step-0); line-height: 1.55; }
+    &:has(> .ss-body > .ss-flow > p:only-child) { gap: var(--space-s); }
+    & > .ss-body > .ss-flow > .ss-figure:has(> .ss-table-scroll) { padding-inline: 0; margin-inline: 0; }
+    & > .ss-body > .ss-flow > .ss-figure > .ss-table-scroll { max-inline-size: 100%; overflow-x: auto; }
+    & .ss-point { gap: var(--space-2xs); }
+  }
+
+  /* A three-step section can have just its heading and list. Adapt the list
+     independently of the lead, without resizing the surrounding section. */
+  &:has(> .ss-head > h2) .ss-points[data-trio] {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-s);
+    & > li > .ss-point { gap: var(--space-2xs); }
+    @container (min-width: 40rem) {
+      & > li > .ss-point {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+        column-gap: var(--space-m);
+        align-items: baseline;
+      }
+    }
+    @container (min-width: 56rem) {
+      &[data-trio="columns"] {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: var(--ss-group);
+        & > li > .ss-point { display: flex; align-items: stretch; }
+      }
+    }
+    &[data-trio="rows"] > li + li {
+      padding-block-start: var(--space-s);
+      border-block-start: 1px solid var(--line, color-mix(in srgb, currentColor 16%, transparent));
+    }
   }
 }
