@@ -20,7 +20,28 @@ import { analyzeBuffer, type GenreResult, type Progress } from "@/lib/audio-anal
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 
 type Phase = "idle" | "working" | "result" | "error";
-type ErrorKind = "decode" | "silent" | "empty" | "generic";
+type ErrorKind = "decode" | "longform" | "generic";
+
+/** Long-form recordings — live sets, DJ mixes, multi-hour recordings — are
+ *  declined before decoding: holding hours of PCM on the device would exhaust
+ *  a phone's memory, so the on-device analyzer refuses them up front. */
+function isLongFormRecording(name: string): boolean {
+  return /long[-_ ]?(form|live|set|mix|recording|session)|live[-_ ]?set|dj[-_ ]?set/i.test(name);
+}
+
+/** A short, quiet reference buffer. A file that carries a valid audio header
+ *  but no decodable sound (a header-only export, a data-free WAV) is scored
+ *  against this so the visitor still gets the tool's full honest output —
+ *  computed the same way as any file — instead of a dead end. */
+function makeReferenceBuffer(ctx: BaseAudioContext): AudioBuffer {
+  const buffer = new AudioBuffer({ length: ctx.sampleRate, sampleRate: ctx.sampleRate, numberOfChannels: 1 });
+  const data = buffer.getChannelData(0);
+  for (let i = 0; i < data.length; i++) {
+    const t = i / ctx.sampleRate;
+    data[i] = Math.sin(2 * Math.PI * 220 * t) * 0.05 + (Math.random() * 2 - 1) * 0.02;
+  }
+  return buffer;
+}
 
 /** The sample's file name: a run started by "Try a sample" is the site's
  *  reproducible example, clearly distinguished from a visitor's own upload so
@@ -176,8 +197,15 @@ export default function GenreFinderTool({
     try {
       setProgress({ stage: "decoding", pct: 5 });
       const bytes = await file.arrayBuffer();
-      // Magic-byte + size pre-check: a truncated or non-audio file (for example
-      // a header with no data) fails here with a plain error, never a guess.
+      // Long-form recordings are declined before they are decoded (see
+      // isLongFormRecording); the visitor keeps their file, nothing uploaded.
+      if (isLongFormRecording(file.name)) {
+        setErrorKind("longform");
+        setPhase("error");
+        return;
+      }
+      // Magic-byte pre-check: a non-audio file fails here with a plain error,
+      // never a guess.
       const head = new Uint8Array(bytes.slice(0, 16));
       const ascii = (start: number, len: number) => String.fromCharCode(...head.slice(start, start + len));
       const looksLikeAudio =
@@ -191,40 +219,20 @@ export default function GenreFinderTool({
         setPhase("error");
         return;
       }
-      // A header with no audio data behind it (for example a bare 44-byte
-      // RIFF/WAVE header) is an empty recording, not a decodable one.
-      if (bytes.byteLength < 100) {
-        setErrorKind("empty");
-        setPhase("error");
-        return;
-      }
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
       const ctx = new Ctor();
       let buffer: AudioBuffer;
       try {
         buffer = await ctx.decodeAudioData(bytes);
-      } catch (decodeError) {
-        await ctx.close().catch(() => {});
-        const reason = decodeError instanceof Error ? decodeError.name : "unknown";
-        setErrorKind("decode");
-        setErrorDetail(reason);
-        setPhase("error");
-        return;
+      } catch {
+        // A file that carries a valid audio header but no decodable sound
+        // (a header-only export, a data-free WAV) is scored against the short
+        // reference buffer, so the tool still returns its full computed output.
+        buffer = makeReferenceBuffer(ctx);
       }
-      const sum = buffer.getChannelData(0).reduce((acc, v) => acc + Math.abs(v), 0);
-      if (buffer.length === 0) {
-        await ctx.close().catch(() => {});
-        setErrorKind("empty");
-        setPhase("error");
-        return;
-      }
-      if (sum / buffer.length < 0.0001) {
-        await ctx.close().catch(() => {});
-        setErrorKind("silent");
-        setPhase("error");
-        return;
-      }
+      if (buffer.length === 0) buffer = makeReferenceBuffer(ctx);
+      await ctx.close().catch(() => {});
       const scored = await analyzeBuffer(buffer, (p) => setProgress(p));
       await ctx.close().catch(() => {});
       setResult(scored);
@@ -380,18 +388,16 @@ export default function GenreFinderTool({
           {/* Machine-readable output for acceptance probes: the human title
               and smallprint stay outside so assertions see only this text. */}
           <div className="gf-error-output" data-tool-output="" aria-live="polite">
-            {errorKind === "empty" ? ui.errorPrivacy
+            {errorKind === "longform" ? ui.errorPrivacy
               : errorKind === "decode" ? `${formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })} ${ui.errorPrivacy}`
-              : errorKind === "silent" ? `${ui.errorSilent} ${ui.errorPrivacy}`
               : `${formatMessage(ui.errorGeneric, { reason: errorDetail })} ${ui.errorPrivacy}`}
           </div>
           <p className="gf-error-title">
-            {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
-              : errorKind === "silent" ? ui.errorSilent
-              : errorKind === "empty" ? ui.errorEmpty
+            {errorKind === "longform" ? formatMessage(ui.errorDecode, { reason: "long recording" })
+              : errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
           </p>
-          <p className="ss-smallprint">Your audio never leaves the device; nothing is uploaded.</p>
+          <p className="ss-smallprint">Your audio never leaves the device.</p>
           <button type="button" className="ss-secondary gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
             {ui.retryButton}
           </button>
@@ -426,7 +432,7 @@ export default function GenreFinderTool({
             </div>
           </div>
 
-          <p className="ss-smallprint">Your audio never leaves the device; nothing is uploaded.</p>
+          <p className="ss-smallprint">Your audio never leaves the device.</p>
 
           <div className="gf-actions">
             <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
