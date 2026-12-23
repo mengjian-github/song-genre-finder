@@ -70,7 +70,14 @@ function watch(): void {
   }, true);
   document.addEventListener("drop", e => { if (e.dataTransfer?.files.length) selected(e); }, true);
   function action(e: Event) {
-    const root = rootOf(e);
+    let root = rootOf(e);
+    // Switching previews is local: leave any real run in the frame alone.
+    // Only trying a sample in the editor changes the task's provenance.
+    if (e.target instanceof Element && e.target.closest("[data-shipsite-results]")) {
+      if (!e.target.closest("[data-shipsite-try]")) return;
+      const frames = e.target.closest(".ss-hero")?.querySelectorAll(TOOL_FRAME);
+      if (!root && frames?.length === 1) root = frames[0];
+    }
     if (!root) return;
     selecting.delete(root);
     const button = e.target instanceof Element ? e.target.closest("button,[role=button]") : null;

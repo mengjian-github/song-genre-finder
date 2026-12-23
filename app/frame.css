@@ -230,6 +230,7 @@
   .ss-hero-head > * { grid-column: content; order: 3; margin-block: 0; }
   .ss-hero-head > :is(h1, :has(h1)) { grid-column: feature; order: 1; justify-self: center; max-inline-size: 100%; text-align: center; margin-block-end: var(--space-2xs-xs); }
   .ss-hero > .ss-hero-tool { grid-column: feature; order: 2; min-inline-size: 0; margin-block-end: calc(var(--ss-group) - var(--ss-related)); }
+  .ss-hero > .ss-tool-examples { grid-column: feature; order: 2; min-inline-size: 0; }
   .ss-hero > .ss-hero-intro { grid-column: content; order: 3; display: flex; flex-direction: column; gap: var(--ss-related); }
   .ss-hero-intro > * { margin-block: 0; max-inline-size: var(--ss-measure); }
   /* The frame fills the first screen only when its upload area can grow into that room (ToolFrame's input holding the

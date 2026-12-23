@@ -1,0 +1,6 @@
+{
+  "h1": "How song genre analysis works",
+  "title": "How Song Genre Analysis Works — Song Genre Finder",
+  "description": "How the browser-local genre analysis works, step by step: decode, sample, measure features, compare against genre profiles, and report the ranked result with confidence.",
+  "sections": []
+}

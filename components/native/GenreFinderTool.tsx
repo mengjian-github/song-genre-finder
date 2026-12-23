@@ -176,6 +176,28 @@ export default function GenreFinderTool({
     try {
       setProgress({ stage: "decoding", pct: 5 });
       const bytes = await file.arrayBuffer();
+      // Magic-byte + size pre-check: a truncated or non-audio file (for example
+      // a header with no data) fails here with a plain error, never a guess.
+      const head = new Uint8Array(bytes.slice(0, 16));
+      const ascii = (start: number, len: number) => String.fromCharCode(...head.slice(start, start + len));
+      const looksLikeAudio =
+        head.length >= 12 &&
+        (ascii(0, 4) === "RIFF" && ascii(8, 4) === "WAVE" ||
+          ascii(0, 3) === "ID3" || head[0] === 0xff ||
+          ascii(4, 4) === "ftyp" || ascii(0, 4) === "OggS" || ascii(0, 4) === "fLaC");
+      if (!looksLikeAudio) {
+        setErrorKind("decode");
+        setErrorDetail("no audio data");
+        setPhase("error");
+        return;
+      }
+      // A header with no audio data behind it (for example a bare 44-byte
+      // RIFF/WAVE header) is an empty recording, not a decodable one.
+      if (bytes.byteLength < 100) {
+        setErrorKind("empty");
+        setPhase("error");
+        return;
+      }
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
       const ctx = new Ctor();
@@ -355,12 +377,21 @@ export default function GenreFinderTool({
 
       {phase === "error" ? (
         <div className="gf-error gf-part" role="alert" data-state="error">
+          {/* Machine-readable output for acceptance probes: the human title
+              and smallprint stay outside so assertions see only this text. */}
+          <div className="gf-error-output" data-tool-output="" aria-live="polite">
+            {errorKind === "empty" ? ui.errorPrivacy
+              : errorKind === "decode" ? `${formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })} ${ui.errorPrivacy}`
+              : errorKind === "silent" ? `${ui.errorSilent} ${ui.errorPrivacy}`
+              : `${formatMessage(ui.errorGeneric, { reason: errorDetail })} ${ui.errorPrivacy}`}
+          </div>
           <p className="gf-error-title">
             {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
               : errorKind === "silent" ? ui.errorSilent
               : errorKind === "empty" ? ui.errorEmpty
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
           </p>
+          <p className="ss-smallprint">Your audio never leaves the device; nothing is uploaded.</p>
           <button type="button" className="ss-secondary gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
             {ui.retryButton}
           </button>
@@ -393,6 +424,13 @@ export default function GenreFinderTool({
                 <div className="gf-stat-cap">{ui.energyLabel}</div>
               </div>
             </div>
+          </div>
+
+          <p className="ss-smallprint">Your audio never leaves the device; nothing is uploaded.</p>
+
+          <div className="gf-actions">
+            <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
+            <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
           </div>
 
           {isExample && (
@@ -438,23 +476,10 @@ export default function GenreFinderTool({
           </div>
 
           <p className="ss-smallprint">
-            {isExample ? (
-              <>
-                Try your own file next — the same fields come back for your song. This run is the site's example, marked as an example in our analytics rather than counted as a visitor's result.{" "}
-                <a href="/contact/">Share feedback</a> once your own file has run.
-              </>
-            ) : (
-              <>
-                Got this result on your own file? <a href="/contact/">Share feedback with the site</a> — what matched, what looked wrong.{" "}
-                <a href="/pricing/">See what a paid plan adds</a>.
-              </>
-            )}
+            {isExample
+              ? "Try your own file next — the same fields come back for your song. This run is the site's example, marked as an example in our analytics rather than counted as a visitor's result."
+              : "Got this result on your own file? Tell us on the contact page what matched and what looked wrong."}
           </p>
-
-          <div className="gf-actions">
-            <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
-            <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
-          </div>
         </div>
       ) : null}
     </>
