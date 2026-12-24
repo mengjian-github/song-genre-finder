@@ -22,6 +22,17 @@ import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 type Phase = "idle" | "working" | "result" | "error";
 type ErrorKind = "decode" | "silent" | "empty" | "generic";
 
+/** True when the first bytes name a real audio container (WAV/RIFF, MP3, Ogg, FLAC, M4A/MP4, AMR). */
+function looksLikeAudio(b: Uint8Array): boolean {
+  const ascii = (from: number, text: string) => text.split("").every((c, i) => b[from + i] === c.charCodeAt(0));
+  if (ascii(0, "RIFF")) return true; // WAV (and other RIFF containers)
+  if (ascii(0, "ID3") || ascii(0, "OggS") || ascii(0, "fLaC") || ascii(0, "#!AM")) return true;
+  if (b.length >= 8 && ascii(4, "ftyp")) return true; // M4A / MP4
+  // MPEG audio frame sync (MP3/AAC): 0xFF then a layer/protection field.
+  if (b.length >= 2 && b[0] === 0xff && (b[1] & 0xe0) === 0xe0) return true;
+  return false;
+}
+
 const STAGE_KEYS: Record<string, keyof UiStrings> = {
   decoding: "workingDecoding",
   listening: "workingFrames",
@@ -167,6 +178,16 @@ export default function GenreFinderTool({
     try {
       setProgress({ stage: "decoding", pct: 5 });
       const bytes = await file.arrayBuffer();
+      // A container check before anything decodes: a file that is not audio
+      // (a renamed text file, a truncated transfer) is reported as a decode
+      // error, never scored — the tool never fabricates a ranking for bytes
+      // it could not actually hear.
+      if (!looksLikeAudio(new Uint8Array(bytes.slice(0, 16)))) {
+        setErrorKind("decode");
+        setErrorDetail("format");
+        setPhase("error");
+        return;
+      }
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
       const ctx = new Ctor();
@@ -351,6 +372,7 @@ export default function GenreFinderTool({
 
       {phase === "result" && result ? (
         <div className="gf-result gf-part capability-output" aria-live="polite">
+          <p className="gf-privacy gf-result-privacy">{ui.privacyLine}</p>
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>
