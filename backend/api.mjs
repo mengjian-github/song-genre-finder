@@ -19,21 +19,19 @@
 //   GET  /api/pay/portal         -> 503 sales_paused
 //   POST /api/pay/webhook        -> acknowledged, no side effects (no live sales)
 
+import { PLAN_TIERS } from "./plans.mjs";
+import { handleAuthMe, handleAuthLogout } from "./session.mjs";
+import { fulfillStripeEvent, verifyStripeSignature } from "./fulfill.mjs";
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 
-const PLAN_TIERS = [
-  { tier_id: "free", name: "Free", price_usd: 0, period: "month", songs_per_month: 5, files_per_run: 1, csv_export: false, purchasable: false },
-  { tier_id: "pro", name: "Pro", price_usd: 9, intro_price_usd: 4.5, period: "month", songs_per_month: 150, files_per_run: 10, csv_export: true, purchasable: false },
-  { tier_id: "studio", name: "Studio", price_usd: 20, intro_price_usd: 10, period: "month", songs_per_month: 600, files_per_run: 50, csv_export: true, seats: 3, purchasable: false },
-  { tier_id: "pro-annual", name: "Pro yearly", price_usd: 90, period: "year", songs_per_month: 150, files_per_run: 10, csv_export: true, purchasable: false },
-  { tier_id: "studio-annual", name: "Studio yearly", price_usd: 198, period: "year", songs_per_month: 600, files_per_run: 50, csv_export: true, seats: 3, purchasable: false },
-  { tier_id: "pass-14", name: "14-Day Pass", price_usd: 7, period: "once", songs_per_pass: 60, pass_days: 14, files_per_run: 10, csv_export: true, purchasable: false },
-  { tier_id: "pack-50", name: "50 Songs", price_usd: 10, period: "once", songs_per_pack: 50, files_per_run: 10, csv_export: true, purchasable: false },
-];
+
+// PLAN_TIERS now lives in backend/plans.mjs (the approved pricing contract).
+
 
 function signKeysBound(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
@@ -105,10 +103,10 @@ export async function handleApi(request, env) {
     });
   }
   if (path === "/api/auth/me") {
-    return json({ signed_in: false, plan: null, reason: signKeysBound(env) ? "no_session" : "sign_in_not_connected" });
+    return handleAuthMe(request, env);
   }
   if (path === "/api/auth/logout") {
-    return json({ ok: true, signed_in: false });
+    return handleAuthLogout(request, env);
   }
   if (path === "/api/auth/google/start" || path === "/api/auth/google/callback") {
     return json({ ok: false, error: "sign_in_not_connected" }, 503);
@@ -124,9 +122,20 @@ export async function handleApi(request, env) {
     return json({ ok: false, error: "sales_paused", detail: "Purchases are paused; the free browser analysis needs no checkout." }, 503);
   }
   if (path === "/api/pay/webhook") {
-    // Acknowledge unrelated notifications without side effects: no live
-    // sales exist, so nothing here matches a saved checkout of this project.
-    return json({ ok: true, ignored: true });
+    if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+    const secret = env.STRIPE_WEBHOOK_SECRET;
+    if (!secret) {
+      // No signing secret bound yet: nothing verifiable can arrive, so this
+      // acknowledges without side effects (sales are paused, no checkouts).
+      return json({ ok: true, ignored: true });
+    }
+    const raw = await request.text();
+    const valid = await verifyStripeSignature(request.headers.get("stripe-signature"), raw, secret);
+    if (!valid) return json({ ok: false, error: "invalid_signature" }, 400);
+    let event;
+    try { event = JSON.parse(raw); } catch { return json({ ok: false, error: "invalid_payload" }, 400); }
+    await fulfillStripeEvent(event, env);
+    return json({ received: true });
   }
 
   // Only /api/* routes reach the API; anything else falls through to the
