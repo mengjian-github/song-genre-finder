@@ -19,6 +19,10 @@
 //   GET  /api/pay/portal         -> 503 sales_paused
 //   POST /api/pay/webhook        -> acknowledged, no side effects (no live sales)
 
+import { fulfillStripeEvent } from "./payments.mjs";
+import { verifyStripeSignature } from "../lib/stripe-signature.mjs";
+import { readSession, revokeSession, clearSessionCookies } from "../lib/session.mjs";
+
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
     status,
@@ -104,11 +108,30 @@ export async function handleApi(request, env) {
       project: env.SHIPSITE_PROJECT_ID ?? null,
     });
   }
+  // Session state from the shipsite_sessions row the platform auth module
+  // writes (token_hash = SHA-256 hex of the shipsite_session cookie value).
   if (path === "/api/auth/me") {
-    return json({ signed_in: false, plan: null, reason: signKeysBound(env) ? "no_session" : "sign_in_not_connected" });
+    const session = await readSession(env, request);
+    if (!session) return new Response(JSON.stringify({ signedIn: false }), { status: 401, headers: jsonHeaders() });
+    const plan = await planForSession(env, session.id).catch(() => "free");
+    const subscription = await hasActiveSubscription(env, session.id).catch(() => false);
+    return json({
+      signedIn: true,
+      user: { email: session.email, name: session.name, picture: session.picture },
+      plan,
+      subscription,
+    });
   }
   if (path === "/api/auth/logout") {
-    return json({ ok: true, signed_in: false });
+    await revokeSession(request, env).catch(() => false);
+    const cookies = clearSessionCookies(env);
+    const navigates = acceptsHtml(request);
+    const res = navigates
+      ? new Response(null, { status: 303, headers: { Location: "/" } })
+      : json({ ok: true, signedIn: false });
+    const headers = new Headers(res.headers);
+    for (const c of cookies) headers.append("set-cookie", c);
+    return new Response(res.body, { status: res.status, headers });
   }
   if (path === "/api/auth/google/start" || path === "/api/auth/google/callback") {
     return json({ ok: false, error: "sign_in_not_connected" }, 503);
@@ -123,10 +146,26 @@ export async function handleApi(request, env) {
   if (path === "/api/pay/checkout" || path === "/api/pay/return" || path === "/api/pay/portal") {
     return json({ ok: false, error: "sales_paused", detail: "Purchases are paused; the free browser analysis needs no checkout." }, 503);
   }
+  // Stripe webhook: verify the signature over the raw body with
+  // STRIPE_WEBHOOK_SECRET, then hand the already-verified event to the
+  // shared fulfillment (the same function the platform relay calls).
   if (path === "/api/pay/webhook") {
-    // Acknowledge unrelated notifications without side effects: no live
-    // sales exist, so nothing here matches a saved checkout of this project.
-    return json({ ok: true, ignored: true });
+    if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, { Allow: "POST" });
+    const secret = typeof env.STRIPE_WEBHOOK_SECRET === "string" ? env.STRIPE_WEBHOOK_SECRET : "";
+    const raw = await request.text();
+    if (secret.length < 16) return json({ error: "webhook_secret_not_configured" }, 503);
+    if (!await verifyStripeSignature(request.headers.get("stripe-signature"), raw, secret)) {
+      return json({ error: "invalid_signature" }, 400);
+    }
+    let event;
+    try { event = JSON.parse(raw); } catch { return json({ error: "invalid_json" }, 400); }
+    if (!event || typeof event !== "object" || Array.isArray(event)) return json({ error: "invalid_json" }, 400);
+    try {
+      await fulfillStripeEvent(event, env);
+    } catch (error) {
+      return json({ error: "fulfillment_failed", detail: String(error && error.message || error).slice(0, 200) }, 500);
+    }
+    return json({ received: true });
   }
 
   // Only /api/* routes reach the API; anything else falls through to the
