@@ -1,3 +1,10 @@
+// Platform mounts (read-only kit): Google sign-in sessions and the owner's
+// verified payment relay. They answer their own /api/auth/* and /api/pay/relay
+// paths; everything else falls through to the site's own handlers below.
+// The relay fulfills through the site's shared fulfillStripeEvent.
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/stripe-fulfill.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 import { handleApi } from "./backend/api.mjs";
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -203,6 +210,18 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
+    // Platform mounts first: the auth module owns /api/auth/me,
+    // /api/auth/logout and the Google start/callback paths; the relay owns
+    // /api/pay/relay. Both answer only for the paths they handle and return
+    // null otherwise, so the site's own handlers below still answer
+    // /api/auth/me, /api/auth/logout and /api/pay/webhook.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+    });
+    if (relayResponse) return relayResponse;
     // The site's own API routes answer before the asset layer.
     const apiResponse = await handleApi(request, env);
     if (apiResponse) return apiResponse;
