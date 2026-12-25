@@ -61,8 +61,10 @@ async function handleContact(request, env) {
   if (!message || message.length > 5000) return json({ ok: false, error: "message_required" }, 400);
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: "email_required" }, 400);
   if (!env.DB) return json({ ok: false, error: "storage_unavailable" }, 503);
-  await env.DB.prepare("INSERT INTO shipsite_contact_messages (path, payload) VALUES (?, ?)")
-    .bind(String(body.path ?? "/contact/").slice(0, 300), JSON.stringify({ email: email.slice(0, 300), message }))
+  const name = typeof body.name === "string" ? body.name.trim().slice(0, 300) : "";
+  const hex = Array.from(crypto.getRandomValues(new Uint8Array(8)), (b) => b.toString(16).padStart(2, "0")).join("");
+  await env.DB.prepare("INSERT INTO shipsite_contact_messages (id, path, payload) VALUES (?, ?, ?)")
+    .bind(`msg_${hex}`, String(body.path ?? "/contact/").slice(0, 300), JSON.stringify({ name, email: email.slice(0, 300), message }))
     .run();
   return json({ ok: true, stored: true });
 }

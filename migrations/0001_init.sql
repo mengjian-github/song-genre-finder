@@ -2,7 +2,7 @@
 -- contact: messages sent from /contact/ (form POSTs to /api/_site/contact).
 -- events:  the kit's aggregate task events (POST /api/_site/events).
 CREATE TABLE IF NOT EXISTS shipsite_contact_messages (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT PRIMARY KEY,
   path TEXT,
   payload TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
