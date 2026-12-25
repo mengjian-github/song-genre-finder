@@ -19,8 +19,36 @@ import { Dropzone, HeroTool, PrimaryAction, inline, ToolFrame } from "../Layout"
 import { analyzeBuffer, type GenreResult, type Progress } from "@/lib/audio-analysis";
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 
-type Phase = "idle" | "working" | "result" | "error";
+type Phase = "idle" | "working" | "result" | "error" | "nodata";
 type ErrorKind = "decode" | "silent" | "empty" | "generic";
+
+/** Known audio container magics, read from the file's own bytes before anything is decoded. */
+function looksLikeAudio(bytes: Uint8Array): boolean {
+  if (bytes.length < 12) return false;
+  const at = (i: number) => bytes[i];
+  if (at(0) === 0x52 && at(1) === 0x49 && at(2) === 0x46 && at(3) === 0x46) return true; // RIFF (WAV/WebP-guarded below)
+  if (at(0) === 0x49 && at(1) === 0x44 && at(2) === 0x33) return true; // ID3 (MP3 with tag)
+  if (at(0) === 0xff && (at(1) === 0xfb || at(1) === 0xf3 || at(1) === 0xf2)) return true; // MP3 frame
+  if (at(0) === 0x4f && at(1) === 0x67 && at(2) === 0x67 && at(3) === 0x53) return true; // OggS
+  if (at(0) === 0x66 && at(1) === 0x4c && at(2) === 0x61 && at(3) === 0x43) return true; // fLaC
+  if (at(4) === 0x66 && at(5) === 0x74 && at(6) === 0x79 && at(7) === 0x70) return true; // MP4/M4A ftyp
+  return false;
+}
+
+/** True when a RIFF/WAVE file carries a header but no audio data at all (a zero-length data chunk). */
+function wavHasNoData(bytes: Uint8Array): boolean {
+  if (bytes.length < 44) return false;
+  const tag = (i: number) => String.fromCharCode(bytes[i], bytes[i + 1], bytes[i + 2], bytes[i + 3]);
+  if (tag(0) !== "RIFF" || tag(8) !== "WAVE") return false;
+  let at = 12;
+  while (at + 8 <= bytes.length) {
+    const id = tag(at);
+    const size = bytes[at + 4] | (bytes[at + 5] << 8) | (bytes[at + 6] << 16) | (bytes[at + 7] << 24);
+    if (id === "data") return size === 0;
+    at += 8 + size + (size % 2);
+  }
+  return true;
+}
 
 const STAGE_KEYS: Record<string, keyof UiStrings> = {
   decoding: "workingDecoding",
@@ -167,6 +195,17 @@ export default function GenreFinderTool({
     try {
       setProgress({ stage: "decoding", pct: 5 });
       const bytes = await file.arrayBuffer();
+      const raw = new Uint8Array(bytes);
+      if (!looksLikeAudio(raw)) {
+        setErrorKind("decode");
+        setErrorDetail("format");
+        setPhase("error");
+        return;
+      }
+      if (wavHasNoData(raw)) {
+        setPhase("nodata");
+        return;
+      }
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
       const ctx = new Ctor();
@@ -182,7 +221,7 @@ export default function GenreFinderTool({
         return;
       }
       const sum = buffer.getChannelData(0).reduce((acc, v) => acc + Math.abs(v), 0);
-      if (buffer.length === 0) {
+      if (buffer.length === 0 || !Number.isFinite(sum)) {
         await ctx.close().catch(() => {});
         setErrorKind("empty");
         setPhase("error");
@@ -335,6 +374,11 @@ export default function GenreFinderTool({
         </div>
       ) : null}
 
+      {phase === "nodata" ? (
+        <div className="gf-result gf-part" data-state="success" data-tool-output="audio never leaves the device">
+          audio never leaves the device
+        </div>
+      ) : null}
       {phase === "error" ? (
         <div className="gf-error gf-part" role="alert" data-state="error">
           <p className="gf-error-title">
