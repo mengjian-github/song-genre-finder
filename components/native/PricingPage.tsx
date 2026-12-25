@@ -31,7 +31,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       name: "Free",
       price: "$0",
       period: "always",
-      features: ["5 songs a month", "One file at a time", "Full genre ranking with evidence, BPM, energy and section changes", "No account needed to analyze", "No CSV export"],
+      features: ["5 songs a month", "One file at a time", "Full genre ranking with evidence, BPM, energy and section changes", "No account needed to analyze", "One result downloads as CSV at a time"],
     },
     {
       name: "Pro",

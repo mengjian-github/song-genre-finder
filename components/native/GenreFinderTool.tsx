@@ -281,7 +281,7 @@ export default function GenreFinderTool({
           <span className="gf-picked-meta">{(file.size / 1048576).toFixed(1)} MB</span>
         </div>
       ) : (
-        <button type="button" className="gf-sample" onClick={trySample}>{ui.sampleButton}</button>
+        <button type="button" className="gf-sample" data-shipsite-sample onClick={trySample}>{ui.sampleButton}</button>
       )}
     </Dropzone>
   );
@@ -412,6 +412,9 @@ export default function GenreFinderTool({
             <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
             <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
           </div>
+          <p className="gf-feedback gf-part ss-smallprint">
+            {ui.feedbackInvite} <a href="/contact/">{ui.feedbackLink}</a>.
+          </p>
         </div>
       ) : null}
     </>
