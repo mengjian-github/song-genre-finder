@@ -21,7 +21,7 @@ binding = "CF_VERSION_METADATA"
 [vars]
 NEXT_PUBLIC_SITE_URL = "https://songgenrefinder-com-preview.xjtumj.workers.dev"
 SHIPSITE_ENVIRONMENT = "production"
-SHIPSITE_PROJECT_ID = "prj-4aa0aa5a-eb2-song-genre-find"
+SHIPSITE_PROJECT_ID = "prj_4aa0aa5a-eb2"
 
 [env.preview]
 name = "songgenrefinder-com-preview"
@@ -42,7 +42,7 @@ binding = "CF_VERSION_METADATA"
 [env.preview.vars]
 NEXT_PUBLIC_SITE_URL = "https://songgenrefinder-com-preview.xjtumj.workers.dev"
 SHIPSITE_ENVIRONMENT = "preview"
-SHIPSITE_PROJECT_ID = "prj-4aa0aa5a-eb2-song-genre-find"
+SHIPSITE_PROJECT_ID = "prj_4aa0aa5a-eb2"
 
 [[env.preview.d1_databases]]
 binding = "DB"
@@ -52,7 +52,7 @@ database_id = "a74aa53b-99a5-4a93-b4a8-7a39df15659b"
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://songgenrefinder.com"
 SHIPSITE_ENVIRONMENT = "production"
-SHIPSITE_PROJECT_ID = "prj-4aa0aa5a-eb2-song-genre-find"
+SHIPSITE_PROJECT_ID = "prj_4aa0aa5a-eb2"
 
 [[env.production.d1_databases]]
 binding = "DB"

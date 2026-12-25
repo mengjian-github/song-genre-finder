@@ -1,5 +1,12 @@
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 import { handleApi } from "./backend/api.mjs";
+// Platform-owned read-only modules (rewritten on every build; never edited):
+// the sign-in bridge (/api/auth/config, /api/auth/google/*) and the Stripe
+// relay receiver (/api/pay/relay). Mounted first in fetch, before the site's
+// own handlers, per .shipsite/plan/owner-accounts.md.
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
+import { fulfillStripeEvent } from "./backend/payments.mjs";
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
 //                            object-src, frame-src, frame-ancestors and
@@ -203,6 +210,14 @@ export default {
     if (secureUrl) return new Response(null, { status: httpsRedirectStatus(request.method), headers: { Location: secureUrl, "Cache-Control": "public, max-age=3600" } });
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
+    // Platform sign-in bridge and Stripe relay, mounted before the site's own
+    // handlers (owner-accounts.md). Both return null when the request is not
+    // theirs or the provider is not configured; the site's handlers below
+    // then answer. They never run the site's Google/Stripe paths directly.
+    const authResponse = await handleShipsiteAuth(request, env, { projectId: env.SHIPSITE_PROJECT_ID });
+    if (authResponse) return authResponse;
+    const relayResponse = await handleShipsiteRelay(request, env, { projectId: env.SHIPSITE_PROJECT_ID, fulfill: (event, e) => fulfillStripeEvent(event, e) });
+    if (relayResponse) return relayResponse;
     // The site's own API routes answer before the asset layer.
     const apiResponse = await handleApi(request, env);
     if (apiResponse) return apiResponse;

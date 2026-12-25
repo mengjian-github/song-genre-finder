@@ -7,17 +7,20 @@
 // Routes (from the plan's backend declaration):
 //   POST /api/_site/contact      -> stores a message in D1
 //   POST /api/_site/events       -> stores one kit event in D1
-//   GET  /api/auth/config        -> sign-in readiness (false until connected)
-//   GET  /api/auth/me            -> session state (signed out; no sessions yet)
-//   POST /api/auth/logout        -> clears nothing (no sessions yet), answers ok
-//   GET  /api/auth/google/start  -> 503 until GOOGLE_CLIENT_ID is on the Worker
-//   GET  /api/auth/google/callback -> same
+// GET  /api/auth/config        -> sign-in readiness (false until connected)
+//   GET  /api/auth/me            -> session state from shipsite_sessions (auth module's table)
+//   POST /api/auth/logout        -> deletes the session row, clears the cookies
+//   GET  /api/auth/google/start  -> sign-in unavailable until the platform binds the bridge
+//   GET  /api/auth/google/callback -> same (handleShipsiteAuth serves them once bound)
 //   GET  /api/pay/status         -> keysBound / mode read from the environment
 //   GET  /api/pay/plan           -> the plans and their limits from the pricing contract
 //   GET  /api/pay/checkout       -> 503 sales_paused (purchases are paused)
 //   GET  /api/pay/return         -> 503 sales_paused
 //   GET  /api/pay/portal         -> 503 sales_paused
-//   POST /api/pay/webhook        -> acknowledged, no side effects (no live sales)
+//   POST /api/pay/webhook        -> verifies STRIPE_WEBHOOK_SECRET, then fulfils
+
+import { fulfillStripeEvent } from "./payments.mjs";
+import { verifyStripeEvent } from "./stripe.mjs";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -40,8 +43,63 @@ function signKeysBound(env) {
 }
 
 function payKeysBound(env) {
+  return Boolean(chargedSecretKey(env));
+}
+
+// The Stripe secret key the checkout in this environment charges with:
+// production always the live keys, preview the test keys when they exist.
+function chargedSecretKey(env) {
   const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : (env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY);
-  return Boolean(key && String(key).startsWith("sk_"));
+  return key && String(key).startsWith("sk_") ? String(key) : null;
+}
+
+// --- shipsite_sessions (the table lib/shipsite-auth.mjs writes) ---
+
+async function sha256Hex(text) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+function cookieValue(request, name) {
+  const header = request.headers.get("Cookie");
+  if (!header) return null;
+  for (const part of header.split(";")) {
+    const eq = part.indexOf("=");
+    if (eq > 0 && part.slice(0, eq).trim() === name) {
+      try { return decodeURIComponent(part.slice(eq + 1).trim()); } catch { return part.slice(eq + 1).trim(); }
+    }
+  }
+  return null;
+}
+
+// token_hash is the SHA-256 hex of the shipsite_session cookie token; only an
+// unexpired row counts as a session.
+async function readSession(env, request) {
+  if (!env.DB) return null;
+  const token = cookieValue(request, "shipsite_session");
+  if (!token) return null;
+  const row = await env.DB.prepare("SELECT * FROM shipsite_sessions WHERE token_hash = ? LIMIT 1")
+    .bind(await sha256Hex(token)).first();
+  if (!row) return null;
+  if (!row.expires_at || new Date(row.expires_at).getTime() <= Date.now()) return null;
+  return row;
+}
+
+function wantsBrowserNavigation(request) {
+  const mode = request.headers.get("Sec-Fetch-Mode");
+  if (mode) return mode === "navigate";
+  return (request.headers.get("Accept") || "").includes("text/html");
+}
+
+const CLEARED_SESSION_COOKIES = [
+  "shipsite_session=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax",
+  "shipsite_session_hint=; Path=/; Max-Age=0; SameSite=Lax",
+];
+
+function responseWithClearedCookies(data, status) {
+  const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" });
+  for (const cookie of CLEARED_SESSION_COOKIES) headers.append("Set-Cookie", cookie);
+  return new Response(JSON.stringify(data), { status, headers });
 }
 
 // Aggregated events carry no identifiers: an empty or absent sid stays null,
@@ -105,17 +163,69 @@ export async function handleApi(request, env) {
     });
   }
   if (path === "/api/auth/me") {
-    return json({ signed_in: false, plan: null, reason: signKeysBound(env) ? "no_session" : "sign_in_not_connected" });
+    try {
+      const session = await readSession(env, request);
+      if (!session) return json({ signedIn: false }, 401);
+      let plan = "free";
+      let subscription = false;
+      if (env.DB && session.user_sub) {
+        try {
+          const entitlement = await env.DB.prepare(
+            "SELECT tier_id, provider_subscription_id FROM site_entitlements WHERE buyer_sub = ? AND status = 'active' AND (expires_at IS NULL OR expires_at > ?) ORDER BY granted_at DESC LIMIT 1"
+          ).bind(session.user_sub, new Date().toISOString()).first();
+          if (entitlement) {
+            plan = entitlement.tier_id || "free";
+            subscription = Boolean(entitlement.provider_subscription_id);
+          }
+        } catch { /* Payment tables not created yet: account is on the free plan. */ }
+      }
+      let name = session.user_name ?? session.name ?? null;
+      let picture = session.picture ?? session.user_picture ?? null;
+      if ((!name || !picture) && session.user_sub) {
+        try {
+          const identity = await env.DB.prepare("SELECT name, picture FROM shipsite_auth_identities WHERE user_sub = ? LIMIT 1").bind(session.user_sub).first();
+          if (identity) { name = name || identity.name || null; picture = picture || identity.picture || null; }
+        } catch { /* identity table optional */ }
+      }
+      return json({
+        signedIn: true,
+        user: { email: session.user_email ?? null, name, picture },
+        plan,
+        subscription,
+      });
+    } catch (error) {
+      console.error("auth/me failed", error);
+      return json({ signedIn: false }, 401);
+    }
   }
   if (path === "/api/auth/logout") {
-    return json({ ok: true, signed_in: false });
+    try {
+      const token = cookieValue(request, "shipsite_session");
+      if (token && env.DB) {
+        await env.DB.prepare("DELETE FROM shipsite_sessions WHERE token_hash = ?").bind(await sha256Hex(token)).run();
+      }
+    } catch (error) {
+      console.error("logout failed", error);
+    }
+    if (wantsBrowserNavigation(request)) {
+      const headers = new Headers({ Location: "/", "Cache-Control": "no-store" });
+      for (const cookie of CLEARED_SESSION_COOKIES) headers.append("Set-Cookie", cookie);
+      return new Response(null, { status: 303, headers });
+    }
+    return responseWithClearedCookies({ ok: true, signedIn: false }, 200);
   }
   if (path === "/api/auth/google/start" || path === "/api/auth/google/callback") {
-    return json({ ok: false, error: "sign_in_not_connected" }, 503);
+    // handleShipsiteAuth (mounted first in worker.mjs) serves these when the
+    // platform's bridge is bound. Without a configured provider sign-in is
+    // unavailable on this site — shown, never a dead link, and never a
+    // fallback direct OAuth flow.
+    if (wantsBrowserNavigation(request)) return Response.redirect(new URL("/?sign-in=unavailable", request.url).toString(), 303);
+    return json({ ok: false, error: "sign_in_not_connected" }, 409);
   }
 
   if (path === "/api/pay/status") {
-    return json({ keysBound: payKeysBound(env), mode: "setup", ready: false, sales_paused: true, project: env.SHIPSITE_PROJECT_ID ?? null, products: [] });
+    const key = chargedSecretKey(env);
+    return json({ keysBound: Boolean(key), mode: key ? (key.startsWith("sk_live_") || key.startsWith("rk_live_") ? "live" : "test") : "setup", ready: false, sales_paused: true, project: env.SHIPSITE_PROJECT_ID ?? null, products: [] });
   }
   if (path === "/api/pay/plan") {
     return json({ sales_paused: true, monetization_model: "paid_product", plans: PLAN_TIERS, free: { songs_per_month: 5, files_per_run: 1, csv_export: false } });
@@ -124,9 +234,28 @@ export async function handleApi(request, env) {
     return json({ ok: false, error: "sales_paused", detail: "Purchases are paused; the free browser analysis needs no checkout." }, 503);
   }
   if (path === "/api/pay/webhook") {
-    // Acknowledge unrelated notifications without side effects: no live
-    // sales exist, so nothing here matches a saved checkout of this project.
-    return json({ ok: true, ignored: true });
+    // /api/pay/relay is served above by handleShipsiteRelay, which verifies
+    // the relay envelope and calls the same fulfillStripeEvent. This direct
+    // endpoint verifies STRIPE_WEBHOOK_SECRET, then fulfils the verified
+    // event. Dedupe (by Stripe event id and by order/entitlement effect)
+    // lives inside fulfillStripeEvent.
+    if (method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+    if (!env.STRIPE_WEBHOOK_SECRET) return json({ ok: false, error: "webhook_not_configured" }, 503);
+    const payload = await request.text();
+    let event;
+    try {
+      event = await verifyStripeEvent(payload, request.headers.get("Stripe-Signature"), env.STRIPE_WEBHOOK_SECRET);
+    } catch (error) {
+      console.error("webhook verification failed", error);
+      return json({ ok: false, error: "invalid_signature" }, 400);
+    }
+    if (!event) return json({ ok: false, error: "invalid_signature" }, 400);
+    try {
+      return json(await fulfillStripeEvent(event, env));
+    } catch (error) {
+      console.error("webhook fulfillment failed", error);
+      return json({ ok: false, error: "fulfillment_failed" }, 500);
+    }
   }
 
   // Only /api/* routes reach the API; anything else falls through to the
