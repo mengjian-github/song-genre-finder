@@ -1,3 +1,5 @@
+import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
+import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 import { handleApi } from "./backend/api.mjs";
 //   unset / anything else -> no script-src of either kind (the default). The
@@ -204,6 +206,11 @@ export default {
     const canonical = publicHostRedirect(request, env);
     if (canonical) return Response.redirect(canonical, 308);
     // The site's own API routes answer before the asset layer.
+    const shipsiteAuthResponse = await handleShipsiteAuth(request, env, { projectId: "prj_4aa0aa5a-eb2" });
+    if (shipsiteAuthResponse) return shipsiteAuthResponse;
+    const shipsiteRelayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_4aa0aa5a-eb2", fulfill: async () => ({ received: true }) });
+    if (shipsiteRelayResponse) return shipsiteRelayResponse;
+
     const apiResponse = await handleApi(request, env);
     if (apiResponse) return apiResponse;
     const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);    const headers = new Headers(response.headers);

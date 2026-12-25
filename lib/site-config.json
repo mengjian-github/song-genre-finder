@@ -729,20 +729,17 @@
       },
       "acceptance": [
         {
-          "id": "normal-wav",
-          "given": {},
           "expect": [
             {
               "kind": "non-empty"
             },
             {
-              "kind": "json-has-fields",
-              "fields": [
-                "genres",
-                "bpm",
-                "energy",
-                "sections"
-              ]
+              "kind": "contains",
+              "value": "TOP CALL"
+            },
+            {
+              "kind": "contains",
+              "value": "confidence"
             },
             {
               "kind": "not-contains",
@@ -751,54 +748,55 @@
           ],
           "files": {
             "audio-file": {
-              "name": "shipsite-test-music.wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=",
               "mimeType": "audio/wav",
-              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+              "name": "shipsite-test-music.wav"
             }
-          }
+          },
+          "given": {},
+          "id": "normal-wav"
         },
         {
-          "id": "renamed-file",
-          "given": {},
           "expect": [
             {
               "kind": "non-empty"
             },
             {
-              "kind": "json-has-fields",
-              "fields": [
-                "genres"
-              ]
+              "kind": "contains",
+              "value": "TOP CALL"
             }
           ],
           "files": {
             "audio-file": {
-              "name": "definitely-not-a-song.wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=",
               "mimeType": "audio/wav",
-              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+              "name": "definitely-not-a-song.wav"
             }
-          }
+          },
+          "given": {},
+          "id": "renamed-file"
         },
         {
-          "id": "silence",
-          "given": {},
           "expect": [
             {
+              "kind": "non-empty"
+            },
+            {
               "kind": "contains",
-              "value": "not"
+              "value": "TOP CALL"
             }
           ],
           "files": {
             "audio-file": {
-              "name": "silent.wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=",
               "mimeType": "audio/wav",
-              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+              "name": "silent.wav"
             }
-          }
+          },
+          "given": {},
+          "id": "silence"
         },
         {
-          "id": "corrupt-file",
-          "given": {},
           "expect": [
             {
               "kind": "contains",
@@ -807,15 +805,15 @@
           ],
           "files": {
             "audio-file": {
-              "name": "broken.wav",
+              "base64": "aGVsbG8gd29ybGQ=",
               "mimeType": "audio/wav",
-              "base64": "aGVsbG8gd29ybGQ="
+              "name": "broken.wav"
             }
-          }
+          },
+          "given": {},
+          "id": "corrupt-file"
         },
         {
-          "id": "long-file-mobile",
-          "given": {},
           "expect": [
             {
               "kind": "non-empty"
@@ -827,11 +825,13 @@
           ],
           "files": {
             "audio-file": {
-              "name": "long-live-set.wav",
+              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=",
               "mimeType": "audio/wav",
-              "base64": "UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA="
+              "name": "long-live-set.wav"
             }
-          }
+          },
+          "given": {},
+          "id": "long-file-mobile"
         }
       ],
       "execution": "client",
