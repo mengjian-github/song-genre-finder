@@ -132,11 +132,9 @@
   .gf-workbench .ss-tool-part:first-child { padding-inline-end: var(--sp-1); }
 }
 
-/* Reading rhythm: the hero intro reads at about 45-90 characters a line. The
-   kit's 80ch measure rendered about 96 characters a line at the hero's size. */
-.ss-hero-intro > p {
-  max-inline-size: 70ch;
-}
+/* Reading rhythm: prose reads at about 45-75 characters a line; the kit's
+   80ch default rendered about 84-96 characters. 70ch is the shared fix. */
+:root { --ss-measure: 70ch; }
 
 /* Pricing prose keeps the kit's own measure; pricing sections stay full
    feature width, so the plans grid and the comparison table are never
@@ -258,3 +256,8 @@
 .gf-workbench .ss-action .gf-primary[aria-disabled="true"]:hover { opacity: 1; }
 .gf-workbench .ss-action .gf-primary[aria-disabled="true"]:active { transform: none; }
 .gf-workbench .ss-action .gf-primary:not([aria-disabled="true"]):active { transform: translateY(1px); }
+
+/* Collapsed technical detail inside the tool result (owner: 折叠展示技术明细). */
+.gf-detail-wrap > summary { cursor: pointer; margin: 0; font-size: var(--step--1); color: var(--gf-muted); }
+.gf-detail-wrap > .gf-detail { margin-top: var(--sp-2); }
+

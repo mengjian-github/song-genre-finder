@@ -54,6 +54,7 @@ const primary = {
   rankingTitle: "How confident each genre is",
   evidenceTitle: "Why this call",
   sectionsTitle: "Where the style changes",
+  detailSummary: "Technical detail",
   downloadCsv: "Download CSV",
   copiedLabel: "Copied",
   feedbackInvite: "Was this call right for your song?",
