@@ -305,23 +305,35 @@ export async function handlePayReturn(request, env) {
 }
 
 export async function handlePayPortal(request, env) {
-  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  if (request.method !== "GET" && request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405);
+  const url = new URL(request.url);
+  const origin = url.origin;
   const session = await readSession(env, request);
-  if (!session) return json({ ok: false, error: "sign_in_required" }, 401);
+  if (!session) {
+    // Plain links (GET) sign in and return to the portal; fetch POSTs get JSON status.
+    const start = `/api/auth/google/start?returnTo=${encodeURIComponent("/api/pay/portal")}`;
+    if (request.method === "GET") return new Response(null, { status: 302, headers: { Location: `${origin}${start}`, "Cache-Control": "no-store" } });
+    return json({ ok: false, error: "sign_in_required", url: `${origin}${start}` }, 401);
+  }
   await ensurePayTables(env);
   const order = await env.DB.prepare(
     "SELECT stripe_customer_id FROM shipsite_orders WHERE user_sub=? AND stripe_customer_id IS NOT NULL ORDER BY created_ms DESC LIMIT 1"
   )
     .bind(session.user_sub)
     .first();
-  if (!order?.stripe_customer_id) return json({ ok: false, error: "no_billing_account" }, 404);
-  const origin = new URL(request.url).origin;
+  if (!order?.stripe_customer_id) {
+    if (request.method === "GET") return new Response(null, { status: 302, headers: { Location: `${origin}/pricing/?billing=no_subscription`, "Cache-Control": "no-store" } });
+    return json({ ok: false, error: "no_billing_account" }, 404);
+  }
   const { status, data } = await stripeCall(env, "billing_portal/sessions", {
     customer: order.stripe_customer_id,
     return_url: `${origin}/pricing/`,
   });
-  if (status !== 200 || !data?.url) return json({ ok: false, error: "portal_failed" }, 502);
-  return redirect(data.url);
+  if (status !== 200 || !data?.url) {
+    if (request.method === "GET") return new Response(null, { status: 302, headers: { Location: `${origin}/pricing/?billing=portal_unavailable`, "Cache-Control": "no-store" } });
+    return json({ ok: false, error: "portal_failed" }, 502);
+  }
+  return new Response(null, { status: 302, headers: { Location: data.url, "Cache-Control": "no-store" } });
 }
 
 // --- webhook ------------------------------------------------------------------

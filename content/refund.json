@@ -8,7 +8,7 @@
     {
       "id": "cancel-anytime",
       "title": "Cancelling a subscription",
-      "body": "Monthly and yearly plans renew until cancelled, and you can cancel at any time. Cancelling stops the next charge and keeps your plan active until the end of the period you already paid for."
+      "body": "A monthly or yearly plan renews until you cancel it. Cancel with Manage or cancel your subscription on the [pricing page](/pricing/) or Manage billing in your account menu — both open the [billing portal](/api/pay/portal). Your card details stay with Stripe; cancellation does not go through the contact form, and you do not have to write to us to stop renewal."
     },
     {
       "id": "intro-offers",

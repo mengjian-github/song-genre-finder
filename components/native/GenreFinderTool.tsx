@@ -460,7 +460,7 @@ export default function GenreFinderTool({
           state={phase === "working" ? "working" : phase === "result" ? "success" : phase === "error" ? "error" : "idle"}
           error={phase === "error" ? errorKind : undefined}
           input={input}
-          result={status}
+          result={<div id="reading-results">{status}</div>}
           className="gf-workbench"
         >
           {previewUrl ? (

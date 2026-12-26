@@ -35,8 +35,20 @@ const json = (data, status = 200) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 
-function signKeysBound(env) {
-  return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
+function authWantsJson(request) {
+  const accept = request.headers.get("Accept") || "";
+  return request.headers.get("X-Requested-With") === "fetch" ||
+    (accept.includes("application/json") && !accept.includes("text/html")) ||
+    request.headers.get("Sec-Fetch-Mode") === "cors";
+}
+
+function authNotConfigured(request) {
+  const origin = new URL(request.url).origin;
+  if (authWantsJson(request)) return json({ ok: false, error: "google_auth_not_configured" }, 409);
+  return new Response(null, {
+    status: 302,
+    headers: { Location: `${origin}/?sign_in=google_auth_not_configured`, "Cache-Control": "no-store" },
+  });
 }
 
 // Aggregated events carry no identifiers: an empty or absent sid stays null,
@@ -94,21 +106,17 @@ export async function handleApi(request, env) {
   }
 
   if (path === "/api/auth/config") {
-    return json({
-      provider: "google",
-      sign_in_ready: signKeysBound(env),
-      reason: signKeysBound(env) ? null : "sign_in_not_connected",
-      project: env.SHIPSITE_PROJECT_ID ?? null,
-    });
+    // Reached only when the unified bridge module returned null (no broker pair bound).
+    return json({ provider: "google", sign_in_ready: false, reason: "google_auth_not_configured", project: env.SHIPSITE_PROJECT_ID ?? null });
   }
   if (path === "/api/auth/me") {
-    return json({ signed_in: false, plan: null, reason: signKeysBound(env) ? "no_session" : "sign_in_not_connected" });
+    return json({ signed_in: false, plan: null, reason: "google_auth_not_configured" });
   }
   if (path === "/api/auth/logout") {
     return json({ ok: true, signed_in: false });
   }
   if (path === "/api/auth/google/start" || path === "/api/auth/google/callback") {
-    return json({ ok: false, error: "sign_in_not_connected" }, 503);
+    return authNotConfigured(request);
   }
 
   if (path === "/api/pay/status") return handlePayStatus(request, env);

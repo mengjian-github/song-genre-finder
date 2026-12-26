@@ -139,7 +139,9 @@ export default function PricingPage({ content }: NativeRouteProps) {
               ))}
             </Plans>
             <p className="ss-smallprint" role="note">
-              Checkout is hosted by Stripe: review the exact amount before you pay, and manage or cancel a subscription from your account menu after signing in. The free analysis in your browser stays exactly as it is.
+              Checkout is hosted by Stripe: review the exact amount before you pay. To change or cancel a subscription, use{" "}
+              <a href="/api/pay/portal" data-shipsite-billing-portal="true">Manage or cancel your subscription</a>{" "}
+              here (it opens the billing portal and asks you to sign in first if needed), or Manage billing in your account menu. The free analysis in your browser stays exactly as it is.
             </p>
           </Section>
         ) : null}
