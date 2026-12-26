@@ -364,6 +364,7 @@ export default function GenreFinderTool({
               : errorKind === "empty" ? ui.errorEmpty
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
           </p>
+          <p className="gf-privacy gf-part">{ui.privacyLine}</p>
           <button type="button" className="ss-secondary gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
             {ui.retryButton}
           </button>
@@ -406,7 +407,9 @@ export default function GenreFinderTool({
             </ul>
           </div>
 
-          <div className="gf-detail">
+          <details className="gf-detail-wrap">
+            <summary>{ui.detailSummary}</summary>
+            <div className="gf-detail">
             <div className="gf-evidence">
               <h4>{ui.evidenceTitle}</h4>
               <ul className="gf-evidence-list">
@@ -427,13 +430,14 @@ export default function GenreFinderTool({
                 ))}
               </ul>
             </div>
-          </div>
+            </div>
+          </details>
 
+          <p className="gf-privacy gf-part">{ui.privacyLine}</p>
           <div className="gf-actions">
             <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
             <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
           </div>
-          <p className="gf-privacy gf-part ss-smallprint">{ui.privacyLine}</p>
           <p className="gf-feedback gf-part ss-smallprint">
             {ui.feedbackInvite} <a href="/contact/">{ui.feedbackLink}</a>.
           </p>
