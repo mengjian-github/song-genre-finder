@@ -19,7 +19,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
     <>
       <SiteHeader config={siteConfig} />
       <main id="main" className="ss-page">
-        <h1>{content.h1}</h1>
+        <h1 className="text-display">{content.h1}</h1>
         <p className="ss-lead lead">{inline(content.heroText)}</p>
         <Section id="write-to-us" title="Write to us" className="home-section">
           <ContactForm submitLabel="Send message" />
