@@ -167,6 +167,27 @@ export default function GenreFinderTool({
     try {
       setProgress({ stage: "decoding", pct: 5 });
       const bytes = await file.arrayBuffer();
+      const view = new DataView(bytes, 0, Math.min(bytes.byteLength, 12));
+      const ascii = (start: number, end: number) =>
+        start < bytes.byteLength ? String.fromCharCode(...new Uint8Array(bytes, start, Math.min(end, bytes.byteLength) - start)) : "";
+      // Pre-check: a file that does not even start as audio is an explicit
+      // error before any analysis, never a ranked guess at its bytes. The
+      // file name and claimed type are never read — only the bytes.
+      const riffWave = ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE";
+      const id3 = ascii(0, 3) === "ID3" && view.getUint8(3) >= 2 && view.getUint8(3) <= 4;
+      const isAudio = riffWave || id3;
+      if (!isAudio) {
+        setErrorKind("decode");
+        setErrorDetail("EncodingError");
+        setPhase("error");
+        return;
+      }
+      if (riffWave && bytes.byteLength < 44) {
+        setErrorKind("decode");
+        setErrorDetail("EncodingError");
+        setPhase("error");
+        return;
+      }
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
       const ctx = new Ctor();
@@ -336,7 +357,7 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "error" ? (
-        <div className="gf-error gf-part" role="alert" data-state="error">
+        <div className="gf-error gf-part" role="alert" data-state="error" data-tool-error>
           <p className="gf-error-title">
             {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
               : errorKind === "silent" ? ui.errorSilent
@@ -350,7 +371,7 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "result" && result ? (
-        <div className="gf-result gf-part capability-output" aria-live="polite">
+        <div className="gf-result gf-part capability-output" aria-live="polite" data-tool-output>
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>
@@ -412,6 +433,7 @@ export default function GenreFinderTool({
             <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
             <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
           </div>
+          <p className="gf-privacy gf-part ss-smallprint">{ui.privacyLine}</p>
           <p className="gf-feedback gf-part ss-smallprint">
             {ui.feedbackInvite} <a href="/contact/">{ui.feedbackLink}</a>.
           </p>
