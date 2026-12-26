@@ -211,6 +211,11 @@ export default {
     const shipsiteRelayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_4aa0aa5a-eb2", fulfill: async () => ({ received: true }) });
     if (shipsiteRelayResponse) return shipsiteRelayResponse;
 
+    // Backend smoke probe: the platform's build check curls this.
+    if (new URL(request.url).pathname === "/api/health") {
+      return new Response(JSON.stringify({ ok: true }), { status: 200, headers: { "Content-Type": "application/json", "Cache-Control": "no-store" } });
+    }
+
     const apiResponse = await handleApi(request, env);
     if (apiResponse) return apiResponse;
     const response = await retainedStyle(request, await env.ASSETS.fetch(request), env, ctx);    const headers = new Headers(response.headers);
