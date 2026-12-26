@@ -1,6 +1,7 @@
 "use client";
 
 import { Header, Footer, Brand } from "../Layout";
+import { AccountArea } from "@/components/AccountArea";
 import { siteConfig, type SiteConfig } from "@/lib/site-config";
 import { uiStringsFor } from "@/lib/ui-strings";
 import { usePathname } from "next/navigation";
@@ -15,7 +16,7 @@ function NavLink({ label, href, here }: { label: string; href: string; here?: st
 }
 
 /** The site's header row: skip link, brand (logo painted when the config sets one), the whole config.nav
- * grouped together, and nothing else at the right end — this site launches free first, with no sign-in. */
+ * grouped together, and the account area (Sign in with Google / account menu) at the right end. */
 export function SiteHeader({ config, currentPath }: { config: SiteConfig; currentPath?: string }) {
   const pathname = usePathname();
   const here = currentPath ?? pathname ?? "/";
@@ -28,6 +29,7 @@ export function SiteHeader({ config, currentPath }: { config: SiteConfig; curren
       <Header
         brand={<Brand name={config.brandName ?? config.title} logo={logo} />}
         links={config.nav.map((item) => <NavLink key={item.href} label={item.label} href={item.href} here={here} />)}
+        actions={<AccountArea />}
         menuLabel={ui.headerMenuLabel}
       />
     </>

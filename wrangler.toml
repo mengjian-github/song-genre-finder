@@ -43,12 +43,25 @@ binding = "CF_VERSION_METADATA"
 NEXT_PUBLIC_SITE_URL = "https://songgenrefinder-com-preview.xjtumj.workers.dev"
 SHIPSITE_ENVIRONMENT = "preview"
 SHIPSITE_PROJECT_ID = "prj_4aa0aa5a-eb2"
-
+PRICE_PRO = "price_1UqzPZGILeKe9UoajaGA36qM"
+PRICE_STUDIO = "price_1UqzPaGILeKe9UoaJD3yb7TT"
+PRICE_PRO_ANNUAL = "price_1UqzPbGILeKe9Uoa6u7qMCED"
+PRICE_STUDIO_ANNUAL = "price_1UqzPbGILeKe9UoaC1Bb0qTU"
+PRICE_PASS_14 = "price_1UqzPcGILeKe9UoaVEfdye4q"
+PRICE_PACK_50 = "price_1UqzPdGILeKe9UoawPqheQzK"
+INTRO_PROMO_CODE = "promo_1UqzV2GILeKe9UoaRljsoM8E"
 
 [env.production.vars]
 NEXT_PUBLIC_SITE_URL = "https://songgenrefinder.com"
 SHIPSITE_ENVIRONMENT = "production"
 SHIPSITE_PROJECT_ID = "prj_4aa0aa5a-eb2"
+PRICE_PRO = "price_1UqzTzGILeKe9UoaktmtJgoK"
+PRICE_STUDIO = "price_1UqzTzGILeKe9UoadPunrD4M"
+PRICE_PRO_ANNUAL = "price_1UqzU0GILeKe9UoaWAxBOX9M"
+PRICE_STUDIO_ANNUAL = "price_1UqzU0GILeKe9UoaUGNNMxIr"
+PRICE_PASS_14 = "price_1UqzU1GILeKe9Uoaab9YBYFG"
+PRICE_PACK_50 = "price_1UqzU2GILeKe9Uoa2FI9jMVf"
+INTRO_PROMO_CODE = "promo_1UqzV4GILeKe9UoaqfZcsDti"
 
 
 [env.production]

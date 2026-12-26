@@ -23,7 +23,7 @@
     {
       "id": "accounts-and-plans",
       "title": "Accounts, plans and cancellation",
-      "body": "Paid plans run on Google sign-in and are billed by Stripe. Monthly plans renew until you cancel, and cancelling stops future charges while keeping access to the end of the paid period. The prices, allowances and file limits for each plan are stated on the [pricing page](/pricing/), and refunds are handled as described on the [refund page](/refund/)."
+      "body": "Monthly and yearly plans renew until cancelled. Cancel from your account menu's Manage billing control or Manage or cancel your subscription on the [pricing page](/pricing/) — both open the [billing portal](/api/pay/portal). Cancellation takes effect at the end of the paid period, and the account then returns to the free tier. Plan allowances and file limits for each plan are stated on the [pricing page](/pricing/), and refunds are handled as described on the [refund page](/refund/)."
     },
     {
       "id": "disclaimer",
@@ -42,7 +42,7 @@
     },
     {
       "question": "How do I cancel a paid plan?",
-      "answer": "Cancel any time; the charge stops at the end of the current billing period and your plan keeps working until then. Questions about charges go through the [form on the contact page](/contact/)."
+      "answer": "Use Manage or cancel your subscription on the [pricing page](/pricing/) (it opens the billing portal at /api/pay/portal), or Manage billing in your account menu. Cancellation runs to the end of the paid period, then the account returns to the free tier."
     }
   ],
   "schema": {

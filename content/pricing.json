@@ -147,7 +147,7 @@
     },
     {
       "question": "What happens when I cancel?",
-      "answer": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier. Cancelling takes two clicks from your account and no email is required."
+      "answer": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier. Cancel with [Manage or cancel your subscription](/api/pay/portal) on this pricing page, or Manage billing in your account menu — both open the billing portal, and no email is required."
     },
     {
       "question": "Can I get a refund?",
@@ -234,7 +234,7 @@
             "name": "What happens when I cancel?",
             "acceptedAnswer": {
               "@type": "Answer",
-              "text": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier."
+              "text": "You keep everything your plan includes until the end of the period you have paid for, then your account returns to the free tier. Cancel with [Manage or cancel your subscription](/api/pay/portal) on this pricing page, or Manage billing in your account menu — both open the billing portal, and no email is required."
             }
           }
         ]
