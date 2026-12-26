@@ -84,6 +84,43 @@
           "title": "Use the numbers",
           "body": "The genre, BPM and energy make useful AI music prompts for generative tools, and the paid plans export all of it to a spreadsheet-ready CSV."
         }
+      ],
+      "steps": [
+        {
+          "title": "Compare the top three and the confidence gaps",
+          "body": "Read the three highest-ranked genres side by side. A wide gap between first and second place means a clear call; a narrow gap means the track genuinely sits between styles, so treat the ranking as a blend rather than one winner."
+        },
+        {
+          "title": "Check the evidence list",
+          "body": "Open the evidence under each genre call. If the listed cues match what you can hear in the track, the ranking is worth trusting; if they do not, the next step is to listen rather than argue with the score."
+        },
+        {
+          "title": "Listen to the flagged sections",
+          "body": "Play the sections the result marks as style changes and check them by ear. A quiet intro or a heavy drop you hear for yourself confirms the section labels, and a mismatch tells you the track was probably analyzed at a point that does not represent it."
+        }
+      ]
+    },
+    {
+      "id": "misjudgment-troubleshooting",
+      "title": "When a result looks wrong",
+      "body": "Honest tools misjudge sometimes. These are the cases we know about, and what to do next.",
+      "items": [
+        {
+          "title": "Renamed files are analyzed anyway",
+          "body": "The tool never reads the file name, so renaming a track changes nothing — a file called \"final.wav\" gets exactly the same analysis as the original. A wrong label comes from the audio, not the name, so fix the name only in your metadata after you decide."
+        },
+        {
+          "title": "Silence, corruption and non-audio return an error",
+          "body": "If the file holds silence, is corrupted or is not audio at all, the tool reports an explicit error instead of guessing. You will never see an invented ranking for audio the model could not actually hear."
+        },
+        {
+          "title": "Very long tracks may fail to decode on a phone",
+          "body": "Decoding runs in your device's memory, so a very long recording on a phone can fail before analysis starts. The file itself is never uploaded, so nothing is lost — the same track usually decodes without trouble on a desktop browser."
+        },
+        {
+          "title": "What to try first",
+          "body": "If a run fails or looks wrong: try a different format (for example MP3 instead of WAV), cut a shorter clip of the part you care about, or open the page in a desktop browser. If it still looks wrong, send it through the contact page and say which section confused you."
+        }
       ]
     },
     {
