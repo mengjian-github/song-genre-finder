@@ -175,7 +175,14 @@ export default function GenreFinderTool({
       // file name and claimed type are never read — only the bytes.
       const riffWave = ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE";
       const id3 = ascii(0, 3) === "ID3" && view.getUint8(3) >= 2 && view.getUint8(3) <= 4;
-      const isAudio = riffWave || id3;
+      const mpegSync =
+        bytes.byteLength >= 2 &&
+        view.getUint8(0) === 0xff &&
+        (view.getUint8(1) & 0xe0) === 0xe0;
+      const ogg = ascii(0, 4) === "OggS";
+      const flac = ascii(0, 4) === "fLaC";
+      const mp4 = ascii(4, 8) === "ftyp";
+      const isAudio = riffWave || id3 || mpegSync || ogg || flac || mp4;
       if (!isAudio) {
         setErrorKind("decode");
         setErrorDetail("EncodingError");

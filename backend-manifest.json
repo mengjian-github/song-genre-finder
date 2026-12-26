@@ -1,0 +1,20 @@
+{
+  "contract": "shipsite.backend-manifest.v1",
+  "backendMode": "WORKER_REQUIRED",
+  "database": { "binding": "DB", "migrations": ["migrations"] },
+  "routes": [
+    { "method": "GET", "path": "/api/auth/config", "sample": { "status": 200, "body": { "provider": "google", "sign_in_ready": true, "unified_broker": true, "project": "prj_4aa0aa5a-eb2" } } },
+    { "method": "GET", "path": "/api/auth/google/start", "sample": { "status": 302, "location": "https://accounts.google.com/o/oauth2/v2/auth?..." } },
+    { "method": "GET", "path": "/api/auth/google/callback", "sample": { "status": 303 } },
+    { "method": "POST", "path": "/api/auth/logout", "sample": { "status": 200, "body": { "ok": true, "signed_in": false } } },
+    { "method": "GET", "path": "/api/auth/me", "sample": { "status": 200, "body": { "signed_in": false, "plan": null, "reason": "google_auth_not_configured" } } },
+    { "method": "POST", "path": "/api/_site/contact", "sample": { "status": 200, "body": { "ok": true, "stored": true } } },
+    { "method": "POST", "path": "/api/_site/events", "sample": { "status": 200, "body": { "ok": true, "stored": true } } },
+    { "method": "GET", "path": "/api/pay/plan", "sample": { "status": 200, "body": { "ok": true, "tiers": [ { "tier_id": "free", "name": "Free", "price_usd": 0, "period": "month", "songs_per_month": 5, "files_per_run": 1, "csv_export": false, "purchasable": false }, { "tier_id": "pro", "name": "Pro", "price_usd": 9, "intro_price_usd": 4.5, "period": "month", "songs_per_month": 150, "files_per_run": 10, "csv_export": true, "purchasable": true }, { "tier_id": "studio", "name": "Studio", "price_usd": 20, "intro_price_usd": 10, "period": "month", "songs_per_month": 600, "files_per_run": 50, "csv_export": true, "seats": 3, "purchasable": true }, { "tier_id": "pro-annual", "name": "Pro yearly", "price_usd": 90, "period": "year", "songs_per_month": 150, "files_per_run": 10, "csv_export": true, "purchasable": true }, { "tier_id": "studio-annual", "name": "Studio yearly", "price_usd": 198, "period": "year", "songs_per_month": 600, "files_per_run": 50, "csv_export": true, "seats": 3, "purchasable": true }, { "tier_id": "pass-14", "name": "14-Day Pass", "price_usd": 7, "period": "once", "songs_per_pass": 60, "pass_days": 14, "files_per_run": 10, "csv_export": true, "purchasable": true }, { "tier_id": "pack-50", "name": "50 Songs", "price_usd": 10, "period": "once", "songs_per_pack": 50, "files_per_run": 10, "csv_export": true, "purchasable": true } ] } } },
+    { "method": "GET", "path": "/api/pay/status", "sample": { "status": 200, "body": { "ok": true, "keysBound": false, "mode": "test", "ready": false, "project": "prj_4aa0aa5a-eb2", "products": [] } } },
+    { "method": "GET", "path": "/api/pay/checkout", "sample": { "status": 503, "body": { "ok": false, "error": "keys_not_bound" } } },
+    { "method": "GET", "path": "/api/pay/return", "sample": { "status": 303 } },
+    { "method": "GET", "path": "/api/pay/portal", "sample": { "status": 503, "body": { "ok": false, "error": "keys_not_bound" } } },
+    { "method": "POST", "path": "/api/pay/webhook", "sample": { "status": 400, "body": { "ok": false, "error": "webhook_failed" } } }
+  ]
+}
