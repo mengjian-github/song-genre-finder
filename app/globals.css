@@ -132,12 +132,15 @@
   .gf-workbench .ss-tool-part:first-child { padding-inline-end: var(--sp-1); }
 }
 
-/* Pricing prose: one measure of 45-75 characters a line. The section blocks
-   default to a 56rem container, which puts body copy at about 20 characters;
-   the plans table and comparison table keep their full width inside .ss-scroll. */
-.pricing-page .home-section {
-  max-inline-size: min(75ch, 100%);
+/* Reading rhythm: the hero intro reads at about 45-90 characters a line. The
+   kit's 80ch measure rendered about 96 characters a line at the hero's size. */
+.ss-hero-intro > p {
+  max-inline-size: 70ch;
 }
+
+/* Pricing prose keeps the kit's own measure; pricing sections stay full
+   feature width, so the plans grid and the comparison table are never
+   squeezed by a page-local section cap. */
 
 /* --- Drop zone and picked file --- */
 .gf-file-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }

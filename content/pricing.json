@@ -16,7 +16,7 @@
         },
         {
           "title": "Pro — for weekly tagging sessions",
-          "body": "$4.5 first month ~~$9~~ for new customers, then $9/mo. 150 songs a month, up to 10 files per run, and CSV export of every result — confidence, evidence, BPM, energy and section columns included."
+          "body": "$4.5 first month ~~$9~~ for new customers, then $9/mo. 150 songs a month, up to 10 files per run, and CSV export of every result."
         },
         {
           "title": "Pro yearly — two months free",
@@ -43,7 +43,7 @@
     {
       "id": "paid-value",
       "title": "Try the paid output before you pay",
-      "body": "Nothing about a paid export is hidden. Open the home page, press Try a sample, wait for the ranking, then press Download CSV: the file you get free — genre, confidence, evidence, BPM, energy, and one row per section — is the same output every paid plan writes for each of its files. Paid plans add volume (more songs, more files per run) and a CSV line for every result in the batch, not a different or locked-down format."
+      "body": "Nothing about a paid export is hidden. Open the home page, press Try a sample, wait for the ranking, then press Download CSV: the file you get free is the same output every paid plan writes for each of its files. Paid plans add volume (more songs, more files per run) and a CSV line for every result in the batch, not a different or locked-down format."
     },
     {
       "id": "comparison",
