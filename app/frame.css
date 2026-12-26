@@ -113,6 +113,17 @@
   .ss-band { background: var(--surface-alt, var(--surface, transparent)); }
   .ss-scroll { max-inline-size: 100%; overflow-x: auto; overscroll-behavior-x: contain; }
   .ss-scroll > table { min-inline-size: 100%; }
+  /* A centred reading column can take its width from a wide table even
+     when the table has its own scroller. Fit the whole chain to its tracks.
+     Stretch includes the margins of a figure. Zero specificity preserves
+     the frame's gutters and explicit column sizes. */
+  @media (max-width: 47.99rem) {
+    :where(main :is(div, section, article, figure):has(.ss-scroll > table)) {
+      min-inline-size: 0;
+      inline-size: -webkit-fill-available;
+      inline-size: stretch;
+    }
+  }
   /* A result can introduce a wide table and several export actions after
      input. Let the scroll box shrink through its nested grid parents and
      let flex rows of actions wrap inside the tool, even on a laptop. */
@@ -120,6 +131,19 @@
   :where(.ss-tool, .ss-hero-tool) :where(div, section, footer, fieldset):where(:has(> :is(button, a[download]) ~ :is(button, a[download]))) {
     min-inline-size: 0;
     flex-wrap: wrap;
+  }
+  /* A loaded preview can replace a single placeholder with media, a caption
+     and a row of downloads. Size them by the result, even in a split tool. */
+  :where(.ss-tool, .ss-hero-tool) :where([data-tool-output]:has(> :is(img, canvas, video) ~ :is(div, footer) > :is([data-download], a[download]))) {
+    flex-direction: column;
+    row-gap: 0.625rem;
+  }
+  :where(.ss-tool, .ss-hero-tool) :where([data-tool-output] > :is(img, canvas, video) ~ :is(div, footer):has(> :is([data-download], a[download]))) {
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    flex-wrap: wrap;
+    justify-content: center;
+    overflow-wrap: anywhere;
   }
 
   /* ── Type: the scale on the kit's own blocks; the site's fonts, weights and colours are its own ─────────── */
@@ -132,6 +156,30 @@
   :where(.ss-section, .ss-tool) :where(h3) { font-size: var(--step-1); }
   :where(.ss-lead, .ss-hero-lead) { font-size: var(--step-1); line-height: 1.45; }
   :where(.ss-small) { font-size: var(--step--1); }
+
+  /* Plain article introductions also need a title after the reset has
+     given headings body type. Leave the tool, navigation, and a site's
+     own classes in charge of their compositions. */
+  :where(main > header, main > article.ss-article, main > .page-head, main > .ss-container > header) > :where(h1:first-child:not([class])) {
+    font-size: var(--step-4); font-weight: 700; line-height: 1.13;
+    text-wrap: balance; overflow-wrap: anywhere;
+  }
+  :where(main > .prose-hero, main > .ss-container > .ss-page-head):where(:first-child:has(> h1:first-child + p)) {
+    padding-block-start: var(--space-l);
+  }
+  :where(main > .prose-hero, main > .page-head, main > .ss-container > .ss-page-head) > :where(h1:first-child + :is(.prose-lede, .ss-lede, .page-lede)) {
+    margin-block-start: var(--space-s); max-inline-size: 68ch; line-height: 1.55; text-wrap: pretty;
+  }
+  /* A full-width article leaves its heading outside the section grid.
+     A page already in a container has the opposite problem, two gutters. */
+  :where(main > article.ss-article:has(> .ss-section.ss-lines) > h1:first-child) {
+    inline-size: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
+    margin-inline: auto; margin-block-start: var(--space-l);
+  }
+  :where(main > .ss-container:has(> .ss-page-head) > [data-section]) > .ss-section.ss-lines:not(.ss-band) {
+    grid-template-columns: [full-start feature-start content-start] min(100%, var(--ss-measure))
+      [content-end] minmax(0, 1fr) [feature-end full-end];
+  }
 
   /* ── Section: its heading on top, its parts below, one spacing scale ───── */
   .ss-section { padding-block: var(--ss-section); }
@@ -164,6 +212,10 @@
   .ss-body[data-aside] { display: flex; flex-wrap: wrap; align-items: flex-start; }
   .ss-body[data-aside] > :first-child { flex-basis: 0; flex-grow: 999; min-inline-size: 55%; }
   .ss-body[data-aside] > :last-child { flex-basis: 20rem; flex-grow: 1; }
+  /* A lone availability note belongs under the heading. A component can
+     render nothing even when its React child was present in Section. */
+  .ss-body[data-aside] > .ss-flow:empty { display: none; }
+  .ss-container:has(> .ss-body[data-aside] > .ss-flow:first-child:empty + aside.ss-flow) { gap: var(--ss-related); }
   /* Closing: its one line and its one action read as one block, closer than two parts of a section. */
   .ss-closing > .ss-container { gap: var(--space-s-m); }
   .ss-closing-action { display: flex; flex-wrap: wrap; gap: var(--ss-related); }
@@ -176,6 +228,12 @@
   ol.ss-points { counter-reset: ss-point; }
   ol.ss-points > li { counter-increment: ss-point; grid-template-columns: 1.75em minmax(0, 1fr); }
   ol.ss-points > li::before { content: counter(ss-point) "."; }
+  /* A site may write a title and paragraphs directly in the list item.
+     Only the marker belongs in the narrow first track, even on later rows. */
+  .ss-points > li:has(> :is(h2, h3, h4, p)) {
+    row-gap: var(--space-2xs);
+    & > * { grid-column: 2; min-inline-size: 0; margin-block: 0; overflow-wrap: anywhere; }
+  }
   .ss-point-title { font-weight: 600; }
   .ss-cards { display: grid; gap: var(--ss-group); grid-template-columns: minmax(0, 1fr); }
   /* Different row spans let the next card start underneath a shorter neighbour.
@@ -303,6 +361,13 @@
   .ss-tool-part > * { margin-block: 0; }
   .ss-fields { display: grid; grid-template-columns: minmax(0, 1fr) fit-content(35%); column-gap: var(--space-s); row-gap: var(--ss-related); align-items: center; }
   .ss-field { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; row-gap: var(--space-3xs); }
+  /* A Field outside Fields occupies one cell of its host grid. Keep the full
+     row for bare label/input pairs such as a contact form's message area. */
+  :where(:not(.ss-fields)) > .ss-field:where(:has(> .ss-field-control)) {
+    grid-column: auto;
+    grid-template-columns: minmax(0, 1fr) fit-content(35%);
+    min-inline-size: 0;
+  }
   .ss-field-label, .ss-field-value { min-inline-size: 0; overflow-wrap: anywhere; }
   .ss-field > .ss-field-label { grid-column: 1 / -1; }
   .ss-field > .ss-field-control { grid-column: 1; min-inline-size: 0; }
@@ -320,6 +385,44 @@
     grid-template-columns: minmax(0, 1fr);
     justify-self: stretch;
     min-inline-size: 0;
+  }
+  /* Native contact pages use both wrapping labels and label/control pairs.
+     A reset removes even the border of an empty field. Stay below site styles. */
+  :where(form[data-shipsite-contact]:not([hidden]):has(textarea)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--ss-related);
+    max-inline-size: 44rem;
+  }
+  :where(form[data-shipsite-contact]:has(textarea) > :is(div, label):not([hidden], [aria-hidden="true"]):has(> :is(textarea, input[type="email"], input[type="text"], input:not([type])))) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3xs);
+    min-inline-size: 0;
+  }
+  :where(form[data-shipsite-contact]:has(textarea) :is(textarea, select, input[type="email"], input[type="text"], input[type="tel"], input[type="url"], input:not([type])):not([hidden], [aria-hidden="true"])) {
+    box-sizing: border-box;
+    min-inline-size: 0;
+    inline-size: 100%;
+    min-block-size: 2.75rem;
+    padding: .625rem .75rem;
+    border: 1px solid color-mix(in srgb, currentColor 55%, transparent);
+    border-radius: .375rem;
+  }
+  :where(form[data-shipsite-contact] textarea) { min-block-size: 8rem; resize: vertical; }
+  :where(form[data-shipsite-contact]:has(textarea) input:is([type="checkbox"], [type="radio"])) { justify-self: start; }
+  :where(form[data-shipsite-contact] :is(input, select, textarea, button):focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+  :where(form[data-shipsite-contact]:has(textarea) button[type="submit"]) {
+    justify-self: start;
+    min-block-size: 2.75rem;
+    max-inline-size: 100%;
+    padding: .625rem 1rem;
+    border: 1px solid currentColor;
+    border-radius: .375rem;
+    font-weight: 600;
   }
   /* A newly revealed label should not move the existing controls. Take the shared label
      width from the available space, so separate settings groups use the same edge. */
@@ -356,6 +459,59 @@
   .ss-tool :where(a, button, label, summary) { min-block-size: 24px; }
   .ss-drop { box-sizing: border-box; display: grid; place-items: center; align-content: center; gap: var(--ss-related); min-block-size: 12rem; padding: var(--space-m); border: 2px dashed var(--line, color-mix(in srgb, currentColor 30%, transparent)); border-radius: var(--radius, 12px); text-align: center; cursor: pointer; }
   .ss-drop:focus-within, .ss-drop[data-over] { border-color: var(--accent, currentColor); }
+  /* A text editor inside an older upload wrapper has no file to drop.
+     Stack its label, editor and hint. Preserve mixed file and paste tools. */
+  .ss-hero-tool .ss-tool:has(> .ss-tool-body > .ss-tool-part > .ss-drop > label > textarea):not(:has(input[type=file])) {
+    min-block-size: 0;
+  }
+  .ss-tool .ss-drop:has(> label > textarea):not(:has(input[type=file])) {
+    min-block-size: 0;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    padding: 0;
+    border: 0;
+    text-align: start;
+    cursor: auto;
+  }
+  .ss-drop:not(:has(input[type=file])) > label:has(> textarea) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2xs);
+    min-inline-size: 0;
+    cursor: auto;
+  }
+  .ss-drop:not(:has(input[type=file])) > label > textarea {
+    box-sizing: border-box;
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 10rem;
+    padding: var(--space-s);
+    font: inherit;
+    font-size: var(--step-0);
+    resize: vertical;
+  }
+  .ss-tool .ss-drop:has(> label > textarea):not(:has(input[type=file])) > label.ss-file.ss-secondary:has(> .ss-file-name:only-child) {
+    justify-self: end;
+    min-inline-size: 0;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: var(--step--1);
+    cursor: auto;
+  }
+  .ss-tool-part > .ss-drop:has(> label > textarea):not(:has(input[type=file])) + div:where(:not([hidden])):has(> button.ss-secondary + button.ss-text-action) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--ss-related);
+  }
+  .ss-tool-part > .ss-drop:has(> label > textarea):not(:has(input[type=file])) + div > .ss-text-action {
+    min-block-size: var(--ss-control);
+    padding-inline: var(--space-2xs);
+    text-decoration: underline;
+    text-underline-offset: .18em;
+  }
   .ss-primary { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: var(--space-2xs); min-block-size: var(--ss-control); padding-inline: var(--space-m); border: 0; border-radius: var(--radius-control, var(--radius, 8px)); background: var(--accent, CanvasText); color: var(--on-accent, Canvas); font: inherit; font-weight: 600; text-decoration: none; cursor: pointer; }
   .ss-primary:where(:disabled, [aria-disabled="true"]) { opacity: 0.55; cursor: not-allowed; }
   .ss-action { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3xs); }
@@ -412,6 +568,53 @@
   .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
   .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
   .ss-plan-action > :where(a, button) { inline-size: 100%; }
+  .ss-plan-action > :where(span[aria-disabled="true"]:only-child:not([hidden])) { display: flex; align-items: center; min-block-size: var(--ss-control); }
+  /* Count only offers shown for the selected period. Four cards can fill
+     one or two rows. Five or six use up to three columns, centering the
+     short final row without widening cards or changing their reading order. */
+  .ss-plans-wrap:where(
+    :not(:has(> .ss-plan-periods)):has(> .ss-plans > :nth-child(4):last-child),
+    :has(> .ss-plan-periods input[value="month"]:checked):has(> .ss-plans > :nth-child(4 of :not([data-billing="year"])):nth-last-child(1 of :not([data-billing="year"]))),
+    :has(> .ss-plan-periods input[value="year"]:checked):has(> .ss-plans > :nth-child(4 of :not([data-billing="month"])):nth-last-child(1 of :not([data-billing="month"])))
+  ):not(:has(> .ss-plans > :is(:not(.ss-plan), [hidden]))) {
+    container: ss-four-plans / inline-size;
+  }
+  @container ss-four-plans (width < 34rem) {
+    .ss-plans { grid-template-columns: minmax(0, 1fr); }
+  }
+  @container ss-four-plans (34rem <= width < 70rem) {
+    .ss-plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @container ss-four-plans (min-width: 70rem) {
+    .ss-plans { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @container ss-four-plans (min-width: 0px) {
+    .ss-plans > .ss-plan { min-inline-size: 0; overflow-wrap: anywhere; }
+  }
+  .ss-plans-wrap:where(
+    :not(:has(> .ss-plan-periods)):has(> .ss-plans > :nth-child(5):nth-last-child(-n+2)),
+    :has(> .ss-plan-periods input[value="month"]:checked):has(> .ss-plans > :nth-child(5 of :not([data-billing="year"])):nth-last-child(-n+2 of :not([data-billing="year"]))),
+    :has(> .ss-plan-periods input[value="year"]:checked):has(> .ss-plans > :nth-child(5 of :not([data-billing="month"])):nth-last-child(-n+2 of :not([data-billing="month"])))
+  ):not(:has(> .ss-plans > :is(:not(.ss-plan), [hidden]))) {
+    container: ss-many-plans / inline-size;
+  }
+  @container ss-many-plans (min-width: 0px) {
+    .ss-plans { display: flex; flex-wrap: wrap; justify-content: center; --ss-plan-count: 1; }
+    .ss-plans > .ss-plan {
+      /* Reserve a pixel during line breaking for fractional gaps. The
+         shared cap gives every offer the same width after flex sizing. */
+      --ss-plan-width: calc((100% + var(--ss-group)) / var(--ss-plan-count) - var(--ss-group));
+      min-inline-size: 0; overflow-wrap: anywhere;
+      flex: 1 1 calc(var(--ss-plan-width) - 1px);
+      max-inline-size: var(--ss-plan-width);
+    }
+  }
+  @container ss-many-plans (min-width: 34rem) {
+    .ss-plans { --ss-plan-count: 2; }
+  }
+  @container ss-many-plans (min-width: 51rem) {
+    .ss-plans { --ss-plan-count: 3; }
+  }
   /* Count the active billing period, including any shared plan. Leave
      custom card bodies and other tier counts on the flexible layout. */
   .ss-plans-wrap:where(
@@ -475,6 +678,10 @@
   /* A card is a bounded box with room inside its edge (Slowed and Reverb's sign-in card, 2026-12-12, had its text on
      the border); the site's own padding wins. */
   :where(main) :where(.card, [class$="-card"], [class*="-card "]) { box-sizing: border-box; padding: var(--space-m-l); }
+  /* A recipe can change --text on a dark footer after the body computed its color.
+     Keep the inherited paint when --text is just the page token (e.g. an inverse theme). */
+  :where(:has(> .ss-footer)) { --ss-parent-text: var(--text); }
+  :where(.ss-footer) { color: if(style(--text: var(--ss-parent-text)): inherit; else: var(--text, inherit)); }
   :where(.ss-footer) :where(ul, ol) { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--ss-related); }
   :where(.ss-footer) :where(a) { color: inherit; text-decoration: none; }
   :where(.ss-footer) :where(a:hover) { text-decoration: underline; }
@@ -563,6 +770,13 @@
    link written as the primary button (Closing's action, a plan's checkout) painted accent text on an accent fill and
    read blank (Tempo Finder lab, 2026-12-11). A class still loses to the site's own button rules, which come later. */
 .ss-primary { color: var(--on-accent, Canvas); text-decoration: none; }
+/* An unlayered min-width: max-content on the save button can still force
+   a wrapped download row wider than its preview. Leave other actions alone. */
+:where(.ss-tool, .ss-hero-tool) [data-tool-output] > :where(img, canvas, video) ~ :is(div, footer) > :is([data-download], a[download]) {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: normal;
+}
 /* A site's unlayered article/label resets must not reveal both billing periods or erase which one is selected. */
 .ss-plans-wrap:has(.ss-plan-periods input[value="month"]:checked) .ss-plan[data-billing="year"],
 .ss-plans-wrap:has(.ss-plan-periods input[value="year"]:checked) .ss-plan[data-billing="month"] { display: none; }
@@ -582,6 +796,12 @@ header:where(.ss-header) a:where(:not(.ss-primary, .ss-secondary, .ss-header-dro
     gap: 4px; font-size: clamp(.875rem, 4.5cqi, 1rem); line-height: 1.2; white-space: normal; overflow-wrap: anywhere;
   }
 }
+
+/* A recipe's unlayered .steps li can squeeze an inline link into an empty
+   grid track. Restore text flow only in the numbered step's prose list. */
+:where(ol.steps > li:has(> .step-num)) ul.step-points > li:where(:not(
+  [class], [role], [hidden], :has(> .step-num, > :not(a, b, strong, em, i, code, small, span, br))
+)) { display: list-item; }
 
 /* Keep the plain explanations below a tool on one reading edge. Outside the
    layer so a site's generic heading/paragraph caps don't split the column.

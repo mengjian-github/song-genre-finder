@@ -16,6 +16,8 @@ export default function LegalPage({ content }: NativeRouteProps) {
     question: entry.question,
     answer: entry.answer,
   }));
+  const usedIds = new Set(sections.map((section) => section.id).filter(Boolean));
+  const faqId = ["questions", "faq", "page-faq"].find((id) => !usedIds.has(id)) ?? "page-faq-section";
   return (
     <>
       <SiteHeader config={siteConfig} />
@@ -40,8 +42,8 @@ export default function LegalPage({ content }: NativeRouteProps) {
           </Section>
         ))}
         {faq.length ? (
-          <section className="ss-section home-section" id="questions" aria-labelledby="questions-title">
-            <h2 id="questions-title">Questions</h2>
+          <section className="ss-section home-section" id={faqId} aria-labelledby={`${faqId}-title`}>
+            <h2 id={`${faqId}-title`}>Questions</h2>
             <Faq items={faq} />
           </section>
         ) : null}

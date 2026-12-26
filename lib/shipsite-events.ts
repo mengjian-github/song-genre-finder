@@ -49,6 +49,7 @@ export function allowMeasurement(allowed = true): void {
   last.clear();
   lastViews.clear();
   ownReports.length = 0;
+  ownWalls = new WeakSet();
   attempt = "";
   if (!allowed) {
     try { sessionStorage.removeItem(SID_KEY); sessionStorage.removeItem(exampleKey); } catch { /* storage unavailable */ }
@@ -124,7 +125,34 @@ const lastViews = new Map<string, number>();
 /** Reports the site's own helper sent to the events route itself (name, when), for trackSeen; the kit's own sends excluded. */
 const ownReports: Array<{ name: string; path: string; at: number }> = [];
 const pending = new Set<() => void>();
-function sentBySite(name: string, path: string, at: number): void {
+let ownWalls = new WeakSet<object>();
+function wallToken(props: unknown): object | undefined {
+  // A site may have installed an older delegate. Without an exact
+  // match keep the kit impression, even if another wall just fired.
+  try {
+    if (!mayReport()) return;
+    const funnel = win()?.__shipsiteFunnel;
+    if (mayLink() && (!funnel?.ref || (props as Props | undefined)?.ref !== funnel.ref)) return;
+    return funnel?.wallToken?.(props) || undefined;
+  }
+  catch { return undefined; }
+}
+function sentBySite(name: string, path: string, at: number, props?: unknown, receipt?: Promise<Response>): void {
+  if (canonical(name) === "paywall_shown") {
+    const wall = path === win()?.location.pathname && wallToken(props);
+    if (wall && typeof wall === "object") {
+      // A reply belongs to the original render, not to the element that
+      // happens to be on screen when the network catches up.
+      const walls = ownWalls;
+      if (!receipt) walls.add(wall);
+      else receipt.then(r => { if (r.ok && !r.redirected) walls.add(wall); }, (): void => undefined);
+    }
+    return;
+  }
+  if (receipt) {
+    receipt.then(r => { if (r.ok !== false) sentBySite(name, path, at); }, (): void => undefined);
+    return;
+  }
   ownReports.push({ name: canonical(name), path, at });
   if (ownReports.length > 100) ownReports.shift();
 }
@@ -144,7 +172,7 @@ function isEventsRoute(url: unknown): boolean {
 }
 
 /** Notes a fetch / sendBeacon to /api/_site/events the kit did not make: the site's own helper reported that event. */
-export function noteOwnReport(url: unknown, body: unknown): void {
+export function noteOwnReport(url: unknown, body: unknown, receipt?: Promise<Response>): void {
   if (!isEventsRoute(url)) return;
   const w = win();
   const at = Date.now();
@@ -154,7 +182,7 @@ export function noteOwnReport(url: unknown, body: unknown): void {
       const body = JSON.parse(text);
       for (const sent of Array.isArray(body?.events) ? body.events : [body]) {
         const name = [sent?.name, sent?.eventName, sent?.event].find((value) => typeof value === "string" && NAME.test(value));
-        if (name) sentBySite(name, typeof sent.path === "string" ? sent.path : path, at);
+        if (name) sentBySite(name, typeof sent.path === "string" ? sent.path : path, at, sent.props, receipt);
       }
     } catch { /* not an event body */ }
   };
@@ -162,18 +190,65 @@ export function noteOwnReport(url: unknown, body: unknown): void {
   else if (typeof Blob !== "undefined" && body instanceof Blob) body.text().then(note, (): undefined => undefined);
 }
 
+// Pair legacy anonymous helpers on the actual click, not on a timer.
+// Neither the checkout URL nor the site's own request is changed. A
+// consent-linked press must keep the delegate's checkout reference.
+type Press = { event: Event; requests: Map<object, Promise<boolean>> };
+let press: Press | undefined;
+function notePress(body: unknown, response: Promise<Response>) {
+  if (!press?.event.eventPhase || typeof body !== "string" || !mayReport()) return;
+  try {
+    const sent = JSON.parse(body);
+    if (sent?.name !== "cta_click" || sent.path !== win()?.location.pathname) return;
+    const tag = wallToken(sent.props);
+    if (tag) press.requests.set(tag, response.then(r => r.ok === true && !r.redirected, () => false));
+  } catch { /* no proof */ }
+}
+
+export function trackFunnel(name: string, props: Props): void {
+  if (name === "paywall_shown") return trackSeen(name, props);
+  const w = win();
+  const current = press;
+  const tag = name === "cta_click" && current?.event.eventPhase && mayReport() && wallToken(props);
+  if (!w || !current || !tag) return track(name, props, { kit: true });
+  for (const send of pending) send();
+  const path = w.location.pathname;
+  const fallback = () => {
+    if (pending.delete(fallback)) track(name, props, { kit: true, path });
+  };
+  pending.add(fallback);
+  // A helper may be installed either side of the delegate. Give its
+  // listener the rest of this dispatch. Navigation always flushes first.
+  w.setTimeout(() => {
+    if (!pending.has(fallback)) return;
+    const receipt = current.requests.get(tag);
+    if (!receipt) return fallback();
+    receipt.then(ok => { if (ok) pending.delete(fallback); else fallback(); });
+    w.setTimeout(fallback, OWN_HELPER_MS);
+  }, 0);
+}
+
 /** Once per page: see the site's own fetch / sendBeacon reports, so a step its helper already sent is not sent again. */
 function watchOwnReports(): void {
   const w = win();
   if (!w || w.__shipsiteOwnReports) return;
   w.__shipsiteOwnReports = true;
+  if (measurementMode === "aggregate") w.addEventListener?.("click", (event: Event) => {
+    if (!(event.target as Element | null)?.closest?.("[data-shipsite-cta],[data-shipsite-checkout]")) return;
+    const current = { event, requests: new Map<object, Promise<boolean>>() };
+    press = current;
+    w.setTimeout(() => { if (press === current) press = undefined; }, 0);
+  }, true);
   w.addEventListener?.("pagehide", () => { for (const send of pending) send(); });
   if (measurementMode === "session") w.addEventListener?.("shipsite:analytics-consent", (event: CustomEvent) => allowMeasurement(event.detail === true));
   try {
     const send = w.fetch;
     if (typeof send === "function") w.fetch = (...args: any[]) => {
       const response = send.apply(w, args);
-      if (args[1]?.body && isEventsRoute(args[0])) response.then((r: Response) => { if (r.ok !== false) noteOwnReport(args[0], args[1].body); }, (): undefined => undefined);
+      if (args[1]?.body && isEventsRoute(args[0])) {
+        notePress(args[1].body, response);
+        noteOwnReport(args[0], args[1].body, response);
+      }
       return response;
     };
     const nav = w.navigator;
@@ -220,7 +295,7 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   }
   const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
   const now = Date.now();
-  if (!options.kit && mayReport()) sentBySite(name, path, now);
+  if (!options.kit && mayReport()) sentBySite(name, path, now, body);
   const recent = name === "page_view" ? lastViews : last;
   if (now - (recent.get(key) ?? 0) < REPEAT_MS) return;
   recent.set(key, now);
@@ -281,7 +356,7 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
 }
 
 /** Defer only to an actual report on this page, never a queue entry or a different route.
- * Flush on pagehide before navigation can discard the timer. A buy press goes straight to track(). */
+ * Flush on pagehide before navigation can discard the timer. A buy press flushes any pending impression. */
 export function trackSeen(name: string, props: Readonly<Record<string, unknown>> = {}): void {
   const w = win();
   if (!w) return;
@@ -289,11 +364,13 @@ export function trackSeen(name: string, props: Readonly<Record<string, unknown>>
   // because the helper's duplicate-detection timer fired later.
   if (measurementMode === "session" && !mayReport()) return;
   const path = w.location.pathname || "/";
+  const wall = canonical(name) === "paywall_shown" ? wallToken(props) : undefined;
   const seenAt = Date.now();
   if (!mayReport()) return track(name, props, { kit: true });
   const send = () => {
     if (!pending.delete(send)) return;
-    const own = ownReports.some((report) => report.name === canonical(name) && report.path === path && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
+    const own = wall ? ownWalls.delete(wall) : ownReports.some((report) =>
+      report.name === canonical(name) && report.path === path && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
     if (!own) track(name, props, { kit: true, path });
   };
   pending.add(send);
@@ -313,6 +390,7 @@ export function pageView(): void {
   if (w.__shipsiteViewPath != null) {
     for (const send of pending) send();
     lastViews.clear();
+    ownWalls = new WeakSet();
     for (let i = ownReports.length - 1; i >= 0; i--) {
       if (ownReports[i]?.name === "page_view" && ownReports[i]?.path !== path) ownReports.splice(i, 1);
     }

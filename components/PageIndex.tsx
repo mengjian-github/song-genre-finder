@@ -9,7 +9,7 @@
 // first of them to the last. The rail it sits in is reserved by Layout.tsx's CSS before any script runs, so nothing
 // moves when it appears; on a phone there is no rail and no index.
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 /** "On this page" in the languages a site may serve; another language shows the list without the word. */
@@ -42,7 +42,7 @@ export function PageIndex({ indexedPage }: { indexedPage: string }) {
   }, [indexedPage]);
 
   // Sticky beside the prose from the first indexed heading to the end of the last indexed section.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!index) return;
     const track = index.sections[0]?.querySelector<HTMLElement>(":scope > .ss-container");
     let frame = 0;
@@ -79,7 +79,10 @@ export function PageIndex({ indexedPage }: { indexedPage: string }) {
       const start = first.getBoundingClientRect().top;
       const end = last.getBoundingClientRect().bottom;
       const top = Math.min(Math.max(stickyTop, start), end - box.offsetHeight);
-      box.style.transform = `translateY(${Math.round(top - stickyTop)}px)`;
+      // Keep the index below the introduction even when the recipe disables
+      // transforms for visitors who prefer reduced motion.
+      box.style.position = "relative";
+      box.style.top = `${Math.round(top - stickyTop)}px`;
       box.style.visibility = top >= window.innerHeight || top + box.offsetHeight <= 0 ? "hidden" : "";
       let current = 0;
       index.sections.forEach((el, i) => { if ((el.querySelector("h2, h3") ?? el).getBoundingClientRect().top <= window.innerHeight * 0.4) current = i; });
@@ -87,18 +90,23 @@ export function PageIndex({ indexedPage }: { indexedPage: string }) {
     };
     const queue = () => { if (!frame) frame = requestAnimationFrame(place); };
     place();
-    // A late font changes the 80ch column without resizing the grid. Watch
-    // the reading column, never the portal whose position we write.
+    // A late font can change the 80ch track after this frame's animation
+    // callbacks. Update the separate portal before paint. Observing only
+    // the article keeps positioning writes out of the resize feedback loop.
+    const alignNow = () => {
+      if (frame) cancelAnimationFrame(frame);
+      place();
+    };
     const column = track?.querySelector(":scope > .ss-body");
-    const observer = new ResizeObserver(queue);
+    const observer = new ResizeObserver(alignNow);
     if (track) observer.observe(track);
     if (column) observer.observe(column);
-    document.fonts.addEventListener("loadingdone", queue);
+    document.fonts.addEventListener("loadingdone", alignNow);
     window.addEventListener("scroll", queue, { passive: true });
     window.addEventListener("resize", queue);
     return () => {
       observer.disconnect();
-      document.fonts.removeEventListener("loadingdone", queue);
+      document.fonts.removeEventListener("loadingdone", alignNow);
       if (frame) cancelAnimationFrame(frame);
       window.removeEventListener("scroll", queue);
       window.removeEventListener("resize", queue);
