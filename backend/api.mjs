@@ -116,19 +116,23 @@ export async function handleApi(request, env) {
     return json({ ok: false, error: "sign_in_not_connected" }, 503);
   }
 
-  if (path === "/api/pay/status") {
-    return json({ keysBound: payKeysBound(env), mode: "setup", ready: false, sales_paused: true, project: env.SHIPSITE_PROJECT_ID ?? null, products: [] });
+  if (path === "/api/pay/status") return handlePayStatus(request, env);
+  if (path === "/api/pay/plan") return handlePayPlan(request, env);
+  if (path === "/api/pay/checkout") {
+    try { return await handlePayCheckout(request, env); }
+    catch (error) { console.error("checkout failed", error); return json({ ok: false, error: "checkout_failed" }, 500); }
   }
-  if (path === "/api/pay/plan") {
-    return json({ sales_paused: true, monetization_model: "paid_product", plans: PLAN_TIERS, free: { songs_per_month: 5, files_per_run: 1, csv_export: false } });
+  if (path === "/api/pay/return") {
+    try { return await handlePayReturn(request, env); }
+    catch (error) { console.error("pay return failed", error); return json({ ok: false, error: "return_failed" }, 500); }
   }
-  if (path === "/api/pay/checkout" || path === "/api/pay/return" || path === "/api/pay/portal") {
-    return json({ ok: false, error: "sales_paused", detail: "Purchases are paused; the free browser analysis needs no checkout." }, 503);
+  if (path === "/api/pay/portal") {
+    try { return await handlePayPortal(request, env); }
+    catch (error) { console.error("portal failed", error); return json({ ok: false, error: "portal_failed" }, 500); }
   }
   if (path === "/api/pay/webhook") {
-    // Acknowledge unrelated notifications without side effects: no live
-    // sales exist, so nothing here matches a saved checkout of this project.
-    return json({ ok: true, ignored: true });
+    try { return await handlePayWebhook(request, env); }
+    catch (error) { console.error("webhook failed", error); return json({ ok: false, error: "webhook_failed" }, 500); }
   }
 
   // Only /api/* routes reach the API; anything else falls through to the
