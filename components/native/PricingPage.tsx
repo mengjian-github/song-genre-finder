@@ -142,7 +142,24 @@ export default function PricingPage({ content }: NativeRouteProps) {
           </Section>
         ) : null}
         {rest.map((section) => (
-          <Section key={section.id} id={section.id} title={section.title} className="home-section">
+          <Section
+            key={section.id}
+            id={section.id}
+            title={section.title}
+            className="home-section"
+            aside={
+              section.id === "paid-value" ? (
+                <table>
+                  <caption>Free output vs paid plans</caption>
+                  <tbody>
+                    <tr><th scope="row">CSV format</th><td>identical</td></tr>
+                    <tr><th scope="row">Songs a month</th><td>5 vs 150–600</td></tr>
+                    <tr><th scope="row">Files per run</th><td>1 vs 10–50</td></tr>
+                  </tbody>
+                </table>
+              ) : undefined
+            }
+          >
             {section.body ? <p>{inline(section.body)}</p> : null}
             {section.table ? (
               <div className="ss-scroll">
