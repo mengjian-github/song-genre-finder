@@ -364,6 +364,7 @@ export default function GenreFinderTool({
               : errorKind === "empty" ? ui.errorEmpty
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
           </p>
+          <p className="gf-privacy gf-part">{ui.privacyLine}</p>
           <button type="button" className="ss-secondary gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
             {ui.retryButton}
           </button>
