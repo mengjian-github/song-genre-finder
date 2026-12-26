@@ -432,6 +432,7 @@ export default function GenreFinderTool({
             </div>
           </details>
 
+          <p className="gf-privacy gf-part">{ui.privacyLine}</p>
           <div className="gf-actions">
             <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
             <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
