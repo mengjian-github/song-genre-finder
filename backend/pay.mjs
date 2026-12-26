@@ -250,8 +250,9 @@ export async function handlePayCheckout(request, env) {
     "metadata[user_sub]": session.user_sub,
   };
   if (session.user_email) params.customer_email = session.user_email;
-  // First-time intro price: the coupon is restricted to a customer's first
-  // purchase on the platform, so a cancelled buyer cannot buy it again.
+  // First-time intro price: the promotion code is restricted to a customer's
+  // first purchase on the platform, so a cancelled buyer cannot buy it again.
+  if (tier.intro && env.INTRO_PROMO_CODE) params["discounts[0][promotion_code]"] = env.INTRO_PROMO_CODE;
   if (tier.intro && env.INTRO_COUPON_ID) params["discounts[0][coupon]"] = env.INTRO_COUPON_ID;
 
   const { status, data } = await stripeCall(env, "checkout/sessions", params);

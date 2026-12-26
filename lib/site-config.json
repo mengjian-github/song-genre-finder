@@ -847,9 +847,9 @@
       "Analyzes local audio entirely in the visitor's browser: decodes it, classifies sampled sections with an on-device model, and ranks genres with confidence, evidence, section changes, BPM and energy; the audio never leaves the device."
     ],
     "requiresAuth": true,
-    "requiresBilling": false
+    "requiresBilling": true
   },
-  "publicSalesAllowed": false,
+  "publicSalesAllowed": true,
   "runtimePrivacy": {
     "analytics": "aggregate",
     "requiresConsent": false
@@ -1024,13 +1024,6 @@
   "footerNote": "Song Genre Finder runs entirely in your browser: audio files are never uploaded, stored or tracked. An independent site, not affiliated with any streaming service or label. Results are estimates for cataloguing, not professional mastering advice.",
   "contactEmail": "hello@songgenrefinder.com",
   "attribution": false,
-  "freeFirstLaunch": {
-    "reason": "no_domain",
-    "deferred": [
-      "own_domain",
-      "google_sign_in"
-    ]
-  },
   "analyticsTags": {
     "ga4": "G-3MX8Y3XP9W",
     "clarity": "zwjjfm4u98",

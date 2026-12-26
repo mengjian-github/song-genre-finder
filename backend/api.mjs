@@ -1,8 +1,8 @@
 // Song Genre Finder's own API routes, served by worker.mjs before the asset
-// layer. The site launched free-first: analysis runs entirely in the
-// visitor's browser, purchases are paused, and Google sign-in is not
-// connected yet (no GOOGLE_CLIENT_ID on the Worker). These routes answer
-// honestly about that state instead of pretending.
+// layer. Analysis runs entirely in the visitor's browser; the pay routes are
+// dispatched to backend/pay.mjs (Stripe hosted checkout, webhook fulfillment
+// and entitlement use) — they turn on as soon as this environment's keys are
+// bound in wrangler.toml.
 //
 // Routes (from the plan's backend declaration):
 //   POST /api/_site/contact      -> stores a message in D1
@@ -14,10 +14,20 @@
 //   GET  /api/auth/google/callback -> same
 //   GET  /api/pay/status         -> keysBound / mode read from the environment
 //   GET  /api/pay/plan           -> the plans and their limits from the pricing contract
-//   GET  /api/pay/checkout       -> 503 sales_paused (purchases are paused)
-//   GET  /api/pay/return         -> 503 sales_paused
-//   GET  /api/pay/portal         -> 503 sales_paused
-//   POST /api/pay/webhook        -> acknowledged, no side effects (no live sales)
+//   GET  /api/pay/checkout       -> Stripe checkout session (test keys on preview)
+//   GET  /api/pay/return         -> verifies the original session and grants the order
+//   GET  /api/pay/portal         -> Stripe billing portal
+//   POST /api/pay/webhook        -> verified, idempotent grants and refunds
+
+import {
+  PLAN_TIERS,
+  handlePayStatus,
+  handlePayPlan,
+  handlePayCheckout,
+  handlePayReturn,
+  handlePayPortal,
+  handlePayWebhook,
+} from "./pay.mjs";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -25,23 +35,8 @@ const json = (data, status = 200) =>
     headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
 
-const PLAN_TIERS = [
-  { tier_id: "free", name: "Free", price_usd: 0, period: "month", songs_per_month: 5, files_per_run: 1, csv_export: false, purchasable: false },
-  { tier_id: "pro", name: "Pro", price_usd: 9, intro_price_usd: 4.5, period: "month", songs_per_month: 150, files_per_run: 10, csv_export: true, purchasable: false },
-  { tier_id: "studio", name: "Studio", price_usd: 20, intro_price_usd: 10, period: "month", songs_per_month: 600, files_per_run: 50, csv_export: true, seats: 3, purchasable: false },
-  { tier_id: "pro-annual", name: "Pro yearly", price_usd: 90, period: "year", songs_per_month: 150, files_per_run: 10, csv_export: true, purchasable: false },
-  { tier_id: "studio-annual", name: "Studio yearly", price_usd: 198, period: "year", songs_per_month: 600, files_per_run: 50, csv_export: true, seats: 3, purchasable: false },
-  { tier_id: "pass-14", name: "14-Day Pass", price_usd: 7, period: "once", songs_per_pass: 60, pass_days: 14, files_per_run: 10, csv_export: true, purchasable: false },
-  { tier_id: "pack-50", name: "50 Songs", price_usd: 10, period: "once", songs_per_pack: 50, files_per_run: 10, csv_export: true, purchasable: false },
-];
-
 function signKeysBound(env) {
   return Boolean(env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET);
-}
-
-function payKeysBound(env) {
-  const key = env.SHIPSITE_ENVIRONMENT === "production" ? env.PAYMENT_SECRET_KEY : (env.PAYMENT_TEST_SECRET_KEY || env.PAYMENT_SECRET_KEY);
-  return Boolean(key && String(key).startsWith("sk_"));
 }
 
 // Aggregated events carry no identifiers: an empty or absent sid stays null,

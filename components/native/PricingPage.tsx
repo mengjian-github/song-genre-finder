@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import type { NativeRouteProps } from "./registry";
 import { Faq, FaqEntry, Plans, PlanCard, Section, inline } from "@/components/Layout";
 import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
@@ -31,7 +32,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
     answer: entry.answer,
   }));
 
-  const planCards: { name: string; price: string; period?: string; terms?: string; features: string[]; billing?: "month" | "year"; featured?: boolean; action?: string }[] = [
+  const planCards: { name: string; price: string; period?: string; terms?: string; features: string[]; billing?: "month" | "year"; featured?: boolean; action?: ReactNode }[] = [
     {
       name: "Free",
       price: "$0",
@@ -46,7 +47,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result"],
       billing: "month",
       featured: true,
-      action: "Coming soon",
+      action: <a className="ss-button" href="/api/pay/checkout?plan=pro" data-shipsite-checkout data-product="pro">Get Pro</a>,
     },
     {
       name: "Studio",
@@ -55,7 +56,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       terms: "~~$20/mo~~ for new customers, then $20/mo from the second month",
       features: ["600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats in one workspace"],
       billing: "month",
-      action: "Coming soon",
+      action: <a className="ss-button" href="/api/pay/checkout?plan=studio" data-shipsite-checkout data-product="studio">Get Studio</a>,
     },
     {
       name: "Pro yearly",
@@ -64,7 +65,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       terms: "billed $90 yearly (save 17%, two months free)",
       features: ["150 songs a month", "Up to 10 files per run", "CSV export of every result"],
       billing: "year",
-      action: "Coming soon",
+      action: <a className="ss-button" href="/api/pay/checkout?plan=pro-annual" data-shipsite-checkout data-product="pro-annual">Get Pro yearly</a>,
     },
     {
       name: "Studio yearly",
@@ -73,21 +74,21 @@ export default function PricingPage({ content }: NativeRouteProps) {
       terms: "billed $198 yearly (save 18%, two months free)",
       features: ["600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats"],
       billing: "year",
-      action: "Coming soon",
+      action: <a className="ss-button" href="/api/pay/checkout?plan=studio-annual" data-shipsite-checkout data-product="studio-annual">Get Studio yearly</a>,
     },
     {
       name: "14-Day Pass",
       price: "$7",
       period: "once",
       features: ["60 songs in 14 days", "Up to 10 files per run", "CSV export", "No subscription to cancel; it simply ends"],
-      action: "Coming soon",
+      action: <a className="ss-button" href="/api/pay/checkout?plan=pass-14" data-shipsite-checkout data-product="pass-14">Buy 14-Day Pass</a>,
     },
     {
       name: "50 Songs",
       price: "$10",
       period: "once",
       features: ["50 songs that never expire", "Up to 10 files per run", "CSV export", "No renewal to remember"],
-      action: "Coming soon",
+      action: <a className="ss-button" href="/api/pay/checkout?plan=pack-50" data-shipsite-checkout data-product="pack-50">Buy 50 Songs</a>,
     },
   ];
 
@@ -133,11 +134,12 @@ export default function PricingPage({ content }: NativeRouteProps) {
                   features={plan.features}
                   billing={plan.billing}
                   featured={plan.featured}
+                  action={plan.action}
                 />
               ))}
             </Plans>
             <p className="ss-smallprint" role="note">
-              Purchases are paused right now — the free analysis in your browser stays exactly as it is. When sales resume, every plan above is bought through Stripe's hosted checkout.
+              Checkout is hosted by Stripe: review the exact amount before you pay, and manage or cancel a subscription from your account menu after signing in. The free analysis in your browser stays exactly as it is.
             </p>
           </Section>
         ) : null}
