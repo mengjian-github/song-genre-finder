@@ -32,7 +32,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
     answer: entry.answer,
   }));
 
-  const planCards: { name: string; price: string; period?: string; terms?: string; features: string[]; billing?: "month" | "year"; featured?: boolean; action?: ReactNode }[] = [
+  const planCards: { name: string; price: string; period?: string; terms?: string; features: ReactNode[]; billing?: "month" | "year"; featured?: boolean; action?: ReactNode }[] = [
     {
       name: "Free",
       price: "$0",
@@ -44,7 +44,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$4.5",
       period: "first month, then $9/mo",
       terms: "~~$9/mo~~ for new customers",
-      features: ["Stop analysing one song at a time: load up to 10 files in a single run and the queue works while you don't", "150 songs a month", "CSV export of every result"],
+      features: ["Stop analysing one song at a time: load up to 10 files in a single run and the queue works while you don't", <small className="ss-smallprint">150 songs a month · up to 10 files per run · CSV export of every result</small>],
       billing: "month",
       featured: true,
       action: <a className="ss-button" href="/api/pay/checkout?plan=pro" data-shipsite-checkout data-product="pro">Get Pro</a>,
@@ -54,7 +54,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$10",
       period: "first month, then $20/mo",
       terms: "~~$20/mo~~ for new customers, then $20/mo from the second month",
-      features: ["Whole releases in one sitting: 50-file runs, 4× the monthly songs and 3 team seats in one workspace", "600 songs a month", "Up to 50 files per run", "CSV export"],
+      features: ["Whole releases in one sitting: 50-file runs, 4× the monthly songs and 3 team seats in one workspace", <small className="ss-smallprint">600 songs a month · up to 50 files per run · CSV export · 3 team seats</small>],
       billing: "month",
       action: <a className="ss-button" href="/api/pay/checkout?plan=studio" data-shipsite-checkout data-product="studio">Get Studio</a>,
     },
@@ -63,7 +63,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$7.50",
       period: "per month",
       terms: "billed $90 yearly (save 17%, two months free)",
-      features: ["Everything Pro — 10-file runs and every result as CSV — all year, at about $1.25 a week", "150 songs a month", "Up to 10 files per run", "CSV export of every result"],
+      features: ["Everything Pro — 10-file runs and every result as CSV — all year, at about $1.25 a week", <small className="ss-smallprint">150 songs a month · up to 10 files per run · CSV export of every result</small>],
       billing: "year",
       action: <a className="ss-button" href="/api/pay/checkout?plan=pro-annual" data-shipsite-checkout data-product="pro-annual">Get Pro yearly</a>,
     },
@@ -72,7 +72,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$16.50",
       period: "per month",
       terms: "billed $198 yearly (save 18%, two months free)",
-      features: ["Everything Studio — 50-file runs, team seats, every result as CSV — all year at the lower rate", "600 songs a month", "Up to 50 files per run", "CSV export", "3 team seats"],
+      features: ["Everything Studio — 50-file runs, team seats, every result as CSV — all year at the lower rate", <small className="ss-smallprint">600 songs a month · up to 50 files per run · CSV export · 3 team seats</small>],
       billing: "year",
       action: <a className="ss-button" href="/api/pay/checkout?plan=studio-annual" data-shipsite-checkout data-product="studio-annual">Get Studio yearly</a>,
     },
@@ -80,14 +80,14 @@ export default function PricingPage({ content }: NativeRouteProps) {
       name: "14-Day Pass",
       price: "$7",
       period: "once",
-      features: ["One project-size burst of analysis without signing up for anything: a whole batch now, and the pass simply ends", "60 songs in 14 days", "Up to 10 files per run", "CSV export"],
+      features: ["One project-size burst of analysis without signing up for anything: a whole batch now, and the pass simply ends", <small className="ss-smallprint">60 songs in 14 days · up to 10 files per run · CSV export</small>],
       action: <a className="ss-button" href="/api/pay/checkout?plan=pass-14" data-shipsite-checkout data-product="pass-14">Buy 14-Day Pass</a>,
     },
     {
       name: "50 Songs",
       price: "$10",
       period: "once",
-      features: ["A batch of 50 analyses ready when you are — use them today or next year, nothing renews and nothing expires", "Up to 10 files per run", "CSV export"],
+      features: ["A batch of 50 analyses ready when you are — use them today or next year, nothing renews and nothing expires", <small className="ss-smallprint">50 songs that never expire · up to 10 files per run · CSV export</small>],
       action: <a className="ss-button" href="/api/pay/checkout?plan=pack-50" data-shipsite-checkout data-product="pack-50">Buy 50 Songs</a>,
     },
   ];
