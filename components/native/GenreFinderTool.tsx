@@ -435,12 +435,15 @@ export default function GenreFinderTool({
 
           <p className="gf-privacy gf-part">{ui.privacyLine}</p>
           <div className="gf-actions">
-            <button type="button" className="ss-secondary gf-secondary" onClick={downloadCsv}>{ui.downloadCsv}</button>
-            <button type="button" className="ss-secondary gf-secondary" onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
+            <button type="button" className="ss-secondary gf-secondary" data-shipsite-export="csv" data-shipsite-cta onClick={downloadCsv}>{ui.downloadCsv}</button>
+            <button type="button" className="ss-secondary gf-secondary" data-shipsite-cta onClick={() => void copyResult()}>{copied ? ui.copiedLabel : ui.resultCopy}</button>
           </div>
-          <p className="gf-feedback gf-part ss-smallprint">
-            {ui.feedbackInvite} <a href="/contact/">{ui.feedbackLink}</a>.
-          </p>
+          <details className="gf-more gf-part ss-smallprint">
+            <summary>More options</summary>
+            <p className="gf-feedback ss-smallprint">
+              {ui.feedbackInvite} <a href="/contact/" data-shipsite-cta>{ui.feedbackLink}</a>.
+            </p>
+          </details>
         </div>
       ) : null}
     </>
