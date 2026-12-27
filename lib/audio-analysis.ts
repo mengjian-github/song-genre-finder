@@ -12,6 +12,7 @@ export type GenreScore = {
 export type SectionNote = {
   at: string; // m:ss
   genre: string;
+  energy: number;
   bpm: number;
   note: string;
 };
@@ -28,17 +29,36 @@ const FFT_SIZE = 1024;
 
 function toMono(buffer: AudioBuffer): Float32Array {
   const len = buffer.length;
-  const out = new Float32Array(len);
+  const mono = new Float32Array(len);
+  let largest = 0, useChannel = 0;
   for (let ch = 0; ch < buffer.numberOfChannels; ch++) {
     const data = buffer.getChannelData(ch);
-    for (let i = 0; i < len; i++) out[i] += data[i];
+    let power = 0;
+    for (let i = 0; i < len; i++) {
+      mono[i] += data[i] / buffer.numberOfChannels;
+      power += data[i] * data[i];
+    }
+    if (power > largest) { largest = power; useChannel = ch; }
   }
-  const n = buffer.numberOfChannels || 1;
-  if (n > 1) for (let i = 0; i < len; i++) out[i] /= n;
-  return out;
+  if (buffer.numberOfChannels > 1 && mono.reduce((sum, v) => sum + v * v, 0) < largest * .001)
+    return buffer.getChannelData(useChannel);
+  return mono;
 }
 
-// Simple in-place radix-2 FFT (real input, magnitudes out for first half).
+function verifySignal(data: Float32Array, rate: number) {
+  const window = Math.max(1, Math.round(rate * .005));
+  let active = 0, peak = 0;
+  for (let i = 0; i < data.length; i += window) {
+    let sum = 0;
+    for (let k = i; k < Math.min(data.length, i + window); k++) sum += data[k] * data[k];
+    const rms = Math.sqrt(sum / window);
+    if (rms > .001) active += window;
+    peak = Math.max(peak, rms);
+  }
+  if (peak < 1e-4) throw new Error("silent");
+  if (active < Math.min(data.length * .08, rate * 1.5)) throw new Error("insufficient-audio");
+}
+
 function fftMagnitudes(frame: Float32Array, out: Float32Array): void {
   const n = frame.length;
   const re = new Float32Array(n);
@@ -83,54 +103,18 @@ function hamming(frame: Float32Array): Float32Array {
 type BandEnergy = [sub: number, bass: number, lowMid: number, mid: number, highMid: number, high: number];
 
 function bandEnergies(mag: Float32Array, sampleRate: number): BandEnergy {
-  const bins = mag.length;
-  const hzPerBin = sampleRate / 2 / bins;
-  const edges = [20, 100, 250, 800, 2000, 5000, 11000];
-  const out = new Float32Array(6);
-  for (let b = 0; b < 6; b++) {
-    let sum = 0;
-    const from = Math.max(0, Math.floor(edges[b] / hzPerBin));
-    const to = Math.min(bins, Math.ceil(edges[b + 1] / hzPerBin));
-    for (let i = from; i < to; i++) sum += mag[i] * mag[i];
-    out[b] = Math.sqrt(sum / Math.max(1, to - from));
+  const bands: BandEnergy = [0, 0, 0, 0, 0, 0];
+  let power = 0;
+  for (let i = 1; i < mag.length; i++) {
+    const hz = i * sampleRate / FFT_SIZE;
+    if (hz < 20 || hz > 11000) continue;
+    const k = hz < 100 ? 0 : hz < 250 ? 1 : hz < 800 ? 2 : hz < 2000 ? 3 : hz < 5000 ? 4 : 5;
+    const squared = mag[i] * mag[i];
+    bands[k] += squared;
+    power += squared;
   }
-  return out as unknown as BandEnergy;
-}
-
-function frameFeatures(data: Float32Array, sampleRate: number, hop: number, cb: (f: FrameFeat, pos: number) => void): number {
-  let count = 0;
-  const frame = new Float32Array(FFT_SIZE);
-  const mag = new Float32Array(FFT_SIZE / 2);
-  let prevMag: Float32Array | null = null;
-  for (let pos = 0; pos + FFT_SIZE <= data.length; pos += hop) {
-    for (let i = 0; i < FFT_SIZE; i++) frame[i] = data[pos + i];
-    let rms = 0;
-    let zc = 0;
-    for (let i = 0; i < FFT_SIZE; i++) {
-      rms += frame[i] * frame[i];
-      if (i > 0 && (frame[i] >= 0) !== (frame[i - 1] >= 0)) zc++;
-    }
-    rms = Math.sqrt(rms / FFT_SIZE);
-    if (rms < 1e-4) { prevMag = null; continue; }
-    fftMagnitudes(hamming(frame), mag);
-    const bands = bandEnergies(mag, sampleRate);
-    let total = 0;
-    for (let b = 0; b < 6; b++) total += bands[b];
-    let centroid = 0;
-    for (let i = 0; i < mag.length; i++) centroid += mag[i] * i * (sampleRate / 2 / mag.length);
-    centroid /= Math.max(1e-9, mag.reduce((a, m) => a + m, 0));
-    let flux = 0;
-    if (prevMag) {
-      for (let i = 0; i < mag.length; i++) {
-        const d = mag[i] - prevMag[i];
-        if (d > 0) flux += d;
-      }
-    }
-    cb({ rms, zc: zc / FFT_SIZE, bands, centroid, flux }, pos);
-    prevMag = mag.slice();
-    count++;
-  }
-  return count;
+  for (let i = 0; i < 6; i++) bands[i] /= power || 1;
+  return bands;
 }
 
 type FrameFeat = {
@@ -139,154 +123,142 @@ type FrameFeat = {
   bands: BandEnergy;
   centroid: number;
   flux: number;
+  peak: number;
+  narrow: boolean;
+  noise: boolean;
 };
 
-type SegmentStat = {
-  startSample: number;
-  frames: FrameFeat[];
-  fluxes: number[];
-};
+type SegmentStat = { frames: FrameFeat[]; fluxes: number[] };
 
-function estimateTempo(segment: SegmentStat[], sampleRate: number, hop: number): number {
-  const flux: number[] = [];
-  for (const seg of segment) for (const f of seg.fluxes) flux.push(f);
-  if (flux.length < 64) return 0;
-  const frameHz = sampleRate / hop;
-  const mean = flux.reduce((a, v) => a + v, 0) / flux.length;
-  for (let i = 0; i < flux.length; i++) flux[i] = Math.max(0, flux[i] - mean);
-  let bestScore = -1;
-  let bestBpm = 0;
-  for (let bpm = 60; bpm <= 180; bpm += 0.5) {
-    const lag = Math.round((60 / bpm) * frameHz);
-    if (lag < 2 || lag >= flux.length) continue;
-    let score = 0;
-    for (let i = 0; i + lag < flux.length; i++) score += flux[i] * flux[i + lag];
-    // Prefer plausible tempi (norms near 120).
-    score *= 1 - Math.abs(bpm - 115) / 400;
-    if (score > bestScore) { bestScore = score; bestBpm = bpm; }
+function frameFeatures(data: Float32Array, sampleRate: number, hop: number, cb: (f: FrameFeat | null, pos: number) => void) {
+  const mag = new Float32Array(FFT_SIZE / 2);
+  const prevMag = new Float32Array(mag.length);
+  for (let pos = 0; pos + FFT_SIZE <= data.length; pos += hop) {
+    const frame = data.subarray(pos, pos + FFT_SIZE);
+    let rms = 0, zc = 0;
+    for (let i = 0; i < FFT_SIZE; i++) {
+      rms += frame[i] * frame[i];
+      if (i > 0 && (frame[i] >= 0) !== (frame[i - 1] >= 0)) zc++;
+    }
+    rms = Math.sqrt(rms / FFT_SIZE);
+    if (rms < 1e-4) {
+      // Keep the quiet frames on the onset timeline. Dropping them speeds up the tempo.
+      prevMag.fill(0);
+      cb(null, pos);
+      continue;
+    }
+    fftMagnitudes(hamming(frame), mag);
+    const bands = bandEnergies(mag, sampleRate);
+    let centroid = 0, flux = 0, sum = 0, power = 0, peak = 1, logs = 0;
+    for (let i = 1; i < mag.length; i++) {
+      sum += mag[i];
+      logs += Math.log(1e-12 + mag[i]);
+      power += mag[i] * mag[i];
+      if (mag[i] > mag[peak]) peak = i;
+      centroid += mag[i] * i * sampleRate / FFT_SIZE;
+      flux += Math.max(0, mag[i] - prevMag[i]);
+    }
+    let core = 0;
+    for (let i = Math.max(1, peak - 2); i <= Math.min(mag.length - 1, peak + 2); i++) core += mag[i] * mag[i];
+    const bins = mag.length - 1;
+    const flatness = Math.exp(logs / bins) / Math.max(1e-12, sum / bins);
+    cb({ rms, zc: zc / FFT_SIZE, bands, centroid: centroid / (sum || 1), flux, peak,
+      narrow: core >= power * 0.975, noise: flatness > 0.72 }, pos);
+    prevMag.set(mag);
   }
-  return Math.round(bestBpm * 10) / 10;
 }
 
-type GenreDef = {
-  name: string;
-  score: (f: { bpm: number; zcr: number; bands: BandEnergy; centroid: number; perc: number; harm: number; energy: number; tempoSteady: number }) => [number, string];
-};
+// A genre estimate needs more than a repeating click, a steady test tone or
+// stationary noise. This is a minimum-evidence check, not a speech detector.
+function sufficient(frames: FrameFeat[], frameRate: number, duration: number) {
+  const active = frames.filter(f => f.rms >= .001);
+  if (duration < 1.4 || active.length < frameRate * .65) return false;
+  if (active.filter(f => f.noise).length > active.length * .88) return false;
+  const narrow = active.filter(f => f.narrow);
+  const peaks = new Set(narrow.map(f => f.peak));
+  if (narrow.length > active.length * .82 && peaks.size < 3) return false;
+  const loudest = active.reduce((p, f) => Math.max(p, f.rms), 0);
+  const sustained = active.filter(f => f.rms > loudest * .12);
+  if (sustained.length < Math.min(duration * .10, 1.2) * frameRate) return false;
+  let change = 0;
+  for (let i = 1; i < active.length; i++) {
+    for (let k = 0; k < 6; k++) change += Math.abs(active[i].bands[k] - active[i - 1].bands[k]);
+  }
+  return change / active.length > .006 || peaks.size >= 3;
+}
 
-// Scoring: each genre rates the measured features 0..1 and writes the one
-// sentence of evidence a listener would accept for it.
+function estimateTempo(segments: SegmentStat[], sampleRate: number, hop: number) {
+  const none = {bpm:0, strength:0};
+  const flux = segments.flatMap(s => s.fluxes);
+  const hz = sampleRate / hop;
+  if (flux.length < hz * 1.5) return none;
+  const mean = flux.reduce((sum, n) => sum + n, 0) / flux.length;
+  for (let i = 0; i < flux.length; i++) flux[i] = Math.max(0, flux[i] - mean);
+  const energy = flux.reduce((s, v) => s + v * v, 0);
+  if (!(energy > 0)) return none;
+  const corr = (lag: number) => {
+    let score = 0;
+    for (let i = 0; i + lag < flux.length; i++) score += flux[i] * flux[i + lag];
+    return score / energy;
+  };
+  let best = 0, bestLag = 0;
+  for (let lag = Math.round(hz / 3); lag <= Math.round(hz); lag++) {
+    const score = corr(lag);
+    if (score > best) { best = score; bestLag = lag; }
+  }
+  if (best < .105) return none;
+  const l = corr(bestLag - 1), r = corr(bestLag + 1);
+  const offset = (r - l) / Math.max(1e-9, 2 * (2 * best - l - r));
+  return { bpm: Math.round(60 * hz / (bestLag + Math.max(-.5, Math.min(.5, offset)))), strength: clamp01(best) };
+}
+
+
+type Stats = { bpm: number; zcr: number; bands: BandEnergy; centroid: number; perc: number; harm: number; energy: number; tempoSteady: number };
+type GenreDef = { name: string; score: (f: Stats) => [number, string] };
+
+const share = (x: number) => Math.round(x * 100) + "%";
+const tempo = (f: Stats) => f.bpm ? "estimated " + f.bpm + " BPM" : "no clear tempo";
+const low = (f: Stats) => f.bands[0] + f.bands[1];
+const level = (f: Stats) => Math.round(f.energy) + "/100 energy";
+const mid = (f: Stats) => f.bands[2] + f.bands[3];
+// Estimate relative profile weights. A band measurement cannot identify
+// individual instruments, a singer, a production method or a trained model.
 const GENRES: GenreDef[] = [
-  {
-    name: "Electronic / Dance",
-    score: (f) => {
-      const s =
-        0.5 * bell(f.bpm, 125, 20) +
-        0.3 * Math.min(1, f.zcr / 0.09) +
-        0.2 * f.tempoSteady;
-      return [s, `quantised pulse near ${Math.round(f.bpm)} BPM with a steady beat grid`];
-    },
-  },
-  {
-    name: "Hip-Hop",
-    score: (f) => {
-      const s =
-        0.45 * bell(f.bpm, 90, 18) +
-        0.35 * Math.min(1, f.bands[0] / (f.bands[4] + 1e-9) / 3) +
-        0.2 * f.perc;
-      return [s, `heavy low end and a ${Math.round(f.bpm)} BPM swing typical of rap production`];
-    },
-  },
-  {
-    name: "Pop",
-    score: (f) => {
-      const s =
-        0.4 * bell(f.bpm, 112, 22) +
-        0.3 * Math.min(1, f.bands[3] / 0.05) +
-        0.3 * f.energy;
-      return [s, `balanced midrange vocals-and-drums mix around ${Math.round(f.bpm)} BPM`];
-    },
-  },
-  {
-    name: "Rock",
-    score: (f) => {
-      const s =
-        0.35 * bell(f.bpm, 130, 35) +
-        0.35 * Math.min(1, f.bands[3] / 0.06) +
-        0.3 * (1 - Math.min(1, f.harm));
-      return [s, `distorted guitar-weighted midrange at ${Math.round(f.bpm)} BPM`];
-    },
-  },
-  {
-    name: "Metal",
-    score: (f) => {
-      const s =
-        0.35 * bell(f.bpm, 155, 45) +
-        0.4 * Math.min(1, (f.bands[3] + f.bands[4]) / 0.12) +
-        0.25 * Math.min(1, f.energy / 90);
-      return [s, `dense, loud high-mid energy at ${Math.round(f.bpm)} BPM`];
-    },
-  },
-  {
-    name: "Jazz",
-    score: (f) => {
-      const s =
-        0.3 * bell(f.bpm, 115, 45) +
-        0.4 * Math.min(1, f.harm) +
-        0.3 * (1 - f.tempoSteady);
-      return [s, `loose timing and harmonic content that does not lock to a drum grid`];
-    },
-  },
-  {
-    name: "Classical",
-    score: (f) => {
-      const s =
-        0.45 * Math.min(1, f.harm) +
-        0.3 * Math.min(1, f.centroid / 1500) +
-        0.25 * (1 - f.perc);
-      return [s, `no steady drum pulse; sustained harmonic lines dominate`];
-    },
-  },
-  {
-    name: "Ambient",
-    score: (f) => {
-      const s =
-        0.4 * (1 - Math.min(1, f.energy / 60)) +
-        0.3 * (1 - f.perc) +
-        0.3 * Math.min(1, f.centroid / 900);
-      return [s, `low loudness and slow change with little rhythmic energy`];
-    },
-  },
-  {
-    name: "Reggae",
-    score: (f) => {
-      const s =
-        0.4 * bell(f.bpm, 80, 14) +
-        0.3 * Math.min(1, f.bands[0] / (f.bands[5] + 1e-9) / 4) +
-        0.3 * bell(f.tempoSteady, 0.5, 0.4);
-      return [s, `relaxed ${Math.round(f.bpm)} BPM with deep bass and off-beat weight`];
-    },
-  },
-  {
-    name: "R&B / Funk",
-    score: (f) => {
-      const s =
-        0.35 * bell(f.bpm, 100, 16) +
-        0.35 * f.perc +
-        0.3 * Math.min(1, f.bands[2] / 0.05);
-      return [s, `groove-driven ${Math.round(f.bpm)} BPM with syncopated midrange rhythm`];
-    },
-  },
-  {
-    name: "Folk / Country",
-    score: (f) => {
-      const s =
-        0.4 * bell(f.bpm, 105, 30) +
-        0.35 * Math.min(1, f.bands[2] / 0.04) +
-        0.25 * (1 - Math.min(1, f.bands[0] / 0.08));
-      return [s, `acoustic midrange and a light low end at ${Math.round(f.bpm)} BPM`];
-    },
-  },
+  { name: "Electronic / Dance", score: f => [
+    .42 * bell(f.bpm, 125, 24) + .25 * clamp01(low(f) / .6) + .33 * f.tempoSteady,
+    tempo(f) + ", " + share(low(f)) + " below 250 Hz, beat correlation " + f.tempoSteady.toFixed(2)] },
+  { name: "Hip-Hop", score: f => [
+    .45 * bell(f.bpm, 90, 18) + .35 * clamp01(low(f) / .5) + .20 * f.perc,
+    share(low(f)) + " below 250 Hz, " + tempo(f)] },
+  { name: "Pop", score: f => [
+    .40 * bell(f.bpm, 112, 22) + .30 * clamp01(f.bands[3] / .3) + .30 * clamp01(f.energy / 100),
+    share(f.bands[3]) + " at 800–2,000 Hz, " + level(f) + ", " + tempo(f)] },
+  { name: "Rock", score: f => [
+    .35 * bell(f.bpm, 130, 35) + .35 * clamp01(mid(f) / .65) + .30 * (1 - f.harm),
+    share(mid(f)) + " at 250–2,000 Hz, " + tempo(f)] },
+  { name: "Metal", score: f => [
+    .35 * bell(f.bpm, 155, 45) + .40 * clamp01((f.bands[3] + f.bands[4]) / .5) + .25 * clamp01(f.energy / 90),
+    share(f.bands[3] + f.bands[4]) + " at 800–5,000 Hz, " + level(f)] },
+  { name: "Jazz", score: f => [
+    .30 * bell(f.bpm, 115, 45) + .40 * f.harm + .30 * (1 - f.tempoSteady),
+    Math.round(f.centroid) + " Hz spectral centre, " + tempo(f)] },
+  { name: "Classical", score: f => [
+    .45 * f.harm + .30 * clamp01(f.centroid / 1500) + .25 * (1 - f.perc),
+    Math.round(f.centroid) + " Hz spectral centre, " + share(low(f)) + " below 250 Hz"] },
+  { name: "Ambient", score: f => [
+    .40 * (1 - clamp01(f.energy / 60)) + .30 * (1 - f.perc) + .30 * clamp01(f.centroid / 900),
+    level(f) + ", " + Math.round(f.centroid) + " Hz spectral centre"] },
+  { name: "Reggae", score: f => [
+    .40 * bell(f.bpm, 80, 14) + .30 * clamp01(f.bands[0] / .35) + .30 * bell(f.tempoSteady, .5, .4),
+    share(f.bands[0]) + " below 100 Hz, " + tempo(f)] },
+  { name: "R&B / Funk", score: f => [
+    .35 * bell(f.bpm, 100, 16) + .35 * f.perc + .30 * clamp01(f.bands[2] / .45),
+    share(f.bands[2]) + " at 250–800 Hz, " + tempo(f)] },
+  { name: "Folk / Country", score: f => [
+    .40 * bell(f.bpm, 105, 30) + .35 * clamp01(f.bands[2] / .45) + .25 * (1 - clamp01(f.bands[0] / .25)),
+    share(f.bands[2]) + " at 250–800 Hz, " + share(f.bands[0]) + " below 100 Hz"] },
 ];
+
 
 function bell(x: number, centre: number, width: number): number {
   const d = Math.abs(x - centre) / width;
@@ -302,30 +274,32 @@ export async function analyzeBuffer(
   const sampleRate = buffer.sampleRate;
   const mono = toMono(buffer);
   const duration = buffer.duration;
-  if (mono.length === 0) throw new Error("empty");
+  if (!mono.length) throw new Error("empty");
+  verifySignal(mono, sampleRate);
   const hop = FFT_SIZE / 2;
 
   // Build 8 segments across the track so section changes can be found.
-  const SEGMENTS = 8;
+  const SEGMENTS = Math.min(8, Math.max(1, Math.floor(duration / 4)));
   const segLen = Math.floor(mono.length / SEGMENTS);
   const segments: SegmentStat[] = [];
   for (let s = 0; s < SEGMENTS; s++) {
-    segments.push({ startSample: s * segLen, frames: [], fluxes: [] });
+    segments.push({ frames: [], fluxes: [] });
   }
 
   onProgress?.({ stage: "listening", pct: 20 });
   await tick();
   frameFeatures(mono, sampleRate, hop, (f, pos) => {
     const seg = segments[Math.min(SEGMENTS - 1, Math.floor(pos / Math.max(1, segLen)))];
-    seg.frames.push(f);
-    seg.fluxes.push(f.flux);
+    if (f) seg.frames.push(f);
+    seg.fluxes.push(f?.flux ?? 0);
   });
 
   onProgress?.({ stage: "tempo", pct: 55 });
   await tick();
 
-  const segStats = segments.map((seg, i) => {
-    const frames = seg.frames;
+  const all = segments.flatMap(s => s.frames);
+  if (!sufficient(all, sampleRate / hop, duration)) throw new Error("insufficient-audio");
+  const measure = (frames: FrameFeat[], timing: {bpm:number;strength:number}): Stats => {
     const n = frames.length || 1;
     let rms = 0, zcr = 0, centroid = 0, flux = 0;
     const bands = new Float32Array(6);
@@ -341,37 +315,24 @@ export async function analyzeBuffer(
     const perc = Math.min(1, (low / (low + mid + 1e-9) - 0.25) / 0.5);
     // Harmonicity: steady spectral shape, few onsets relative to frames.
     const harm = Math.min(1, 1 - Math.min(1, (flux / n) / 25));
-    const tempoSteady = Math.min(1, 1 - Math.min(1, (flux / n) / 40));
+    const tempoSteady = timing.strength;
     return {
-      index: i,
-      bpm: 0,
+      bpm: timing.bpm,
       zcr: zcr / n,
       bands: bands as unknown as BandEnergy,
       centroid: centroid / n,
       perc: clamp01(perc),
       harm: clamp01(harm),
-      energy: clamp01(meanRms * 14) * 100,
+      energy: clamp01((20 * Math.log10(Math.max(meanRms, 1e-6)) + 60) / 60) * 100,
       tempoSteady: clamp01(tempoSteady),
     };
-  });
+  };
 
-  // Tempo per segment from its onset-flux autocorrelation.
   onProgress?.({ stage: "classify", pct: 70 });
   await tick();
-  const bpm = estimateTempo(segments, sampleRate, hop) || 120;
-  for (const s of segStats) s.bpm = bpm;
-
-  // Score genres on the whole track (average of segment stats), then rank.
-  const whole = {
-    bpm,
-    zcr: avg(segStats, "zcr"),
-    bands: avgBands(segStats),
-    centroid: avg(segStats, "centroid"),
-    perc: avg(segStats, "perc"),
-    harm: avg(segStats, "harm"),
-    energy: avg(segStats, "energy"),
-    tempoSteady: avg(segStats, "tempoSteady"),
-  };
+  const timing = estimateTempo(segments, sampleRate, hop);
+  const bpm = timing.bpm;
+  const whole = measure(all, timing);
   const raw = GENRES.map((g) => {
     const [v, ev] = g.score(whole);
     return { name: g.name, v: Math.max(0.02, v), evidence: ev };
@@ -381,21 +342,14 @@ export async function analyzeBuffer(
     .map((g) => ({ name: g.name, confidence: Math.round((g.v / sum) * 1000) / 10, evidence: g.evidence }))
     .sort((a, b) => b.confidence - a.confidence);
 
-  // Section changes: segments whose top genre differs from the previous one.
   const sections: SectionNote[] = [];
-  let lastTop = topGenre(segStats[0], GENRES);
-  for (let i = 1; i < segStats.length; i++) {
-    const t = topGenre(segStats[i], GENRES);
-    if (t !== lastTop) {
-      const at = fmtTime((i * segLen) / sampleRate);
-      sections.push({
-        at,
-        genre: t,
-        bpm,
-        note: `style shifts toward ${t} around ${at}`,
-      });
-      lastTop = t;
-    }
+  for (const [i, seg] of segments.entries()) {
+    const at = fmtTime((i * segLen) / sampleRate);
+    if (!sufficient(seg.frames, sampleRate / hop, duration / SEGMENTS)) continue;
+    const local = measure(seg.frames, estimateTempo([seg], sampleRate, hop));
+    const genre = topGenre(local, GENRES);
+    sections.push({ at, genre, bpm: local.bpm, energy: Math.round(local.energy),
+      note: level(local) + ", " + share(low(local)) + " below 250 Hz" });
   }
 
   onProgress?.({ stage: "done", pct: 100 });
@@ -409,15 +363,6 @@ export async function analyzeBuffer(
 }
 
 function clamp01(v: number): number { return Math.max(0, Math.min(1, v)); }
-function avg<T, K extends keyof T>(rows: T[], key: K): number {
-  return rows.reduce((a, r) => a + (r[key] as unknown as number), 0) / rows.length;
-}
-function avgBands(rows: { bands: BandEnergy }[]): BandEnergy {
-  const out = new Float32Array(6);
-  for (const r of rows) for (let b = 0; b < 6; b++) out[b] += r.bands[b];
-  for (let b = 0; b < 6; b++) out[b] /= rows.length;
-  return out as unknown as BandEnergy;
-}
 function topGenre(stat: { bpm: number; zcr: number; bands: BandEnergy; centroid: number; perc: number; harm: number; energy: number; tempoSteady: number }, defs: GenreDef[]): string {
   let best = "Pop", bv = -1;
   for (const d of defs) {

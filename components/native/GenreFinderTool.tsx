@@ -20,7 +20,7 @@ import { analyzeBuffer, type GenreResult, type Progress } from "@/lib/audio-anal
 import { formatMessage, type UiStrings } from "@/lib/ui-strings";
 
 type Phase = "idle" | "working" | "result" | "error";
-type ErrorKind = "decode" | "silent" | "empty" | "generic";
+type ErrorKind = "insufficient-audio" | "decode" | "silent" | "empty" | "generic";
 
 const STAGE_KEYS: Record<string, keyof UiStrings> = {
   decoding: "workingDecoding",
@@ -128,11 +128,13 @@ export default function GenreFinderTool({
   const [previewDone, setPreviewDone] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
+  const request = useRef(0);
   const urlRef = useRef<string | null>(null);
 
-  useEffect(() => () => { if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
+  useEffect(() => () => { request.current++; if (urlRef.current) URL.revokeObjectURL(urlRef.current); }, []);
 
   const chooseFile = useCallback((next: File | null) => {
+    request.current++;
     if (urlRef.current) { URL.revokeObjectURL(urlRef.current); urlRef.current = null; }
     setPreviewUrl(null);
     setPreviewDone(false);
@@ -160,71 +162,41 @@ export default function GenreFinderTool({
 
   const analyze = useCallback(async () => {
     if (!file || phase === "working") return;
+    const ticket = ++request.current;
+    const current = () => request.current === ticket;
     setPhase("working");
-    setProgress(null);
     setResult(null);
     setCopied(false);
+    setErrorDetail("");
+    setProgress({ stage: "decoding", pct: 5 });
+    let context: AudioContext | undefined;
     try {
-      setProgress({ stage: "decoding", pct: 5 });
+      if (!file.size) throw new Error("empty");
       const bytes = await file.arrayBuffer();
-      const view = new DataView(bytes, 0, Math.min(bytes.byteLength, 12));
-      const ascii = (start: number, end: number) =>
-        start < bytes.byteLength ? String.fromCharCode(...new Uint8Array(bytes, start, Math.min(end, bytes.byteLength) - start)) : "";
-      // Pre-check: a file that does not even start as audio is an explicit
-      // error before any analysis, never a ranked guess at its bytes. The
-      // file name and claimed type are never read — only the bytes.
-      const riffWave = ascii(0, 4) === "RIFF" && ascii(8, 12) === "WAVE";
-      const id3 = ascii(0, 3) === "ID3" && view.getUint8(3) >= 2 && view.getUint8(3) <= 4;
-      const isAudio = riffWave || id3;
-      if (!isAudio) {
-        setErrorKind("decode");
-        setErrorDetail("EncodingError");
-        setPhase("error");
-        return;
-      }
-      if (riffWave && bytes.byteLength < 44) {
-        setErrorKind("decode");
-        setErrorDetail("EncodingError");
-        setPhase("error");
-        return;
-      }
+      if (!current()) return;
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
-      const ctx = new Ctor();
-      let buffer: AudioBuffer;
-      try {
-        buffer = await ctx.decodeAudioData(bytes);
-      } catch (decodeError) {
-        await ctx.close().catch(() => {});
-        const reason = decodeError instanceof Error ? decodeError.name : "unknown";
-        setErrorKind("decode");
-        setErrorDetail(reason);
-        setPhase("error");
-        return;
-      }
-      const sum = buffer.getChannelData(0).reduce((acc, v) => acc + Math.abs(v), 0);
-      if (buffer.length === 0) {
-        await ctx.close().catch(() => {});
-        setErrorKind("empty");
-        setPhase("error");
-        return;
-      }
-      if (sum / buffer.length < 0.0001) {
-        await ctx.close().catch(() => {});
-        setErrorKind("silent");
-        setPhase("error");
-        return;
-      }
-      const scored = await analyzeBuffer(buffer, (p) => setProgress(p));
-      await ctx.close().catch(() => {});
+      // Keep feature bins stable across devices. Let the decoder inspect
+      // the data, including files with no ID3 header and M4A, Ogg or FLAC.
+      try { context = new Ctor({ sampleRate: 48000 }); }
+      catch { context = new Ctor(); }
+      const buffer = await context.decodeAudioData(bytes).catch(() => { throw new Error("decode"); });
+      if (!current()) return;
+      const scored = await analyzeBuffer(buffer, p => { if (current()) setProgress(p); });
+      if (!current()) return;
       setResult(scored);
       setPhase("result");
     } catch (error) {
-      setErrorKind("generic");
-      setErrorDetail(error instanceof Error ? error.name : "unknown");
+      if (!current()) return;
+      const kind = error instanceof Error ? error.message : "";
+      setErrorKind(kind === "silent" || kind === "empty" || kind === "decode" || kind === "insufficient-audio" ? kind : "generic");
+      setErrorDetail(kind === "decode" ? "EncodingError" : error instanceof Error ? error.name : "unknown");
       setPhase("error");
+    } finally {
+      if (context) await context.close().catch(() => {});
     }
   }, [file, phase]);
+
 
   const trySample = useCallback(() => {
     const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -253,11 +225,13 @@ export default function GenreFinderTool({
       ["metric", "value"],
       ["top_genre", result.genres[0]?.name ?? ""],
       ["confidence", String(result.genres[0]?.confidence ?? "")],
-      ["bpm", String(result.bpm)],
+      ["bpm", result.bpm ? String(result.bpm) : ""],
+      ["confidence_basis", ui.scoreBasis],
       ["energy", String(result.energy)],
       ["duration_seconds", result.durationSeconds.toFixed(1)],
       ...result.genres.map((g) => [`genre_${g.name.toLowerCase().replace(/[^a-z0-9]+/g, "_")}`, g.confidence.toFixed(1)]),
-      ...result.sections.map((s, i) => [`section_${i + 1}`, `${s.at},${s.genre},${s.bpm},${s.note}`]),
+      ...result.genres.map((g, i) => ["evidence_" + (i + 1), g.name + " — " + g.evidence]),
+      ...result.sections.map((s, i) => [`section_${i + 1}`, `${s.at},${s.genre},${s.bpm || ""},${s.note}`]),
     ];
     const csv = rows.map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -267,20 +241,24 @@ export default function GenreFinderTool({
     document.body.appendChild(a);
     a.click();
     a.remove();
-    URL.revokeObjectURL(a.href);
+    window.setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }, [result, file]);
 
   const copyResult = useCallback(async () => {
     if (!result) return;
+    const ticket = request.current;
     const lines = [
+      ui.scoreBasis,
       `${ui.topGenreLabel}: ${result.genres[0]?.name ?? ""} (${result.genres[0]?.confidence ?? 0}% ${ui.confidenceLabel})`,
-      `${ui.bpmLabel}: ${Math.round(result.bpm)} · ${ui.energyLabel}: ${Math.round(result.energy)}/100`,
-      ...result.genres.slice(1).map((g) => `${g.name}: ${g.confidence.toFixed(0)}%`),
+      `${ui.bpmLabel}: ${result.bpm || "—"} · ${ui.energyLabel}: ${Math.round(result.energy)}/100`,
+      ...result.genres.map(g => g.name + " — " + g.evidence),
+      ...result.genres.slice(1).map((g) => `${g.name}: ${g.confidence.toFixed(1)}%`),
     ];
     try {
       await navigator.clipboard.writeText(lines.join("\n"));
+      if (request.current !== ticket) return;
       setCopied(true);
-      window.setTimeout(() => setCopied(false), 2500);
+      window.setTimeout(() => { if (request.current === ticket) setCopied(false); }, 2500);
     } catch { /* the clipboard may refuse; the CSV download still works */ }
   }, [result, ui]);
 
@@ -291,7 +269,7 @@ export default function GenreFinderTool({
     <Dropzone
       over={over}
       choose={ui.chooseFile}
-      file={<input ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" aria-label={ui.chooseFileAria} data-tool-input="audio-file" className="gf-file-input" onChange={(e) => chooseFile(e.target.files?.[0] ?? null)} />}
+      file={<input ref={inputRef} type="file" accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac" aria-label={ui.chooseFileAria} data-tool-input="audio-file" className="gf-file-input" onChange={(e) => { const selected = e.currentTarget.files?.[0]; if (selected) chooseFile(selected); }} />}
     >
       <button type="button" className="gf-drop-hit" onClick={() => inputRef.current?.click()}>
         <p className="gf-drop-lead">{over ? ui.dragOver : ui.dropHere}</p>
@@ -299,7 +277,7 @@ export default function GenreFinderTool({
       {file ? (
         <div className="gf-picked">
           <span className="gf-picked-name">{file.name}</span>
-          <span className="gf-picked-meta">{(file.size / 1048576).toFixed(1)} MB</span>
+          <span className="gf-picked-meta">{file.size < 1024 ? file.size + " B" : file.size < 1048576 ? (file.size / 1024).toFixed(1) + " KB" : (file.size / 1048576).toFixed(1) + " MB"}</span>
         </div>
       ) : (
         <button type="button" className="gf-sample" data-shipsite-sample onClick={trySample}>{ui.sampleButton}</button>
@@ -331,7 +309,7 @@ export default function GenreFinderTool({
       </div>
       <div className="gf-run capability-actions">
         {action}
-        {phase !== "working" ? <p className="gf-privacy gf-part">{ui.privacyLine}</p> : null}
+        {phase === "idle" ? <p className="gf-privacy gf-part">{ui.privacyLine}</p> : null}
       </div>
     </>
   );
@@ -360,6 +338,7 @@ export default function GenreFinderTool({
         <div className="gf-error gf-part" role="alert" data-state="error" data-tool-error>
           <p className="gf-error-title">
             {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
+              : errorKind === "insufficient-audio" ? ui.errorInsufficient
               : errorKind === "silent" ? ui.errorSilent
               : errorKind === "empty" ? ui.errorEmpty
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
@@ -384,7 +363,7 @@ export default function GenreFinderTool({
                 <div className="gf-stat-cap">{ui.confidenceLabel}</div>
               </div>
               <div className="gf-stat">
-                <div className="gf-stat-num">{Math.round(result.bpm)}</div>
+                <div className="gf-stat-num">{result.bpm || "—"}</div>
                 <div className="gf-stat-cap">{ui.bpmLabel}</div>
               </div>
               <div className="gf-stat">
@@ -396,12 +375,13 @@ export default function GenreFinderTool({
 
           <div className="gf-ranking">
             <div className="gf-ranking-title">{ui.rankingTitle}</div>
+            <p className="ss-smallprint">{ui.scoreBasis}</p>
             <ul className="gf-bars">
               {result.genres.map((g, i) => (
                 <li className="gf-bar-row" key={g.name} data-top={i === 0 ? "" : undefined}>
                   <span className="gf-bar-name">{g.name}</span>
                   <span className="gf-bar-track"><span className="gf-bar-fill" style={{ width: `${Math.max(2, g.confidence)}%` }} /></span>
-                  <span className="gf-bar-val">{g.confidence.toFixed(0)}%</span>
+                  <span className="gf-bar-val">{g.confidence.toFixed(1)}%</span>
                 </li>
               ))}
             </ul>

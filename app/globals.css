@@ -266,3 +266,45 @@
 .gf-detail-wrap > summary { cursor: pointer; margin: 0; font-size: var(--step--1); color: var(--gf-muted); }
 .gf-detail-wrap > .gf-detail { margin-top: var(--sp-2); }
 
+
+
+/* Let long genre names and the three readings have separate rows. */
+.gf-tool .gf-top { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem }
+.gf-tool .gf-top-name { font-size: clamp(1.7rem, 3.1vw, 2.45rem); line-height: 1.12; text-wrap: balance; overflow-wrap: anywhere }
+.gf-tool .gf-top-stats { display: grid; grid-template-columns: repeat(3, minmax(min-content,1fr)); align-items: baseline; gap: clamp(.5rem, 1.6vw, 1.25rem) }
+.gf-tool .gf-stat { align-items: flex-start }
+.gf-tool .gf-ranking .ss-smallprint { font-size: .9rem; line-height: 1.5; margin: .4rem 0 .9rem; color: var(--gf-muted) }
+.gf-tool .gf-bar-row { grid-template-columns: minmax(0, 38%) minmax(1rem, 1fr) max-content; gap: .6rem }
+.gf-tool .gf-bar-name, .gf-tool .gf-bar-val { font-size: 1rem }
+.gf-tool .gf-detail { grid-template-columns: minmax(0,1fr); gap: 0 }
+.gf-tool .gf-detail-wrap { border-block-start: 1px solid var(--gf-line); margin-top: 1rem }
+.gf-tool .gf-detail-wrap > summary, .gf-tool .gf-more > summary { font-weight: 600; padding: .85rem 0; line-height: 1.4; cursor: pointer }
+.gf-tool .gf-evidence-list, .gf-tool .gf-section-list { padding: 0; list-style: none; margin: .15rem 0 1rem }
+.gf-tool .gf-section-list li { grid-template-columns: 3rem minmax(0,1fr); padding-block: .3rem }
+.gf-tool .gf-error { overflow-wrap: anywhere }
+.gf-tool .gf-privacy { text-align: center }
+.gf-tool .gf-drop-lead { font-weight: 600; font-size: clamp(1.05rem, 1.7vw, 1.45rem) }
+.gf-tool .gf-drop-hit { min-height: 4rem; padding: .9rem; flex: 0 0 auto }
+.gf-tool .gf-drop-wrap .ss-drop { padding: clamp(1rem, 2vw, 2rem); gap: .75rem; justify-content: center }
+.gf-tool .gf-drop-wrap .ss-file { min-height: 46px; padding: .7rem 1.15rem; font-size: 1rem; max-width: 100% }
+.gf-tool .gf-sample { min-height: 44px; padding: .35rem .75rem }
+.gf-tool .gf-picked { min-width: 0; max-width: 100%; padding: .8rem 1rem }
+.gf-tool .gf-run { gap:.65rem }
+.gf-tool .gf-actions { margin-top: 1rem; gap: .75rem }
+.gf-tool .gf-result .gf-feedback { margin: .9rem 0 0; font-size: .93rem; line-height: 1.5; color: var(--gf-muted) }
+.gf-tool .gf-actions .gf-secondary { min-block-size: 44px }
+@media (min-width: 900px) {
+  .gf-tool[data-state="success"] .ss-tool-body { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr) }
+  .gf-tool[data-state="success"] .ss-tool-part { justify-content: flex-start }
+  .gf-tool[data-state="success"] .gf-detail { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 1rem }
+}
+@media (max-width: 560px) {
+  .gf-tool .gf-bar-name { font-size: .9rem }
+  .gf-tool .gf-workbench .gf-drop-wrap { min-height: auto }
+  .gf-tool .gf-preview { flex-wrap: wrap; gap: .6rem }
+}
+
+
+.gf-tool .gf-result .gf-privacy, .gf-tool .gf-error .gf-privacy { text-align: start; line-height: 1.5 }
+.gf-tool .gf-more { margin-block-start: .6rem }
+@media (max-width: 420px) { .gf-tool .gf-actions .gf-secondary { width: 100% } }
