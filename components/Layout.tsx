@@ -39,6 +39,7 @@ import "../app/frame.css";
 import { Children, Fragment, isValidElement } from "react";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { PageIndex } from "./PageIndex";
+import { ShipsiteHeaderMenu } from "./ShipsiteHeaderMenu";
 import { ShipsitePlanAction } from "./ShipsitePlanAction";
 import { SiteEvents } from "./SiteEvents";
 
@@ -502,22 +503,22 @@ export function Header({ brand, links, group, actions, menuLabel = "Menu", class
           <nav className="ss-header-nav">
             {row}
             {group && more.length ? (
-              <details className="ss-header-group">
+              <ShipsiteHeaderMenu className="ss-header-group">
                 <summary>{group.label}</summary>
                 <div className="ss-header-drop">{more}</div>
-              </details>
+              </ShipsiteHeaderMenu>
             ) : null}
           </nav>
         ) : null}
         <div className="ss-header-actions">
           {actions}
           {all.length || more.length ? (
-            <details className="ss-header-menu">
+            <ShipsiteHeaderMenu className="ss-header-menu">
               <summary aria-label={menuLabel}>
                 <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M3 6h14M3 10h14M3 14h14" /></svg>
               </summary>
               <nav className="ss-header-drawer" aria-label={menuLabel}>{all}{Children.toArray(group?.links)}</nav>
-            </details>
+            </ShipsiteHeaderMenu>
           ) : null}
         </div>
       </div>

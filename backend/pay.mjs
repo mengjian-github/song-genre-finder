@@ -196,10 +196,22 @@ export async function handlePayStatus(request, env) {
 }
 
 export async function handlePayPlan(request, env) {
+  const free = { songs_per_month: 5, files_per_run: 1, csv_export: false };
+  const session = await readSession(env, request).catch(() => null);
+  if (!session) {
+    // A cookie-free visitor sees only the free plan and its public limits;
+    // buyer identity and private grants stay behind verification.
+    return json({
+      monetization_model: "paid_product",
+      plans: [PLAN_TIERS[0]],
+      free,
+    });
+  }
   return json({
     monetization_model: "paid_product",
     plans: PLAN_TIERS,
-    free: { songs_per_month: 5, files_per_run: 1, csv_export: false },
+    free,
+    viewer: { email: session.user_email ?? null, client_ref: session.id },
   });
 }
 

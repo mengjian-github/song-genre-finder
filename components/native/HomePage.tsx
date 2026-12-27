@@ -44,7 +44,8 @@ export default function HomePage({ content }: NativeRouteProps) {
             <Faq items={faq} />
           </Section>
         ) : null}
-        <section className="ss-section ss-band ss-closing home-back">
+        <p className="ss-small">Last updated: {content.lastUpdated}</p>
+        <section className="ss-section ss-band ss-closing ss-lines home-back">
           <div className="ss-container">
             <h2>Analyze another song</h2>
             <p className="ss-lead">Pick a file above and the analysis starts again.</p>

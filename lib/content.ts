@@ -75,6 +75,7 @@ export type PageContent = {
   sections: PageSection[];
   faq?: { question: string; answer: string }[];
   schema?: Record<string, unknown>;
+  lastUpdated?: string;
   hero?: PageImage;
   gallery?: PageImage[];
   videos?: PageVideo[];

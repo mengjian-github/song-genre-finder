@@ -19,7 +19,7 @@
     {
       "id": "tool",
       "title": "A genre classifier that runs where your files are",
-      "body": "Song Genre Finder decodes your track, samples it at several points and runs genre classification with an open model whose code and weights carry documented commercial rights ([the classifier's published weights](https://huggingface.co/audiomagic/yamnet-onnx) ship under a license that permits commercial use). The free tier is deliberately simple: one file at a time, the same full result a paid run gives. The paid plans add volume, multi-file runs and [batch CSV export](/pricing/)."
+      "body": "Song Genre Finder decodes your track, samples it at several points and runs genre classification with an open model whose code and weights carry documented commercial rights ([the classifier's published weights](https://huggingface.co/audiomagic/yamnet-onnx) ship under a license that permits commercial use). The free tier is deliberately simple: one file at a time, the same full result a paid run gives. A five-minute MP3 comes back with its complete ranking in seconds, because the model is small enough to run on a mid-range phone and only short samples are analyzed."
     },
     {
       "id": "how-to-use",
@@ -95,6 +95,7 @@
       "answer": "First try a different format (for example MP3 instead of WAV), cut a shorter clip of the part you care about, or open the page in a desktop browser — very long tracks can fail to decode on a phone. Silence, corruption or a non-audio file comes back as an explicit error, never an invented ranking, and a renamed file is analyzed the same as the original. If it still looks wrong, send it through the [contact page](/contact/) and say which section confused you."
     }
   ],
+  "lastUpdated": "2026-12-26",
   "schema": {
     "@context": "https://schema.org",
     "@graph": [
@@ -104,6 +105,7 @@
         "applicationCategory": "MultimediaApplication",
         "operatingSystem": "Any modern browser",
         "url": "https://songgenrefinder.com/",
+        "dateModified": "2026-12-26",
         "description": "Browser-local song genre analyzer: ranks genres with confidence, evidence, section changes, BPM and energy. Audio never leaves the device.",
         "offers": {
           "@type": "Offer",
