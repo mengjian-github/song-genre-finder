@@ -25,6 +25,27 @@
    The rules sit in the components layer: the site's own utilities and unlayered CSS win on look. */
 @layer theme, base, components, utilities;
 
+/* A keyboard shortcut in or just before the header should not take a
+   navigation slot. Keep it focusable and let the site's own styles win. */
+@layer base {
+  :where(header > a, a:has(+ header)):where(.skip-link, .ss-skip):where([href="#main"]:first-of-type) {
+    position: fixed;
+    inset-block-start: -100vh;
+    inset-inline-start: 8px;
+    &:focus {
+      inset-block-start: 8px;
+      z-index: 1000;
+      box-sizing: border-box;
+      max-inline-size: calc(100% - 16px);
+      min-block-size: 44px;
+      padding: 10px 16px;
+      background: Canvas;
+      color: CanvasText;
+      outline: 2px solid currentColor;
+    }
+  }
+}
+
 @media (max-width: 480px) {
   table.data-table {
     display: block;
@@ -69,10 +90,14 @@
     --ss-feature: 1200px;
     --ss-lead: 880px;
     --ss-control: 44px;
+    /* A page may set gap for vertical rhythm. Let grid subtract its column
+       gaps before sizing the two inner tracks. Only the space beyond the
+       reading measure may go to the second track on a narrow container. */
+    --ss-room: min(var(--ss-feature), 100% - 2 * var(--ss-gutter));
     --ss-lines:
       [full-start] minmax(var(--ss-gutter), 1fr)
-      [feature-start content-start] min(var(--ss-feature), var(--ss-measure), 100% - 2 * var(--ss-gutter))
-      [content-end] minmax(0, calc(var(--ss-feature) - var(--ss-measure)))
+      [feature-start content-start] minmax(0, min(var(--ss-measure), var(--ss-room)))
+      [content-end] minmax(0, calc(var(--ss-room) - var(--ss-measure)))
       [feature-end] minmax(var(--ss-gutter), 1fr) [full-end];
   }
   :where(:lang(zh), :lang(ja), :lang(ko)) { --ss-measure: 36em; }
@@ -134,9 +159,9 @@
      when the table has its own scroller. Fit the whole chain to its tracks.
      Stretch includes the margins of a figure. Zero specificity preserves
      the frame's gutters and explicit column sizes. */
-  @media (max-width: 47.99rem) {
-    :where(main :is(div, section, article, figure):has(.ss-scroll > table)) {
-      min-inline-size: 0;
+  :where(main :is(div, section, article, figure):has(.ss-scroll > table)) {
+    min-inline-size: 0;
+    @media (max-width: 47.99rem) {
       inline-size: -webkit-fill-available;
       inline-size: stretch;
     }
@@ -599,7 +624,7 @@
   .ss-plan-features > li { display: grid; grid-template-columns: 1.25em minmax(0, 1fr); }
   .ss-plan-features > li::before { content: "\2713"; color: var(--accent, currentColor); font-weight: 700; }
   .ss-plan-action { display: flex; flex-direction: column; margin-block-start: auto; padding-block-start: var(--ss-related); }
-  .ss-plan-action > :where(a, button) { inline-size: 100%; }
+  .ss-plan-action > :where(a, button) { box-sizing: border-box; min-inline-size: 0; inline-size: 100%; overflow-wrap: anywhere; }
   .ss-plan-action > :where(span[aria-disabled="true"]:only-child:not([hidden])) { display: flex; align-items: center; min-block-size: var(--ss-control); }
   /* Count only offers shown for the selected period. Four cards can fill
      one or two rows. Five or six use up to three columns, centering the
