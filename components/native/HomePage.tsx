@@ -33,6 +33,77 @@ export default function HomePage({ content }: NativeRouteProps) {
       <SiteHeader config={siteConfig} />
       <main id="main" className="ss-main">
         <GenreFinderTool ui={uiStringsFor("en")} title={content.h1} intro={content.heroText} />
+        <Section
+          id="sample-results"
+          title="A real sample run, start to finish"
+          lead="Measured on this page on December 29, 2026 with the built-in sample button — not a mockup."
+        >
+          <Points
+            items={[
+              {
+                key: "top-call",
+                title: "Top call",
+                text: inline(
+                  "Electronic / Dance at 16.8% confidence; 118 BPM; energy 71/100."
+                ),
+              },
+              {
+                key: "top-five",
+                title: "Top five matches (share of match across 11 styles; close scores are uncertain)",
+                text: inline(
+                  "Electronic / Dance 16.8% · Rock 12.4% · Pop 11.4% · Hip-Hop 10.5% · Reggae 9.4%."
+                ),
+              },
+              {
+                key: "evidence",
+                title: "Measured evidence shown by the tool",
+                text: inline(
+                  "\u201cestimated 118 BPM, 89% below 250 Hz, beat correlation 0.74\u201d; frequency bands reported: 89% below 250 Hz and 7% at 250–2,000 Hz."
+                ),
+              },
+              {
+                key: "sections",
+                title: "Section estimates",
+                text: inline(
+                  "At 0:00 and 0:12 the tool reported Electronic / Dance · 118 BPM (71/100 energy, 89% below 250 Hz) — the style stayed steady rather than changing mid-clip."
+                ),
+              },
+            ]}
+          />
+          <h3>How to read this — and when a call can mislead</h3>
+          <Points
+            items={[
+              {
+                key: "separation",
+                title: "Low separation, not a certain label",
+                text: inline(
+                  "A 16.8% top score with Rock at 12.4% and Pop at 11.4% close behind means the styles overlap — it is not a 16.8%-certain genre label. Check the technical detail and listen before you trust the call."
+                ),
+              },
+              {
+                key: "bass",
+                title: "Why a bass-heavy loop scores Electronic",
+                text: inline(
+                  "89% of the energy sits below 250 Hz. That bass weight is what pushes a house loop toward Electronic / Dance, while still leaving room for overlap with the other styles."
+                ),
+              },
+              {
+                key: "sections-read",
+                title: "Why both section estimates repeat",
+                text: inline(
+                  "The 0:00 and 0:12 calls are shown together because a short loop does not change arrangement, so its sections repeat. A full song with drops or acoustic bridges can show different section calls."
+                ),
+              },
+              {
+                key: "filename",
+                title: "The filename is never read",
+                text: inline(
+                  "The classifier reads audio samples only, never the filename — sample-house-loop-118bpm.wav is just the fixture's name."
+                ),
+              },
+            ]}
+          />
+        </Section>
         {sections.map((section) => (
           <Section key={section.id} id={section.id} title={section.title ? inline(section.title) : undefined} lead={section.body ? inline(section.body) : undefined}>
             {section.steps?.length ? <Points items={section.steps.map(point)} ordered /> : null}

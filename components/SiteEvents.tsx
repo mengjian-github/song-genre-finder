@@ -108,7 +108,7 @@ function watch(): void {
     }
     for (const { root, before, after, ready } of transitions.reverse()) {
       if (sampling.has(root) || root.closest(example) || root.hasAttribute("data-shipsite-manual-tasks")) continue;
-      const run = runs.get(root) ?? { started: 0, open: false };
+      const run = runs.get(root) ?? { open: false };
       runs.set(root, run);
       const at = selecting.get(root);
       if (at !== undefined && after === "working" && !run.open) {
@@ -130,12 +130,12 @@ function watch(): void {
         // outside trackSeen's short duplicate window by the time it ends.
         const reported = w.__shipsiteEvents?.some((row: {name:string; path:string; at:string; kit?:boolean}) =>
           !row.kit && row.name === "task_start" && row.path === input.path && Date.parse(row.at) >= input.at);
-        if (start && !reported) trackSeen(start.name, start.props);
+        if (start && !reported) trackSeen(start.name, start.props, true);
       }
       const step = toolStep(run, before, after, root.getAttribute("data-error") || root.getAttribute("data-task-reason"));
       if (step?.name === "task_error") failureHint("APP", root);
       else if (after !== "error") root.querySelector?.("[data-ss-fault]")?.remove();
-      if (step) trackSeen(step.name, step.props);
+      if (step) trackSeen(step.name, step.props, true);
     }
   }).observe(document.documentElement, { subtree: true, attributes: true, attributeOldValue: true, attributeFilter: ["data-state"] });
   document.addEventListener("click", (event) => {

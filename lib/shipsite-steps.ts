@@ -22,7 +22,7 @@ export function toolState(value: string | null | undefined): ToolState {
 export const TOOL_FRAME = ".ss-tool[data-state], [data-capability][data-operation][data-state], .capability[data-operation][data-state]";
 
 /** What one tool frame has reported in this page load. */
-export type ToolRun = { started: number; open: boolean };
+export type ToolRun = { open: boolean; failed?: boolean };
 
 /** A short code of the site's own for a failure (too_large, timeout …), else "unknown"; never the error's text. */
 export function errorReason(value: string | null | undefined): string {
@@ -31,19 +31,24 @@ export function errorReason(value: string | null | undefined): string {
 }
 
 /**
- * The event a change of state reports, if any: task_start on the move into working (retry: true after the first),
+ * The event a change of state reports, if any: task_start on the move into working (retry: true only after a recorded failure),
  * task_complete or task_error once when that run ends. A state that does not change, or an end with no start
  * (a result restored on load), reports nothing.
  */
 export function toolStep(run: ToolRun, before: ToolState, after: ToolState, reason?: string | null): { name: "task_start" | "task_complete" | "task_error"; props: Record<string, string | boolean> } | null {
   if (before === after) return null;
   if (after === "working") {
-    run.started += 1;
+    const retry = before === "error" && run.failed;
     run.open = true;
-    return { name: "task_start", props: run.started > 1 ? { retry: true } : {} };
+    run.failed = false;
+    return { name: "task_start", props: retry ? { retry: true } : {} };
   }
-  if (after === "idle") run.open = false;
+  if (after === "idle") {
+    run.open = false;
+    run.failed = false;
+  }
   if (!run.open || (after !== "success" && after !== "error")) return null;
   run.open = false;
+  run.failed = after === "error";
   return after === "success" ? { name: "task_complete", props: {} } : { name: "task_error", props: { reason: errorReason(reason) } };
 }

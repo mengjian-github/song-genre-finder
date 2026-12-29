@@ -272,7 +272,7 @@ function watchOwnReports(): void {
 watchOwnReports();
 
 /** Report one event: the in-page record, every analytics platform the page loads (production), and the site's own record. */
-export function track(name: string, props: Readonly<Record<string, unknown>> = {}, options: { kit?: boolean; path?: string } = {}): void {
+export function track(name: string, props: Readonly<Record<string, unknown>> = {}, options: { kit?: boolean; path?: string; transition?: boolean } = {}): void {
   const w = win();
   if (!w || !NAME.test(name)) return;
   name = canonical(name);
@@ -308,9 +308,8 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   }
   const stem = exportTrack(name, body);
   if (name === "export" && !stem) delete body.track;
-  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}|${stem ?? ""}`;
+  const keyFor = (step: string) => `${body.sample_code ?? ""}|${body.probe || 0}|${step}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}|${stem ?? ""}`;
   const now = Date.now();
-  if (!options.kit && mayReport()) sentBySite(name, path, now, body);
   // A delegated plan link can also call track() in its own React handler.
   // Pair only the two senders inside that dispatch. A plan alone cannot
   // stand in for a different offer, another press or a checkout request.
@@ -322,10 +321,18 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
         body.sample, body.demo, body.source, body.sample_code]) } : undefined;
   const previous = click?.sent;
   if (tag && previous && tag.kit !== previous.kit && tag.plan === previous.plan && tag.key === previous.key) return;
+  // The observer already verified an actual transition on a particular tool.
+  // For manual callbacks, a new start/end pair can finish in a single tick.
   const recent = name === "page_view" ? lastViews : last;
-  if (now - (recent.get(key) ?? 0) < REPEAT_MS) return;
+  const key = keyFor(name);
+  if (!options.transition && now - (recent.get(key) ?? 0) < REPEAT_MS) return;
+  if (name === "task_start") {
+    recent.delete(keyFor("task_complete"));
+    recent.delete(keyFor("task_error"));
+  } else if (name === "task_complete" || name === "task_error") recent.delete(keyFor("task_start"));
   if (click && tag) click.sent = tag;
   recent.set(key, now);
+  if (!options.kit && mayReport()) sentBySite(name, path, now, body);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;
   if (firstPartyOnly && process.env.NEXT_PUBLIC_BUILD_ENV === "production" && body.probe) return;
@@ -384,7 +391,7 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
 
 /** Defer only to an actual report on this page, never a queue entry or a different route.
  * Flush on pagehide before navigation can discard the timer. A buy press flushes any pending impression. */
-export function trackSeen(name: string, props: Readonly<Record<string, unknown>> = {}): void {
+export function trackSeen(name: string, props: Readonly<Record<string, unknown>> = {}, transition = false): void {
   const w = win();
   if (!w) return;
   // A pre-consent action must not turn into a consenting action just
@@ -394,13 +401,22 @@ export function trackSeen(name: string, props: Readonly<Record<string, unknown>>
   const wall = canonical(name) === "paywall_shown" ? wallToken(props) : undefined;
   const stem = exportTrack(canonical(name), props);
   const seenAt = Date.now();
-  if (!mayReport()) return track(name, props, { kit: true });
+  if (!mayReport()) return track(name, props, { kit: true, transition });
   const send = () => {
     if (!pending.delete(send)) return;
-    const own = wall ? ownWalls.delete(wall) : ownReports.some((report) =>
-      report.name === canonical(name) && report.path === path && (!stem || !report.track || stem === report.track)
-      && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
-    if (!own) track(name, props, { kit: true, path });
+    if (wall) {
+      if (ownWalls.delete(wall)) return;
+    } else {
+      const match = ownReports.findIndex((report) =>
+        report.name === canonical(name) && report.path === path && (!stem || !report.track || stem === report.track)
+        && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
+      if (match >= 0) {
+        // One successful manual report covers at most one observed tool step.
+        if (transition) ownReports.splice(match, 1);
+        return;
+      }
+    }
+    track(name, props, { kit: true, path, transition });
   };
   pending.add(send);
   w.setTimeout(send, OWN_HELPER_MS);
