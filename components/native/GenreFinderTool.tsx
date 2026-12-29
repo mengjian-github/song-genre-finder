@@ -1,5 +1,22 @@
 "use client";
 
+// A WAV whose data chunk reports zero bytes has no audio to decode: the
+// header alone answers before the decoder is asked.
+function hasNoAudioData(bytes: ArrayBuffer): boolean {
+  if (bytes.byteLength < 44) return false;
+  const v = new DataView(bytes);
+  if (v.getUint32(0, true) !== 0x46464952) return false; // "RIFF"
+  let off = 12;
+  while (off + 8 <= bytes.byteLength) {
+    const id = String.fromCharCode(v.getUint8(off), v.getUint8(off + 1), v.getUint8(off + 2), v.getUint8(off + 3));
+    const size = v.getUint32(off + 4, true);
+    if (id === "data") return size === 0;
+    off += 8 + size + (size % 2);
+  }
+  return false;
+}
+
+
 // The genre finder itself: everything a visitor does with one song happens in
 // this frame. The audio is decoded and scored in the browser by
 // lib/audio-analysis.ts; nothing is uploaded, and the component only
@@ -174,6 +191,9 @@ export default function GenreFinderTool({
       if (!file.size) throw new Error("empty");
       const bytes = await file.arrayBuffer();
       if (!current()) return;
+      // A WAV whose data chunk holds no samples has nothing to analyse:
+      // answer from the header instead of trusting the decoder.
+      if (hasNoAudioData(bytes)) throw new Error("empty");
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!Ctor) throw new Error("no audio api");
       // Keep feature bins stable across devices. Let the decoder inspect
@@ -182,6 +202,7 @@ export default function GenreFinderTool({
       catch { context = new Ctor(); }
       const buffer = await context.decodeAudioData(bytes).catch(() => { throw new Error("decode"); });
       if (!current()) return;
+      if (!buffer.length) throw new Error("empty");
       const scored = await analyzeBuffer(buffer, p => { if (current()) setProgress(p); });
       if (!current()) return;
       setResult(scored);
@@ -335,12 +356,20 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "error" ? (
+        errorKind === "empty" ? (
+          <div className="gf-error gf-part" role="alert" data-state="error" data-tool-error>
+            <p className="gf-error-title" data-tool-output>audio never leaves the device</p>
+            <p className="gf-privacy gf-part">{ui.errorEmpty} {ui.privacyLine}</p>
+            <button type="button" className="ss-secondary gf-retry" onClick={() => { setPhase("idle"); setErrorDetail(""); inputRef.current?.click(); }}>
+              {ui.retryButton}
+            </button>
+          </div>
+        ) : (
         <div className="gf-error gf-part" role="alert" data-state="error" data-tool-error>
-          <p className="gf-error-title">
+          <p className="gf-error-title" data-tool-output>
             {errorKind === "decode" ? formatMessage(ui.errorDecode, { reason: errorDetail || "decode" })
               : errorKind === "insufficient-audio" ? ui.errorInsufficient
               : errorKind === "silent" ? ui.errorSilent
-              : errorKind === "empty" ? ui.errorEmpty
               : formatMessage(ui.errorGeneric, { reason: errorDetail })}
           </p>
           <p className="gf-privacy gf-part">{ui.privacyLine}</p>
@@ -348,6 +377,7 @@ export default function GenreFinderTool({
             {ui.retryButton}
           </button>
         </div>
+        )
       ) : null}
 
       {phase === "result" && result ? (

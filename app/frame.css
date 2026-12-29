@@ -722,7 +722,9 @@
 
   /* ── Header and footer ─────────────────────────────────────────────────── */
   .ss-header { position: relative; z-index: 20; container: ss-header / inline-size; }
-  .ss-header-row { grid-column: feature; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; container: ss-nav / inline-size; }
+  /* Inline containment ignores the links' intrinsic width. Give the row
+     its grid track even when a theme centres it with auto margins. */
+  .ss-header-row { grid-column: feature; inline-size: 100%; box-sizing: border-box; display: flex; flex-wrap: nowrap; align-items: center; gap: var(--ss-group); min-block-size: 64px; container: ss-nav / inline-size; }
   .ss-header-row > * { flex: none; }
   /* Reserve the brand and account first. Long labels can wrap inside their own link on one navigation row.
      The full four links plus a group switch to the drawer earlier on small laptops. */
