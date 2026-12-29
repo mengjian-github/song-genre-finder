@@ -92,7 +92,7 @@
     },
     {
       "question": "What if a run fails or a result looks wrong?",
-      "answer": "First try a different format (for example MP3 instead of WAV), cut a shorter clip of the part you care about, or open the page in a desktop browser — very long tracks can fail to decode on a phone. Silence, corruption or a non-audio file comes back as an explicit error, never an invented ranking, and a renamed file is analyzed the same as the original. If it still looks wrong, send it through the [contact page](/contact/) and say which section confused you."
+      "answer": "First try a different format (for example MP3 instead of WAV), cut a shorter clip of the part you care about, or open the page in a desktop browser — very long tracks can fail to decode on a phone. Silence, corruption or a non-audio file comes back as an explicit error, never an invented ranking. If it still looks wrong, send it through the [contact page](/contact/) and say which section confused you."
     }
   ],
   "lastUpdated": "2026-12-26",

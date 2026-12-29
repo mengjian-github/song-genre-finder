@@ -58,20 +58,21 @@ export default function HomePage({ content }: NativeRouteProps) {
                 key: "evidence",
                 title: "Measured evidence shown by the tool",
                 text: inline(
-                  "\u201cestimated 118 BPM, 89% below 250 Hz, beat correlation 0.74\u201d; frequency bands reported: 89% below 250 Hz and 7% at 250–2,000 Hz."
+                  "\u201cestimated 118 BPM, 89% below 250 Hz, beat correlation 0.74\u201d — the band split behind that 89% is in the technical detail."
                 ),
               },
               {
                 key: "sections",
                 title: "Section estimates",
                 text: inline(
-                  "At 0:00 and 0:12 the tool reported Electronic / Dance · 118 BPM (71/100 energy, 89% below 250 Hz) — the style stayed steady rather than changing mid-clip."
+                  "At 0:00 and 0:12 the tool reported Electronic / Dance · 118 BPM (71/100 energy) — the style stayed steady rather than changing mid-clip."
                 ),
               },
             ]}
           />
-          <h3>How to read this — and when a call can mislead</h3>
-          <Points
+          <details>
+            <summary>How to read this — and when a call can mislead</summary>
+            <Points
             items={[
               {
                 key: "separation",
@@ -103,7 +104,8 @@ export default function HomePage({ content }: NativeRouteProps) {
               },
             ]}
           />
-        </Section>
+            </details>
+          </Section>
         {sections.map((section) => (
           <Section key={section.id} id={section.id} title={section.title ? inline(section.title) : undefined} lead={section.body ? inline(section.body) : undefined}>
             {section.steps?.length ? <Points items={section.steps.map(point)} ordered /> : null}
