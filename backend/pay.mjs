@@ -288,20 +288,40 @@ export async function handlePayReturn(request, env) {
   await ensurePayTables(env);
   const order = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE id=?").bind(id).first();
   if (!order || order.status === "failed") return redirect(`${url.origin}/pricing/?checkout=unknown_order`);
+  // Verified buyer recovery on return: an order bound to a session this
+  // browser has lost signs the buyer back in and comes straight back here.
+  // It never hands the order to whoever opens the link (no shared guest access).
   const session = await readSession(env, request);
-  if (order.client_ref && (!session || session.id !== order.client_ref)) {
+  if (order.client_ref && !session) {
+    return redirect(`/api/auth/google/start?returnTo=${encodeURIComponent(url.pathname + url.search)}`);
+  }
+  if (order.client_ref && session.id !== order.client_ref) {
     return redirect(`${url.origin}/pricing/?checkout=wrong_buyer`);
   }
+  if (order.status === "refunded") return redirect(`${url.origin}/pricing/?checkout=refunded`);
   if (order.status !== "paid") {
     if (!order.stripe_session_id) return redirect(`${url.origin}/pricing/?checkout=pending`);
-    const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(order.stripe_session_id)}`, {
-      headers: { Authorization: `Bearer ${payKey(env)}` },
-    });
-    const data = await res.json().catch(() => ({}));
-    const settled = data && (data.payment_status === "paid" || data.status === "complete");
+    // Server-side retrieval of the exact original checkout; a network or
+    // Stripe failure leaves the order pending so the next visit retries.
+    let data = null;
+    try {
+      const res = await fetch(`https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(order.stripe_session_id)}`, {
+        headers: { Authorization: `Bearer ${payKey(env)}` },
+      });
+      data = await res.json();
+    } catch {
+      return redirect(`${url.origin}/pricing/?checkout=pending`);
+    }
+    // "complete" alone is not a payment: an async session completes before it
+    // is paid. Grant only on a settled, paid checkout that matches this
+    // project, this order, this environment's mode and the approved amount.
+    const settled = data && data.status === "complete" && data.payment_status === "paid";
     const paidAmount = data && typeof data.amount_total === "number" ? data.amount_total / 100 : null;
-    const amountOk = paidAmount === null || paidAmount === order.amount_usd || paidAmount === order.intro_usd;
-    if (!settled || !amountOk || (data.metadata && data.metadata.project && data.metadata.project !== env.SHIPSITE_PROJECT_ID)) {
+    const amountOk = paidAmount !== null && (paidAmount === order.amount_usd || paidAmount === order.intro_usd);
+    const meta = (data && data.metadata) || {};
+    const projectOk = meta.project === env.SHIPSITE_PROJECT_ID && meta.order_id === order.id;
+    const modeOk = typeof (data && data.livemode) !== "boolean" || data.livemode === (order.mode === "live");
+    if (!settled || !amountOk || !projectOk || !modeOk) {
       return redirect(`${url.origin}/pricing/?checkout=pending`);
     }
     await env.DB.prepare(
@@ -389,54 +409,97 @@ export async function handlePayWebhook(request, env) {
   if (!ok) return json({ ok: false, error: "invalid_signature" }, 400);
   let event;
   try { event = JSON.parse(payload); } catch { return json({ ok: false, error: "invalid_payload" }, 400); }
-  if (!env.DB || !event?.id || !event?.type) return json({ received: true });
+  // The direct webhook and the platform relay share one fulfillment handler.
+  // Process first (idempotent), mark the event only on success, so a failed
+  // write is retried by Stripe instead of being deduped away.
+  const result = await fulfillStripeEvent(event, env);
+  if (result && typeof result === "object" && result.error) return json({ ok: false, error: "fulfillment_failed" }, 503);
+  return json({ received: true, ...result });
+}
+
+// Shared fulfillment for one verified Stripe event: called by the site's
+// direct webhook and by the platform's relay (which verified the signature
+// itself). Returns result flags, or { error: true } when a write failed and
+// the delivery should be retried. Grants only settled payments that match
+// this project, order, mode and amount; leaves unpaid, refunded, mismatched
+// and unverifiable orders ungranted.
+export async function fulfillStripeEvent(event, env) {
+  if (!env.DB || !event?.id || !event?.type) return { received: true };
 
   // Acknowledge unrelated notifications without side effects.
-  const relevant = event.type === "checkout.session.completed" || event.type === "charge.refunded" || event.type === "customer.subscription.deleted";
-  if (!relevant) return json({ received: true, ignored: event.type });
+  const relevant = event.type === "checkout.session.completed" ||
+    event.type === "checkout.session.async_payment_succeeded" ||
+    event.type === "charge.refunded" ||
+    event.type === "customer.subscription.deleted";
+  if (!relevant) return { received: true, ignored: event.type };
 
   await ensurePayTables(env);
-  const fresh = await markEvent(env, event.id, event.type, event.data?.object?.metadata?.order_id ?? null);
-  if (!fresh) return json({ received: true, duplicate: true });
-
   const obj = event.data?.object ?? {};
   const findOrder = async () => {
     let row = null;
     if (obj.metadata?.order_id) row = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE id=?").bind(obj.metadata.order_id).first();
     if (!row && obj.client_reference_id) row = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE id=?").bind(obj.client_reference_id).first();
     if (!row && obj.payment_intent) row = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE stripe_payment_intent=?").bind(obj.payment_intent).first();
+    if (!row && obj.subscription) row = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE stripe_subscription_id=?").bind(obj.subscription).first();
     return row ?? null;
   };
 
-  if (event.type === "checkout.session.completed") {
+  if (event.type === "checkout.session.completed" || event.type === "checkout.session.async_payment_succeeded") {
     const order = await findOrder();
     // A signature proves the account only: the event must match this
     // project's saved checkout, or it is left ungranted.
-    if (!order || order.status === "paid") return json({ received: true });
-    if (!obj.metadata || obj.metadata.project !== env.SHIPSITE_PROJECT_ID || obj.metadata.order_id !== order.id) {
-      return json({ received: true, mismatch: true });
+    if (!order || order.status !== "pending") return { received: true };
+    // A completed session can still be unpaid (async payment methods).
+    if (obj.payment_status !== "paid") return { received: true, unpaid: true };
+    if (!obj.metadata || obj.metadata.project !== env.SHIPSITE_PROJECT_ID || obj.metadata.order_id !== order.id || order.project !== env.SHIPSITE_PROJECT_ID) {
+      return { received: true, mismatch: true };
     }
-    if (order.mode !== obj.mode) return json({ received: true, mismatch: true });
+    // Stripe's session `mode` is subscription/payment, not the order's
+    // live/test mode column — match on livemode only.
+    if (typeof obj.livemode === "boolean" && obj.livemode !== (order.mode === "live")) {
+      return { received: true, mismatch: true };
+    }
     const paidAmount = typeof obj.amount_total === "number" ? obj.amount_total / 100 : null;
-    if (paidAmount !== null && paidAmount !== order.amount_usd && paidAmount !== order.intro_usd) {
-      return json({ received: true, amount_mismatch: true });
+    if (paidAmount === null || (paidAmount !== order.amount_usd && paidAmount !== order.intro_usd)) {
+      return { received: true, amount_mismatch: true };
     }
-    await env.DB.prepare(
-      "UPDATE shipsite_orders SET status='paid', stripe_payment_intent=?, stripe_subscription_id=?, stripe_customer_id=?, updated_ms=? WHERE id=? AND status!='paid'"
-    )
-      .bind(obj.payment_intent ?? null, obj.subscription ?? null, obj.customer ?? null, Date.now(), order.id)
-      .run();
-    const freshOrder = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE id=?").bind(order.id).first();
-    await grantOrder(env, freshOrder, passExpiry(freshOrder));
-    await recordEvent(env, "purchase_completed", { order_id: order.id, tier: order.tier_id, amount_usd: paidAmount ?? order.amount_usd, provider: "stripe" });
-    return json({ received: true, granted: true });
+    try {
+      await env.DB.prepare(
+        "UPDATE shipsite_orders SET status='paid', stripe_payment_intent=?, stripe_subscription_id=?, stripe_customer_id=?, updated_ms=? WHERE id=? AND status!='paid'"
+      )
+        .bind(obj.payment_intent ?? null, obj.subscription ?? null, obj.customer ?? null, Date.now(), order.id)
+        .run();
+      const freshOrder = await env.DB.prepare("SELECT * FROM shipsite_orders WHERE id=?").bind(order.id).first();
+      await grantOrder(env, freshOrder, passExpiry(freshOrder));
+      await recordEvent(env, "purchase_completed", { order_id: order.id, tier: order.tier_id, amount_usd: paidAmount, provider: "stripe" });
+      await markEvent(env, event.id, event.type, order.id);
+    } catch {
+      return { error: true };
+    }
+    return { received: true, granted: true };
   }
 
   const order = await findOrder();
-  if (!order) return json({ received: true, ignored: true });
-  await revokeOrder(env, order);
-  await recordEvent(env, event.type === "charge.refunded" ? "purchase_refunded" : "subscription_ended", {
-    order_id: order.id, tier: order.tier_id, amount_usd: order.amount_usd, provider: "stripe",
-  });
-  return json({ received: true, revoked: true });
+  if (!order) return { received: true, ignored: true };
+  if (event.type === "charge.refunded") {
+    // Refunds dedupe by the refund object id, so a retry or a second event
+    // about the same refund never revokes and reports twice.
+    if (!(await markEvent(env, `refund:${obj.id}`, event.type, order.id))) return { received: true, duplicate_refund: true };
+    if (order.status === "refunded") return { received: true };
+  }
+  try {
+    if (event.type === "charge.refunded") {
+      await env.DB.prepare("UPDATE shipsite_orders SET status='refunded', updated_ms=? WHERE id=? AND status!='refunded'")
+        .bind(Date.now(), order.id)
+        .run();
+    }
+    await revokeOrder(env, order);
+    await recordEvent(env, event.type === "charge.refunded" ? "purchase_refunded" : "subscription_ended", {
+      order_id: order.id, tier: order.tier_id, amount_usd: order.amount_usd, provider: "stripe",
+    });
+    await markEvent(env, event.id, event.type, order.id);
+  } catch {
+    return { error: true };
+  }
+  return { received: true, revoked: true };
 }

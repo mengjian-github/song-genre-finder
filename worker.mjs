@@ -2,6 +2,7 @@ import { handleShipsiteAuth } from "./lib/shipsite-auth.mjs";
 import { handleShipsiteRelay } from "./lib/shipsite-relay.mjs";
 // CSP script-src (CSP_SCRIPT_SRC wrangler var):
 import { handleApi } from "./backend/api.mjs";
+import { fulfillStripeEvent } from "./backend/pay.mjs";
 //   unset / anything else -> no script-src of either kind (the default). The
 //                            enforced header still carries base-uri,
 //                            object-src, frame-src, frame-ancestors and
@@ -208,7 +209,16 @@ export default {
     // The site's own API routes answer before the asset layer.
     const shipsiteAuthResponse = await handleShipsiteAuth(request, env, { projectId: "prj_4aa0aa5a-eb2" });
     if (shipsiteAuthResponse) return shipsiteAuthResponse;
-    const shipsiteRelayResponse = await handleShipsiteRelay(request, env, { projectId: "prj_4aa0aa5a-eb2", fulfill: async () => ({ received: true }) });
+    // The platform's verified Stripe relay shares this site's one fulfillment
+    // handler with the direct webhook, so a relay-delivered event grants,
+    // revokes and dedupes exactly like a signed webhook delivery.
+    const shipsiteRelayResponse = await handleShipsiteRelay(request, env, {
+      projectId: env.SHIPSITE_PROJECT_ID,
+      fulfill: (event, e) => fulfillStripeEvent(event, e),
+      // The preview takes test payments, so its relay deliveries carry
+      // livemode=false; production stays live-only.
+      allowTestMode: env.SHIPSITE_ENVIRONMENT !== "production",
+    });
     if (shipsiteRelayResponse) return shipsiteRelayResponse;
 
     // Backend smoke probe: the platform's build check curls this.

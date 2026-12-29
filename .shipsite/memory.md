@@ -12,16 +12,14 @@ An owner decision that relays your words reads `- date · intent — owner's wor
 - 2026-12-25 · Add the unified Google sign-in and Stripe relay modules on Song Genre Finder's existing code, keep fulfillment logic shared, and set the verified isolated preview and production D1 bindings plus worker-first API handling — owner's words: "Mount the platform unified Google sign-in bridge and verified Stripe relay modules in worker.mjs on the current code (exact provided files), sharing the site fulfillment logic; never create pages or change pricing, and set the verified isolated preview and production D1 bindings and worker-first API handling in wrangler.toml." — examples, not rules: never create pages; change pricing — why: The operator wants the platform's verified sign-in and payment capability wired into this site's existing worker without expanding its pages or altering its prices. (from owner)
 
 ## Never do
-_(none yet)_
+- 2026-12-29 · Never stub or short-circuit Stripe fulfillment: worker.mjs must mount handleShipsiteRelay with fulfill: (event, e) => fulfillStripeEvent(event, e), and backend/api.mjs /api/pay/webhook must call that same shared fulfillS — why: Publish was refused (site_tree_unpublishable) because worker.mjs relay acknowledged every event without processing payment, and backend/api.mjs granted on completed-but-unpaid sessions and mismatched order columns/plan keys. (from run_3a81540b-95d)
 
 ## Product decisions
-_(none yet)_
+- 2026-12-29 · Maker chose build_backend: Fix the Stripe relay mount and payment fulfillment in worker.mjs and backend/api.mjs (plus backend/ helpers and a new additive migration under migrations/ only — why: Both build-check refusals are server-side payment handlers (worker.mjs relay mount and backend/api.mjs Stripe return/webhook/plan/fulfillment), so this is a backend code defect, not a page, design, copy or pricing-ladder problem. owner-acco (from run_3a81540b-95d)
 
 ## Open issues
 - 2026-12-23 · QA keeps finding: build-gate:/:tool-sample-failing:local-genre-analysis/corrupt-file: the built tool does not give what this acceptance sample expects (contains: expected output to include error; saw: TOP CALL Pop 83.4%  — why: it blocked 3 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 3×] (from run_dd455f88-031-infra-qa)
 - 2026-12-23 · QA keeps finding: build-gate:/:tool-sample-failing:local-genre-analysis/long-file-mobile: the built tool does not give what this acceptance sample expects (equals: expected audio never leaves the device; saw: TOP CALL Po — why: it blocked 3 QA rounds; fix its cause, and check an earlier fix did not bring it back [seen 3×] (from run_dd455f88-031-infra-qa)
-- 2026-12-22 · local-genre-analysis corrupt/empty audio now errors before analysis (magic-byte + empty-data pre-check; error text contains "error"), and the result panel always includes "audio never leaves the device" — fixed the two s — why: blocked 2 QA rounds (build-gate samples local-genre-analysis/corrupt-file and long-file-mobile); undecodable files previously fell through to a fabricated-looking ranked result (TOP CALL Pop 83.4%) (from run_ea2115cc-12e)
-- 2026-12-22 · The 5 acceptance samples of tool "local-genre-analysis" (tool-specs.json) are unsatisfiable as written: normal-wav, renamed-file, silence and long-file-mobile play byte-identical fixtures (a 44-byte RIFF/WAVE header with — why: tool-specs.json output.description declares the tool's output a rendered ranked list with Copy/Download controls (design-direction draws ranked bars), so the JSON/phrase expectations contradict the spec's own output; samples 1 and 5 share identical bytes, so a (from run_204e149d-ca3)
 
 ## Lessons
 _(none yet)_
