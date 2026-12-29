@@ -4,39 +4,40 @@
   "h1": "Pricing that fits how many songs you tag",
   "heroText": "Made for independent artists, DJs and small catalog owners who tag the same numbers into release forms week after week. Start free in your browser; pay only when the volume grows.",
   "ctas": [],
+  "lastUpdated": "2026-12-26",
   "sections": [
     {
       "id": "plans",
       "title": "Plans",
-      "body": "Every paid plan buys the same analysis in your browser — more volume, more files per run and CSV export.",
+      "body": "Every paid plan buys the same analysis in your browser — more volume, more files per run and CSV export. The exact limits for each plan are in the comparison table below.",
       "items": [
         {
           "title": "Free — try it with your own songs",
-          "body": "$0. Five songs a month, one file at a time: full genre ranking with evidence, BPM, energy and section changes. No account needed to analyze; one result downloads as CSV at a time."
+          "body": "$0. Full genre ranking with evidence, BPM, energy and section changes. No account needed to analyze."
         },
         {
           "title": "Pro — for weekly tagging sessions",
-          "body": "$4.5 first month ~~$9~~ for new customers, then $9/mo. 150 songs a month, up to 10 files per run, and CSV export of every result."
+          "body": "$4.5 first month ~~$9~~ for new customers, then $9/mo. Queue a whole folder of songs and pick up a finished CSV when you come back."
         },
         {
           "title": "Pro yearly — two months free",
-          "body": "$7.50/mo, save 17%, billed $90 yearly. Same monthly Pro allowances and CSV export as the monthly plan."
+          "body": "$7.50/mo, about two months free against paying monthly — the same Pro plan, all year, at the lower rate."
         },
         {
           "title": "Studio — for catalogs and small teams",
-          "body": "$10 first month ~~$20~~ for new customers, then $20/mo. 600 songs a month, up to 50 files per run, CSV export, and 3 team seats in one workspace."
+          "body": "$10 first month ~~$20~~ for new customers, then $20/mo. Whole catalogs in one sitting, with seats for everyone who tags."
         },
         {
           "title": "Studio yearly — two months free",
-          "body": "$16.50/mo, save 18%, billed $198 yearly. Same 600 songs a month, 50 files per run, CSV export and 3 team seats as monthly Studio."
+          "body": "$16.50/mo, about two months free against paying monthly — the same Studio plan, all year, at the lower rate."
         },
         {
           "title": "14-Day Pass — finish this week's batch",
-          "body": "$7 once. 60 songs in 14 days, up to 10 files per run, CSV export. No subscription to cancel; it simply ends."
+          "body": "$7 once. Finish this week's batch without signing up for anything — the pass simply ends."
         },
         {
           "title": "50 Songs — buy once, label whenever",
-          "body": "$10 once. 50 songs that never expire, up to 10 files per run, CSV export. No renewal to remember."
+          "body": "$10 once. A batch of analyses ready when you are — nothing renews and nothing expires."
         }
       ]
     },
@@ -173,6 +174,7 @@
           "@type": "Brand",
           "name": "Song Genre Finder"
         },
+        "dateModified": "2026-12-26",
         "offers": [
           {
             "@type": "Offer",

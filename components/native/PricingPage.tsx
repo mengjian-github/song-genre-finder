@@ -44,7 +44,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$4.5",
       period: "first month, then $9/mo",
       terms: "~~$9/mo~~ for new customers",
-      features: ["Stop analysing one song at a time: load up to 10 files in a single run and the queue works while you don't", <small className="ss-smallprint">150 songs a month · up to 10 files per run · CSV export of every result</small>],
+      features: ["No more waiting on one song at a time: drop a whole batch, walk away, and come back to every result as a finished CSV", <small className="ss-smallprint">150 songs a month · up to 10 files per run · CSV export of every result</small>],
       billing: "month",
       featured: true,
       action: <a className="ss-button" href="/api/pay/checkout?plan=pro" data-shipsite-checkout data-product="pro">Get Pro</a>,
@@ -54,7 +54,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$10",
       period: "first month, then $20/mo",
       terms: "~~$20/mo~~ for new customers, then $20/mo from the second month",
-      features: ["Whole releases in one sitting: 50-file runs, 4× the monthly songs and 3 team seats in one workspace", <small className="ss-smallprint">600 songs a month · up to 50 files per run · CSV export · 3 team seats</small>],
+      features: ["Tag a whole catalog in one sitting: the batch runs on its own while you review the first results, and your whole team works in one workspace", <small className="ss-smallprint">600 songs a month · up to 50 files per run · CSV export · 3 team seats</small>],
       billing: "month",
       action: <a className="ss-button" href="/api/pay/checkout?plan=studio" data-shipsite-checkout data-product="studio">Get Studio</a>,
     },
@@ -63,7 +63,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$7.50",
       period: "per month",
       terms: "billed $90 yearly — 17% under twelve months at the regular $9/mo ($108); a new customer's first year instead costs $103.50 with the $4.50 intro month",
-      features: ["Everything Pro — 10-file runs and every result as CSV — all year, at about $1.25 a week", <small className="ss-smallprint">150 songs a month · up to 10 files per run · CSV export of every result</small>],
+      features: ["Everything Pro — 10-file runs and every result as CSV — all year, at about $1.25 a week"],
       billing: "year",
       action: <a className="ss-button" href="/api/pay/checkout?plan=pro-annual" data-shipsite-checkout data-product="pro-annual">Get Pro yearly</a>,
     },
@@ -72,7 +72,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
       price: "$16.50",
       period: "per month",
       terms: "billed $198 yearly — 18% under twelve months at the regular $20/mo ($240); a new customer's first year instead costs $230 with the $10 intro month",
-      features: ["Everything Studio — 50-file runs, team seats, every result as CSV — all year at the lower rate", <small className="ss-smallprint">600 songs a month · up to 50 files per run · CSV export · 3 team seats</small>],
+      features: ["Everything Studio — 50-file runs, team seats, every result as CSV — all year at the lower rate"],
       billing: "year",
       action: <a className="ss-button" href="/api/pay/checkout?plan=studio-annual" data-shipsite-checkout data-product="studio-annual">Get Studio yearly</a>,
     },
@@ -171,7 +171,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
                   <caption>{section.table.caption}</caption>
                   <thead>
                     <tr>
-                      <th scope="col">What changes</th>
+                      <th scope="col" style={{ whiteSpace: "nowrap" }}>What changes</th>
                       {(section.table.columns ?? []).map((column) => (
                         <th key={column} scope="col">{column}</th>
                       ))}
@@ -198,6 +198,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
             <Faq items={faq} />
           </section>
         ) : null}
+        <p className="ss-small" style={{ marginTop: "var(--space-4)" }}>Last updated: {content.lastUpdated}</p>
       </main>
       <SiteFooter config={siteConfig} />
     </>
