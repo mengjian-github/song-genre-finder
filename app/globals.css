@@ -104,6 +104,20 @@
    the left keeps the drop zone filling the panel. Inputs align on one edge. */
 .gf-workbench .ss-tool-body { gap: var(--sp-4); }
 
+/* The result anchor is mounted before the first reading. Give that space
+   to the input until progress, a result or an error actually appears. */
+.gf-workbench .ss-tool-body:has(> .ss-tool-part:last-child > #reading-results:only-child:empty) {
+  & > .ss-tool-part:first-child {
+    grid-column: 1 / -1;
+    padding-inline-end: 0;
+  }
+  & > .ss-tool-part:last-child {
+    position: absolute;
+    border-inline-start: 0;
+    padding-inline-start: 0;
+  }
+}
+
 /* Phone: the workbench stacks, so a tall left column (drop zone, run
    controls, privacy line) would sit between the start button and the result.
    Keep the order the tool is used — inputs, start, result, its controls,

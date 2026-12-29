@@ -202,7 +202,11 @@ export function noteOwnReport(url: unknown, body: unknown, receipt?: Promise<Res
 // Pair legacy anonymous helpers on the actual click, not on a timer.
 // Neither the checkout URL nor the site's own request is changed. A
 // consent-linked press must keep the delegate's checkout reference.
-type Press = { event: Event; requests: Map<object, Promise<boolean>> };
+type Press = {
+  event: Event;
+  requests: Map<object, Promise<boolean>>;
+  sent?: { kit: boolean; plan: string; key: string };
+};
 let press: Press | undefined;
 function notePress(body: unknown, response: Promise<Response>) {
   if (!press?.event.eventPhase || typeof body !== "string" || !mayReport()) return;
@@ -307,8 +311,20 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}|${stem ?? ""}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now, body);
+  // A delegated plan link can also call track() in its own React handler.
+  // Pair only the two senders inside that dispatch. A plan alone cannot
+  // stand in for a different offer, another press or a checkout request.
+  const click = name === "cta_click" && press?.event.eventPhase && mayReport() ? press : undefined;
+  const plan = body.plan_id;
+  const tag = click && typeof plan === "string" && /^[\w.-]{1,40}$/.test(plan) &&
+    (body.offer_id === undefined || body.offer_id === plan) && body.offer === undefined
+    ? { kit: !!options.kit, plan, key: JSON.stringify([path, body.moment, body.variant, body.probe,
+        body.sample, body.demo, body.source, body.sample_code]) } : undefined;
+  const previous = click?.sent;
+  if (tag && previous && tag.kit !== previous.kit && tag.plan === previous.plan && tag.key === previous.key) return;
   const recent = name === "page_view" ? lastViews : last;
   if (now - (recent.get(key) ?? 0) < REPEAT_MS) return;
+  if (click && tag) click.sent = tag;
   recent.set(key, now);
   (w.__shipsiteEvents ||= []).push({ name, path, at: new Date(now).toISOString(), props: body, ...(options.kit ? { kit: true } : {}) } satisfies Recorded);
   if (!mayReport()) return;

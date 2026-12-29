@@ -15,7 +15,7 @@
 
 /** Every string the site's code uses, in the primary language. */
 const primary = {
-  skipToTool: "Skip to the genre finder",
+  skipToTool: "Skip to main content",
   toolTitle: "Find the genre of a song",
   chooseFile: "Choose an audio file",
   chooseFileHint: "MP3, WAV, M4A or another format your browser can play. Nothing leaves your device.",
