@@ -15,9 +15,16 @@ export function ShipsiteHeaderMenu({ className, children }: {
     function dismiss(event: Event) {
       if (menu?.open && !event.composedPath().includes(menu)) menu.open = false;
     }
+    // A container query can swap the two menus without resizing the window.
+    // Forget the open state of the one that left the layout, without moving focus.
+    const visibility = new ResizeObserver(() => {
+      if (menu.open && !menu.getClientRects().length) menu.open = false;
+    });
+    visibility.observe(menu);
     doc.addEventListener("pointerdown", dismiss, true);
     doc.addEventListener("focusin", dismiss, true);
     return () => {
+      visibility.disconnect();
       doc.removeEventListener("pointerdown", dismiss, true);
       doc.removeEventListener("focusin", dismiss, true);
     };

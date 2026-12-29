@@ -122,8 +122,16 @@ function visitId(): string {
 const last = new Map<string, number>();
 const lastViews = new Map<string, number>();
 
+// A split audio result offers two independent exports in the same attempt.
+// Only these fixed labels distinguish them. Never key on a file name or URL.
+function exportTrack(name: string, props: unknown): "vocals" | "backing" | undefined {
+  if (name !== "export" || !props || typeof props !== "object") return;
+  const track = (props as Props).track;
+  if (track === "vocals" || track === "backing") return track;
+}
+
 /** Reports the site's own helper sent to the events route itself (name, when), for trackSeen; the kit's own sends excluded. */
-const ownReports: Array<{ name: string; path: string; at: number }> = [];
+const ownReports: Array<{ name: string; path: string; at: number; track?: string }> = [];
 const pending = new Set<() => void>();
 let ownWalls = new WeakSet<object>();
 function wallToken(props: unknown): object | undefined {
@@ -149,12 +157,13 @@ function sentBySite(name: string, path: string, at: number, props?: unknown, rec
     }
     return;
   }
-  if (receipt) {
-    receipt.then(r => { if (r.ok !== false) sentBySite(name, path, at); }, (): void => undefined);
-    return;
-  }
-  ownReports.push({ name: canonical(name), path, at });
-  if (ownReports.length > 100) ownReports.shift();
+  const report = { name: canonical(name), path, at, track: exportTrack(canonical(name), props) };
+  const record = () => {
+    ownReports.push(report);
+    if (ownReports.length > 100) ownReports.shift();
+  };
+  if (receipt) receipt.then(r => { if (r.ok !== false) record(); }, (): void => undefined);
+  else record();
 }
 let kitSending = false;
 
@@ -293,7 +302,9 @@ export function track(name: string, props: Readonly<Record<string, unknown>> = {
   if (firstPartyOnly) {
     for (const field of Object.keys(body)) if (/^(referrer|referer|source|utm_.*)$/i.test(field)) delete body[field];
   }
-  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}`;
+  const stem = exportTrack(name, body);
+  if (name === "export" && !stem) delete body.track;
+  const key = `${body.sample_code ?? ""}|${body.probe || 0}|${name}|${path}|${String(body.attempt_id ?? "")}|${body.offer_id ?? ""}|${body.variant ?? ""}|${body.moment ?? ""}|${stem ?? ""}`;
   const now = Date.now();
   if (!options.kit && mayReport()) sentBySite(name, path, now, body);
   const recent = name === "page_view" ? lastViews : last;
@@ -365,12 +376,14 @@ export function trackSeen(name: string, props: Readonly<Record<string, unknown>>
   if (measurementMode === "session" && !mayReport()) return;
   const path = w.location.pathname || "/";
   const wall = canonical(name) === "paywall_shown" ? wallToken(props) : undefined;
+  const stem = exportTrack(canonical(name), props);
   const seenAt = Date.now();
   if (!mayReport()) return track(name, props, { kit: true });
   const send = () => {
     if (!pending.delete(send)) return;
     const own = wall ? ownWalls.delete(wall) : ownReports.some((report) =>
-      report.name === canonical(name) && report.path === path && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
+      report.name === canonical(name) && report.path === path && (!stem || !report.track || stem === report.track)
+      && Math.abs(report.at - seenAt) <= OWN_HELPER_MS);
     if (!own) track(name, props, { kit: true, path });
   };
   pending.add(send);

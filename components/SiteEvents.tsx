@@ -56,7 +56,7 @@ function watch(): void {
   const sampling = new WeakSet<Element>();
   const selecting = new WeakMap<Element, number>();
   const preparing = new WeakMap<Element, { at: number; path: string }>();
-  const example = "[data-audio-example], [data-product-demo='public-sample'], [data-shipsite-sample]";
+  const example = "[data-audio-example], [data-shipsite-example], [data-product-demo='public-sample'], [data-shipsite-sample]";
   const rootOf = (e: Event) => e.target instanceof Element ? e.target.closest(TOOL_FRAME) : null;
   function selected(e: Event) {
     const root = rootOf(e);
@@ -145,9 +145,30 @@ function watch(): void {
     const root = rootOf(event);
     if (control.closest(example) || (root && sampling.has(root))) return;
     const format = control.getAttribute("data-shipsite-export") || control.getAttribute("data-tool-download") || "";
-    trackSeen("export", /^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {});
+    const stem = exportStem(control, root);
+    trackSeen("export", {
+      ...(/^[a-z0-9][a-z0-9_.-]{0,19}$/i.test(format) ? { format } : {}),
+      ...(stem ? { track: stem } : {}),
+    });
   }, true);
   try { installShipsiteFunnel(trackFunnel, mayReport); } catch { /* the page keeps working */ }
+}
+
+// New controls can label a stem. Older splitters emit a pair of local WAV
+// links in one finished result. Match only fixed suffixes, never read the
+// input name, the download name or a URL into analytics.
+function exportStem(control: Element, root: Element | null): "vocals" | "backing" | undefined {
+  const explicit = control.getAttribute("data-shipsite-export-track");
+  if (explicit !== null) return explicit === "vocals" || explicit === "backing" ? explicit : undefined;
+  if (root?.getAttribute("data-capability") !== "separate-song") return;
+  const output = control.closest('[data-tool-output][data-state="ready"]');
+  if (!output || output.closest(TOOL_FRAME) !== root) return;
+  const links = output.querySelectorAll('a[download][href^="blob:"]');
+  if (links.length !== 2 || !Array.from(links).every(link => link.closest(TOOL_FRAME) === root)) return;
+  const voice = output.querySelector('a[href^="blob:"][download$="-vocals.wav"]');
+  const music = output.querySelector('a[href^="blob:"][download$="-backing.wav"]');
+  if (!voice || !music) return;
+  return control === voice ? "vocals" : control === music ? "backing" : undefined;
 }
 
 // A short UTC lookup window, deliberately no visitor id, URL or error payload.

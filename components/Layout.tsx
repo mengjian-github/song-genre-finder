@@ -115,6 +115,10 @@ const paragraph = (node: ReactNode) => (typeof node === "string" || typeof node 
   ? <>{String(node).split(/\n{2,}/).filter((text) => text.trim()).map((text, index) => <p key={index}>{inline(text)}</p>)}</>
   : node);
 
+// A component or fragment may return its own paragraphs. A surrounding
+// <p> would close early on HTML parse and force React to rebuild the page.
+const plainSlot = (value: ReactNode) => value == null || typeof value !== "object";
+
 // A nested heading closes its parent in the HTML parser, leaving an empty
 // labelled heading and breaking hydration. Keep the kit's level and anchor.
 // Older sites may supply a heading with inline formatting or its own link target.
@@ -235,10 +239,11 @@ export function Dropzone({ children, className, over, file, choose }: { children
 /** The tool's one filled primary button. Not ready: the same colour, faded, with the hint saying what it waits for. */
 export function PrimaryAction({ hint, className, children, type = "button", ...button }: ButtonHTMLAttributes<HTMLButtonElement> & { hint?: ReactNode }) {
   const notReady = Boolean(button.disabled || button["aria-disabled"] === true || button["aria-disabled"] === "true");
+  const Hint = plainSlot(hint) ? "p" : "div";
   return (
     <div className="ss-action">
       <button type={type} {...button} className={join("ss-primary", className)}>{children}</button>
-      {notReady && hint ? <p className="ss-hint">{hint}</p> : null}
+      {notReady && hint ? <Hint className="ss-hint">{hint}</Hint> : null}
     </div>
   );
 }
@@ -275,6 +280,7 @@ function framed(child: ReactNode, index: number): ReactNode {
 
 /** One section of the page: the heading on top, the parts below it, the system's spacing between and around them. */
 export function Section({ id, title, lead, aside, band, level = 2, className, children }: SectionProps) {
+  const Lead = plainSlot(lead) ? "p" : "div";
   const Heading = `h${level}` as "h1" | "h2" | "h3";
   const titleId = id && title ? `${id}-title` : undefined;
   const body = Children.toArray(children);
@@ -291,7 +297,7 @@ export function Section({ id, title, lead, aside, band, level = 2, className, ch
         {title || lead ? (
           <div className="ss-head">
             {title ? <Heading id={titleId}>{headingContent(title, id)}</Heading> : null}
-            {lead ? <p className="ss-lead lead">{inline(lead)}</p> : null}
+            {lead ? <Lead className="ss-lead lead">{inline(lead)}</Lead> : null}
           </div>
         ) : null}
         {body.length || aside ? (
@@ -425,11 +431,15 @@ export function PlanCard({ name, price, period, terms, features, action, feature
   name: ReactNode; price: ReactNode; period?: ReactNode; terms?: ReactNode; features?: readonly ReactNode[];
   action?: ReactNode; featured?: boolean; billing?: "month" | "year"; children?: ReactNode; className?: string;
 }) {
+  const Amount = plainSlot(price) ? "span" : "div";
+  const Period = plainSlot(period) ? "span" : "div";
+  const Price = Amount === "span" && Period === "span" ? "p" : "div";
+  const Terms = plainSlot(terms) ? "p" : "div";
   return (
     <article className={join("ss-plan", className)} data-featured={featured ? "" : undefined} data-billing={billing}>
       <h3 className="ss-plan-name">{headingContent(name)}</h3>
-      <p className="ss-plan-price"><span className="ss-plan-amount">{price}</span>{period ? <span className="ss-plan-period">{period}</span> : null}</p>
-      {terms ? <p className="ss-plan-terms">{inline(terms)}</p> : null}
+      <Price className="ss-plan-price"><Amount className="ss-plan-amount">{price}</Amount>{period ? <Period className="ss-plan-period">{period}</Period> : null}</Price>
+      {terms ? <Terms className="ss-plan-terms">{inline(terms)}</Terms> : null}
       {features?.length ? <ul className="ss-plan-features">{features.map((feature, index) => <li key={index}>{inline(feature)}</li>)}</ul> : null}
       {children}
       {action ? <ShipsitePlanAction>{action}</ShipsitePlanAction> : null}
