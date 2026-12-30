@@ -70,7 +70,8 @@ export default function HomePage({ content }: NativeRouteProps) {
               },
             ]}
           />
-          <details>
+          <figure className="ss-figure">
+            <details>
             <summary>How to read this — and when a call can mislead</summary>
             <Points
             items={[
@@ -105,11 +106,13 @@ export default function HomePage({ content }: NativeRouteProps) {
             ]}
           />
             </details>
+          </figure>
           </Section>
         {sections.map((section) => (
           <Section key={section.id} id={section.id} title={section.title ? inline(section.title) : undefined} lead={section.body ? inline(section.body) : undefined}>
             {section.steps?.length ? <Points items={section.steps.map(point)} ordered /> : null}
             {section.items?.length ? <Points items={section.items.map(point)} /> : null}
+            {section.id === "why-local" ? <p className="ss-small">Last updated: {content.lastUpdated}</p> : null}
           </Section>
         ))}
         {faq.length ? (
@@ -117,7 +120,6 @@ export default function HomePage({ content }: NativeRouteProps) {
             <Faq items={faq} />
           </Section>
         ) : null}
-        <p className="ss-small">Last updated: {content.lastUpdated}</p>
         <section className="ss-section ss-band ss-closing ss-lines home-back">
           <div className="ss-container">
             <h2>Analyze another song</h2>

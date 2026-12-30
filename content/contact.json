@@ -4,6 +4,7 @@
   "h1": "Contact Song Genre Finder",
   "heroText": "The message form below reaches the site's owner directly. Tell us what you need and include enough detail to act on it.",
   "ctas": [],
+  "lastUpdated": "2026-12-29",
   "sections": [
     {
       "id": "what-to-write",
@@ -47,6 +48,7 @@
     "publisher": {
       "@type": "Organization",
       "name": "Song Genre Finder"
-    }
+    },
+    "dateModified": "2026-12-29"
   }
 }

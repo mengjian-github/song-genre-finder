@@ -12,6 +12,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
     body?: string;
     items?: { title: string; body: string }[];
   }[];
+  const lastUpdated = (content as { lastUpdated?: string }).lastUpdated;
   const whatToWrite = sections.find((section) => section.id === "what-to-write");
   const rest = sections.filter((section) => section.id !== "what-to-write");
 
@@ -45,6 +46,7 @@ export default function ContactPage({ content }: NativeRouteProps) {
             {section.body ? <p>{inline(section.body)}</p> : null}
           </Section>
         ))}
+        {content.lastUpdated ? <p className="ss-small">Last updated: {content.lastUpdated}</p> : null}
       </main>
       <SiteFooter config={siteConfig} />
     </>
