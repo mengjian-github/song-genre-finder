@@ -44,7 +44,7 @@
     {
       "id": "paid-value",
       "title": "Try the paid output before you pay",
-      "body": "Nothing about a paid export is hidden. Open the home page, press Try a sample, wait for the ranking, then press Download CSV: the file you get free is the same output every paid plan writes for each of its files. Paid plans add volume (more songs, more files per run) and a CSV line for every result in the batch, not a different or locked-down format."
+      "body": "Nothing about a paid export is hidden. Open the [song genre finder](/), press Try a sample, wait for the ranking, then press Download CSV: the file you get free is the same output every paid plan writes for each of its files. Paid plans add volume (more songs, more files per run) and a CSV line for every result in the batch, not a different or locked-down format."
     },
     {
       "id": "comparison",

@@ -312,7 +312,22 @@ export function Section({ id, title, lead, aside, band, level = 2, className, ch
   );
 }
 
-export type Point = { title?: ReactNode; text?: ReactNode; key?: string };
+export type Point = { title?: ReactNode; text?: ReactNode; body?: unknown; key?: string };
+
+// Older native pages pass a section step through as { title, body }.
+// Explicit text (including empty or null) wins. Some records also carry
+// unrelated data in body, so only accept prose or a rendered element.
+function pointCopy({ text, body }: Point): ReactNode {
+  if (text !== undefined) return text;
+  return typeof body === "string" || isValidElement(body) ? body : null;
+}
+
+function pointDescription(item: Point) {
+  const copy = pointCopy(item);
+  if (!copy) return null;
+  if (item.text !== undefined) return <span>{inline(copy)}</span>;
+  return <div className="ss-flow">{paragraph(copy)}</div>;
+}
 
 /** Columns `count` points take at full width: two or four in two, three or more in three. */
 export function pointColumns(count: number): number {
@@ -325,9 +340,9 @@ export function pointColumns(count: number): number {
 // Count the visible label of an inline link, never its URL.
 function pointTrio(items: readonly Point[]) {
   if (items.length !== 3) return undefined;
-  const lengths = items.map(({ title, text }) => {
-    if (!textOf(title).trim()) return 0;
-    return textOf(inline(text)).trim().replace(/\s+/g, " ").replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g, "xx").length;
+  const lengths = items.map((item) => {
+    if (!textOf(item.title).trim()) return 0;
+    return textOf(inline(pointCopy(item))).trim().replace(/\s+/g, " ").replace(/[\u3040-\u30ff\u3400-\u9fff\uac00-\ud7af]/g, "xx").length;
   });
   const shortest = Math.min(...lengths);
   const longest = Math.max(...lengths);
@@ -346,7 +361,7 @@ export function Points({ items, ordered, className }: { items: readonly Point[];
           <li key={item.key ?? index}>
             <div className="ss-point">
               {item.title ? <strong className="ss-point-title">{inline(item.title)}</strong> : null}
-              {item.text ? <span>{inline(item.text)}</span> : null}
+              {pointDescription(item)}
             </div>
           </li>
         ))}
