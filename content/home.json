@@ -20,6 +20,19 @@
       "id": "tool",
       "title": "What the song genre finder heard",
       "body": "If your track starts with a solo piano and ends with a heavy beat, the first label can tell only part of the story. Start with the five matches. Then listen to the section that surprised you most. This song genre finder compares measurements from your audio with eleven broad style profiles. It does not look up the artist or identify a recording. For comparison, YAMNet is a trained sound classifier. You can inspect [the classifier's published weights](https://huggingface.co/audiomagic/yamnet-onnx) separately. This page does not load those weights. The scores here come from the signal in your file and rules that compare its features.",
+      "table": {
+        "caption": "What each reading in the result means",
+        "columns": ["Reading", "What it means", "What to do with it"],
+        "rows": [
+          ["Gap between the top two bars", "A 0.3-point gap (Rock 14.7% vs Electronic / Dance 14.4%) is a close call, not a definite label", "Write \u201cclose match, check the drums\u201d rather than \u201cdefinitely rock\u201d"],
+          ["Share of the score", "Percentages split the total score across all eleven profiles; only five bars are shown, so they usually add up to less than 100%", "Compare the gap and the bar shapes, not a rounded total"],
+          ["Synthetic noise test", "Fourteen seconds of noise with a regular pulse returned the same close pair, 120 BPM and energy 54", "Check the input when speech, applause or room sound fills a short clip"],
+          ["Technical detail", "Shows the share of sound below 250 Hz, the middle of the spectrum and beat regularity behind each score", "Listen for a sound in that range before trusting the label"],
+          ["Tempo (BPM)", "Estimated pulse; a dash in the overall tempo field means the estimate was unclear", "Tap for fifteen seconds and multiply by four; 60 may be every other beat"],
+          ["Energy (0\u2013100)", "Signal level, not speed: a louder master reads higher than a quiet take at the same tempo", "Compare exports made with similar level settings"],
+          ["Section times", "Up to eight time ranges, spaced across the recording; the noise test showed 0:00, 0:05 and 0:09", "Play a few seconds either side of each timestamp"]
+        ]
+      },
       "items": [
         {
           "title": "Read the gap between the first two bars",
@@ -47,6 +60,18 @@
       "id": "how-to-use",
       "title": "How to use the song genre finder on your own track",
       "body": "Decide what the tag will help you do before choosing the file. Picking a folder for a complete release and finding a reference for an eight-bar passage call for different listening tests. Keep the unedited original so you can return to it after testing a shorter selection.",
+      "table": {
+        "caption": "From file to finished tag, in six steps",
+        "columns": ["Step", "What to do", "What to compare"],
+        "rows": [
+          ["1. Pick the version", "Final mix for a release tag; a clip around the passage for a production question", "Check the chosen name and size, then start and leave the tab open while it decodes"],
+          ["2. Write your impression first", "Listen once without looking at the bars and describe it in a line", "Match the note against the first two suggestions"],
+          ["3. Use the section times", "Up to eight ranges, spaced across the recording; a timestamp need not land on a beat", "Listen a few seconds either side in your player"],
+          ["4. Follow the change", "Compare an opening range with a chorus range", "Look for a new rhythm, stronger bass or wider arrangement rather than a closer microphone"],
+          ["5. Test a second excerpt", "Two clips of equal length from one export, same format and gain", "If both clips share a close second choice, that style may describe the whole piece"],
+          ["6. Save the tag", "Record version, passage, primary and alternate style; use Copy result as text", "Leave the original audio intact; edit library tags separately"]
+        ]
+      },
       "steps": [
         {
           "title": "Choose the version that matches your question",
@@ -78,6 +103,18 @@
       "id": "formats-and-limits",
       "title": "Audio formats, silent files and uncertain matches",
       "body": "A file can play in a desktop editor and still fail to open in the browser. Decode problems, a lack of audible material and two nearly equal styles have different remedies. Match the symptom you actually see before converting a large library.",
+      "table": {
+        "caption": "Match the symptom to its remedy",
+        "columns": ["Symptom", "Cause", "What to try"],
+        "rows": [
+          ["The file will not open", "A container or codec the browser cannot decode; a renamed extension leaves the sound unchanged", "Use a local MP3 or PCM WAV, or export a fresh copy from the original project"],
+          ["The audio is silent", "A muted bus, an empty render or a selection after the last sound", "Check the waveform, then export the intended range again"],
+          ["Too little to measure", "A single click or brief effect with little material over time", "Trim empty ends and choose a passage with several beats or a sustained phrase"],
+          ["A new filename gave the same bars", "The tool reads the audio data, never the name or artist field", "Expect identical scores; compare duration, edits and levels when two exports differ"],
+          ["The browser runs out of memory", "A small compressed file occupies much more space after decoding", "Analyze a representative passage, close other media tabs or split into movements"],
+          ["A narrower scene", "Only eleven broad profiles, e.g. R&B / Funk and Electronic / Dance", "Keep the artist\u2019s own description alongside the broad library tag"]
+        ]
+      },
       "items": [
         {
           "title": "The file will not open",
@@ -109,6 +146,15 @@
       "id": "why-local",
       "title": "When local analysis is useful",
       "body": "An unreleased mix has no public catalog entry to look up. This song genre finder starts with a file already on your device. Other tools accept different inputs. [NotaGen, for one, asks for an uploaded song or a streaming link before its model listens (as of 21 December 2026)](https://notagen.ai/song-genre-finder). For a comparison of methods, [an open-source audio analysis guide](https://www.tensorflow.org/hub/tutorials/yamnet) explains how a trained audio classifier works. Here, the browser combines measurements of frequency balance, changes in sound and beat regularity. Treat the result as a listening aid.",
+      "table": {
+        "caption": "Three local jobs and what to keep from each run",
+        "columns": ["Job", "How the tool helps", "What to keep"],
+        "rows": [
+          ["Sorting unfinished demos", "Run a track you know beside one whose tag is unsettled", "The five matches and a descriptive note for collaborators"],
+          ["Checking a playlist transition", "Compare the end of one track with the start of the next", "An exposed vocal, a level jump or loose-to-steady drums; energy at playback level"],
+          ["Deciding you have enough evidence", "Stop when the tag can be explained in a sentence with a passage behind it", "Both styles when the top two stay close, plus the original description"]
+        ]
+      },
       "items": [
         {
           "title": "Sorting a folder of unfinished demos",

@@ -16,6 +16,7 @@ export default function HomePage({ content }: NativeRouteProps) {
     body?: string;
     items?: Item[];
     steps?: Item[];
+    table?: { caption?: string; columns: string[]; rows: string[][] };
   }[];
   const faq = ((content.faq ?? []) as { question: string; answer: string }[]).map<FaqEntry>((entry) => ({
     key: entry.question,
@@ -110,6 +111,35 @@ export default function HomePage({ content }: NativeRouteProps) {
           </Section>
         {sections.map((section) => (
           <Section key={section.id} id={section.id} title={section.title ? inline(section.title) : undefined} lead={section.body ? inline(section.body) : undefined}>
+            {section.table ? (
+              <figure className="ss-figure">
+                <div className="ss-scroll">
+                  <table>
+                    <thead>
+                      <tr>
+                        {section.table.columns.map((column) => (
+                          <th key={column} scope="col">{inline(column)}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {section.table.rows.map((row, rowIndex) => (
+                        <tr key={rowIndex}>
+                          {row.map((cell, cellIndex) =>
+                            cellIndex === 0 ? (
+                              <th key={cellIndex} scope="row">{inline(cell)}</th>
+                            ) : (
+                              <td key={cellIndex}>{inline(cell)}</td>
+                            ),
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {section.table.caption ? <figcaption>{inline(section.table.caption)}</figcaption> : null}
+              </figure>
+            ) : null}
             {section.steps?.length ? <Points items={section.steps.map(point)} ordered /> : null}
             {section.items?.length ? <Points items={section.items.map(point)} /> : null}
             {section.id === "why-local" ? <p className="ss-small">Last updated: {content.lastUpdated}</p> : null}

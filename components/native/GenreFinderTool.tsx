@@ -140,6 +140,7 @@ export default function GenreFinderTool({
   const [errorKind, setErrorKind] = useState<ErrorKind>("generic");
   const [errorDetail, setErrorDetail] = useState("");
   const [copied, setCopied] = useState(false);
+  const [fromSample, setFromSample] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [previewDone, setPreviewDone] = useState(false);
@@ -156,6 +157,7 @@ export default function GenreFinderTool({
     setPreviewUrl(null);
     setPreviewDone(false);
     setPlaying(false);
+    setFromSample(false);
     setFile(next);
     setResult(null);
     setProgress(null);
@@ -177,8 +179,9 @@ export default function GenreFinderTool({
     if (dropped) chooseFile(dropped);
   }, [chooseFile]);
 
-  const analyze = useCallback(async () => {
-    if (!file || phase === "working") return;
+  const analyze = useCallback(async (fileOverride?: File) => {
+    const target = fileOverride ?? file;
+    if (!target || phase === "working") return;
     const ticket = ++request.current;
     const current = () => request.current === ticket;
     setPhase("working");
@@ -188,8 +191,8 @@ export default function GenreFinderTool({
     setProgress({ stage: "decoding", pct: 5 });
     let context: AudioContext | undefined;
     try {
-      if (!file.size) throw new Error("empty");
-      const bytes = await file.arrayBuffer();
+      if (!target.size) throw new Error("empty");
+      const bytes = await target.arrayBuffer();
       if (!current()) return;
       // A WAV whose data chunk holds no samples has nothing to analyse:
       // answer from the header instead of trusting the decoder.
@@ -226,8 +229,13 @@ export default function GenreFinderTool({
     const buffer = makeSampleBuffer(ctx.sampleRate);
     void ctx.close().catch(() => {});
     const wav = encodeWav(buffer);
-    chooseFile(new File([wav], "sample-house-loop-118bpm.wav", { type: "audio/wav" }));
-  }, [chooseFile]);
+    const sample = new File([wav], "sample-house-loop-118bpm.wav", { type: "audio/wav" });
+    chooseFile(sample);
+    setFromSample(true);
+    // The sample is its own interaction: one click gives a visible result,
+    // separate from picking a customer file and pressing Analyze.
+    void analyze(sample);
+  }, [chooseFile, analyze]);
 
   const togglePreview = useCallback(() => {
     const el = audioRef.current;
@@ -381,7 +389,10 @@ export default function GenreFinderTool({
       ) : null}
 
       {phase === "result" && result ? (
-        <div className="gf-result gf-part capability-output" aria-live="polite" data-tool-output>
+        <div className="gf-result gf-part capability-output" aria-live="polite" data-tool-output data-sample={fromSample ? "true" : undefined}>
+          {fromSample ? (
+            <p className="ss-smallprint" data-sample-result>Sample result from the built-in 118 BPM demo loop. Your own file is analyzed the same way.</p>
+          ) : null}
           <div className="gf-top">
             <div className="gf-top-main">
               <div className="gf-top-label">{ui.topGenreLabel}</div>

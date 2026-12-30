@@ -25,6 +25,11 @@ export default function LegalPage({ content }: NativeRouteProps) {
         <article className="ss-article">
         <h1>{content.h1}</h1>
         {content.heroText ? <p className="ss-lead lead">{inline(content.heroText)}</p> : null}
+        {content.lastUpdated ? (
+          <p className="ss-small">
+            Last updated: <time dateTime={content.lastUpdated}>{content.lastUpdated}</time>
+          </p>
+        ) : null}
         {sections.map((section) => (
           <Section key={section.id} id={section.id} title={section.title} className="home-section">
             {section.body ? <p>{inline(section.body)}</p> : null}

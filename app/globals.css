@@ -146,9 +146,17 @@
   .gf-workbench .ss-tool-part:first-child { padding-inline-end: var(--sp-1); }
 }
 
-/* Reading rhythm: prose reads at about 45-75 characters a line; the kit's
-   80ch default rendered about 84-96 characters. 70ch is the shared fix. */
-:root { --ss-measure: 70ch; }
+/* Reading rhythm: prose reads at about 45-80 characters a line; the kit's
+   80ch default rendered about 84-96 characters. 70ch capped at 51rem keeps
+   one right edge across font sizes on every page. */
+:root { --ss-measure: min(70ch, 51rem); }
+
+/* Titles, leads and prose share one measure, and wrap between phrases
+   instead of leaving a short orphan last line. */
+:where(h1, h2, h3, .ss-lead) { max-inline-size: var(--ss-measure); text-wrap: balance; }
+:where(.ss-lead, p, li) { text-wrap: pretty; }
+main :where(p, li) { max-inline-size: var(--ss-measure); }
+main :where(.ss-lead) { max-inline-size: var(--ss-lead); }
 
 /* Pricing prose keeps the kit's own measure; pricing sections stay full
    feature width, so the plans grid and the comparison table are never
@@ -219,6 +227,9 @@
    from the section token, never from a first or last child's own margin. --- */
 .ss-section > .ss-container > :first-child { margin-block-start: 0; }
 .ss-section > .ss-container > :last-child { margin-block-end: 0; }
+.ss-hero + .ss-section,
+.ss-section + .ss-section.ss-band,
+.ss-section.ss-band + .ss-section { padding-block-start: 0; }
 
 /* --- The tool's own marks: the result bar chart, the level-style section list
    and the two states of the primary action. All drawn from the result data. */

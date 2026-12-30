@@ -4,6 +4,7 @@
   "h1": "Privacy",
   "heroText": "",
   "ctas": [],
+  "lastUpdated": "2026-12-29",
   "sections": [
     {
       "id": "audio-never-uploaded",
@@ -67,6 +68,7 @@
     "@context": "https://schema.org",
     "@type": "Article",
     "headline": "Privacy",
+    "dateModified": "2026-12-29",
     "publisher": {
       "@type": "Organization",
       "name": "Song Genre Finder",
