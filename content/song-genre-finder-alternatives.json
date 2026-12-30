@@ -1,0 +1,105 @@
+{
+  "title": "Song Genre Finder Alternatives: Which Method Fits?",
+  "description": "Compare song genre finder alternatives by input, privacy and output, and see when local analysis beats song-name lookup or human identification.",
+  "h1": "Song genre finder alternatives: which approach fits your track?",
+  "heroText": "Browser-local audio analysis best fits private files on your device. Song-name lookup fits recordings that exist in searchable catalogs. Human or community identification can add context, scene knowledge and interpretation, but usually asks you to describe or share the track. Choose by the evidence you can legitimately provide—not by a generic accuracy promise.",
+  "ctas": [
+    {
+      "label": "Open the Song Genre Finder",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See plan limits and export options",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "lookup-based-tools",
+      "title": "Lookup-based tools: fast metadata, limited reach",
+      "body": "Lookup services answer a metadata question: which catalog entry matches this recording, artist, release or title, and what labels has that entry collected? MusicBrainz, Discogs and Last.fm illustrate why results can differ. Their catalogs, release groupings and tagging communities are not interchangeable. A match may return several genre labels, none, or a label attached to a broader release rather than your exact mix. That makes lookup strong for normalization and research, weak for an unlabeled master that has never been cataloged.\n\nThe matrix below is a comparison of methods and documented service models, not a claim from a live benchmark. Song genre finder alternatives should be judged on this kind of input-and-output fit before accuracy language is even relevant."
+    },
+    {
+      "id": "upload-based-tools",
+      "title": "Upload-based tools: useful output, a different privacy bargain",
+      "body": "An upload-based classifier can analyze sound that no catalog recognizes. Its practical advantage is not mystery; it is that the input is audio rather than a search string. For a commissioned track, a white-label DJ edit or a demo under an embargo, however, the decisive fact is where the file goes. Check the provider's current upload terms, retention statements, account requirements and export rules on its own site. A polished results page does not answer any of those questions.\n\nOutput vocabulary also needs inspection. One service may return broad labels that fit a distribution form; another may emphasize mood, energy or niche tags. More labels are not automatically more useful. Before choosing among song genre finder alternatives in this group, test with a file you are allowed to disclose and compare the returned labels against a field you actually need to complete. If a provider publishes only a marketing description, treat its workflow as documented intent, not independently verified performance.\n\nFor an overview of the kinds of hosted audio features a commercial provider documents, see [Cyanite's official documentation](https://docs.cyanite.ai/). That is a documentation reference, not a hands-on review or a statement of current prices."
+    },
+    {
+      "id": "local-analysis",
+      "title": "Local analysis: the working path for files you already have",
+      "body": "Song Genre Finder is designed around a local file rather than a catalog record. Open [Song Genre Finder](/), select a local audio file, run the analysis and inspect the ranked genre, confidence score and supporting evidence alongside BPM, energy and section changes. The site's current pages also describe the sample action as **Try a sample** and the export action as **Download CSV**; use the labels shown on the live page if they differ.\n\nThe important distinction is evidence versus certainty. A confidence score summarizes how strongly the classifier separates candidates; it is not a probability that a human scene would accept the label. Supporting segments let you ask whether the ranking comes from the drop, the chorus, an intro or an unusual breakdown. BPM and energy help you describe the record, but they do not prove genre: plenty of house, breakbeat and electro tracks overlap in tempo and intensity.\n\nThis route wins when the question is \"what labels does this audio suggest?\" It does not replace a title search when your real job is finding an official artist name, label, release date or catalog identifier. Among song genre finder alternatives, it occupies a deliberately narrow lane."
+    },
+    {
+      "id": "human-community",
+      "title": "Human and community identification: context at the price of disclosure",
+      "body": "A knowledgeable listener can distinguish a genre's history from its surface sound. They might hear a garage influence in a track a classifier calls house, recognize a regional microgenre, or explain why two releases sharing a sample belong in different scenes. That interpretive value is real, especially for hybrids and for deciding how a release will be received by a particular audience.\n\nThe exchange is less controlled. A public reply may be a confident opinion rather than expertise. Different listeners can answer different questions: one names a broad genre, another names a subgenre, and a third recommends a similar artist. To make a thread useful, ask for one label per comment, the reasoning and the closest boundary genre. Do not treat reply count as consensus without checking what people are endorsing.\n\nFor unreleased music, post only what you are comfortable distributing. A short excerpt can still reveal an unreleased hook, vocal or collaboration. A private listening group reduces exposure but does not remove it. If disclosure is unacceptable, human help is not an anonymous alternative."
+    },
+    {
+      "id": "recommendations",
+      "title": "Four situations, four clear recommendations",
+      "body": "Use the decision below when you need one default rather than a tour of every service. The common mistake in choosing song genre finder alternatives is optimizing for a successful search result when the real deliverable is a tag inside a spreadsheet or release form.",
+      "items": [
+        {
+          "title": "Local audio files with missing tags",
+          "body": "Start with browser-local analysis. The file itself supplies the evidence, so a missing catalog entry does not stop the run. Use the ranking for a candidate label and the segment evidence to decide whether a broad tag is enough or whether a second label deserves a note."
+        },
+        {
+          "title": "Privacy-sensitive or unreleased files",
+          "body": "Choose local analysis and avoid public listening threads or hosted uploads. Then review the result on a trusted device. Local execution reduces disclosure to the analysis provider; it does not protect a file you separately email, link or post while asking people for opinions."
+        },
+        {
+          "title": "Obscure tracks",
+          "body": "Try catalog lookup only if you have plausible title or artist information, and verify the edition rather than accepting the first similar entry. If the recording is absent from the catalog, name lookup can fail completely while audio analysis still returns an estimate. If both leave you unsure, ask a small expert community with a clearly permissioned excerpt."
+        },
+        {
+          "title": "Batch catalog tagging",
+          "body": "Separate matching from classification. Use identifiers and metadata to reconcile known releases, then analyze only the unmatched or disputed audio. Apply one label vocabulary across both streams and keep provenance—catalog tag, classifier estimate or human decision—so later edits do not turn guesses into apparent facts. For larger Song Genre Finder workflows, review the current limits on the [pricing page](/pricing/) before planning a batch."
+        }
+      ]
+    },
+    {
+      "id": "worked-example",
+      "title": "An editable worked example you can verify",
+      "body": "The example below is a worksheet, not a claimed test result. Replace the sample filename and notes with your own, then record only what the live tool returns. It is designed to expose the difference between an output, a verification and an interpretation—the three things that often get collapsed into a confident-looking tag.",
+      "items": [
+        {
+          "title": "Editable input record",
+          "body": "Filename: `neon-harbor-master-v03.wav` · Ownership or permission to analyze: `confirmed` · Catalog status: `unknown` · Field to fill: `primary genre` · Labels my form allows: `edit this list` · Do not disclose outside device: `yes`"
+        },
+        {
+          "title": "Run and record the actual output",
+          "body": "On the home page, select that file and run the analysis. Copy the displayed top labels in their displayed order, the confidence value exactly as shown, BPM, energy, the sections where supporting evidence appears, and any uncertainty wording. Export with **Download CSV** when that option is available for your run. Leave any field you did not verify blank."
+        },
+        {
+          "title": "What a checked result looks like",
+          "body": "Your completed record is checked only when every copied value matches the screen or CSV for that same file, and when you have listened to the cited sections. A checkable row has the form: `filename | top label as displayed | runner-up as displayed | confidence as displayed | BPM as displayed | evidence location | reviewer note | run date`. Do not replace these fields with values from another track or an illustrative number."
+        },
+        {
+          "title": "Limitations and troubleshooting",
+          "body": "If decoding fails, try a standard uncompressed copy rather than renaming the extension. If silence, an ambient pad or a long spoken intro dominates the evidence, inspect several sections before using the top label. If two labels are close and the track genuinely combines them, keep both in notes and use the allowed broad label in a constrained form. A catalog verifier instead checks title, artist, version and release; a human verifier checks cultural fit and explanation. Those are different kinds of checking, not competing stamps of approval."
+        }
+      ]
+    },
+    {
+      "id": "cost-comparison",
+      "title": "Cost comparison without fictional figures",
+      "body": "Compare cost by what consumes effort: catalog lookup may be free at the point of use but expensive in manual reconciliation; hosted analysis can charge for usage, accounts or exports; local analysis avoids per-upload inference charges but can still have plan limits; human review costs time or community goodwill and rarely scales into uniform records.\n\nFor this site, current free allowances, subscriptions, passes and one-time packs belong on the [pricing page](/pricing/), which is the source to check before planning volume. That page also states which outputs are available without payment and which limits differ by plan. No third-party price is quoted here: without a recoverable official page and its observation date, a figure from a review or research note is not dependable editorial evidence. Nor does a lower listed price establish better value if the service cannot accept your input or produce an export you can use."
+    },
+    {
+      "id": "evidence-and-sources",
+      "title": "Evidence rules, sources and what was not tested",
+      "body": "No live search ranking, response-time test or side-by-side classifier run is reported on this page. Consequently, none of the comparisons above claims measured superiority, a current success rate or a fresh hands-on result. Site capability descriptions come from the site's own product and pricing facts; service behavior described generally above is separated from those product statements.\n\nOfficial documentation, not hands-on evidence: [MusicBrainz database documentation](https://musicbrainz.org/doc/MusicBrainz%20Database) explains its release and recording data model, which is why release-level information and recording-level queries need care. [Discogs API documentation](https://www.discogs.com/developers) documents a separate catalog interface and access model. [Cyanite's documentation](https://docs.cyanite.ai/) is an official starting point for checking hosted audio-analysis inputs and outputs. These links explain documented structures and interfaces; they do not certify the quality of a particular answer for your song. MusicBrainz's own data model is also covered by its [MusicBrainz database schema](https://musicbrainz.org/doc/MusicBrainz_Database/Schema), a useful reminder that artist, release and recording are not synonyms.\n\nBefore adding a future claim about live results, record: exact search URL, exact query string, locale, observation date, input file or query text, account state and the returned evidence. Store screenshots or exported responses where terms permit. Call two results directly comparable only when query, locale and input match; if any differs, label the input mismatch and avoid declaring a winner. Keep a hands-on observation log separate from documentation notes, and date any third-party price from its official URL rather than repeating an unrecoverable research note.\n\nFor readers still comparing song genre finder alternatives, the shortest reliable rule remains the opening one: choose the method that can use the evidence you possess under a privacy boundary you accept. This page's last-updated date is shown with its publication details; it is not an observation date for an unreported live test."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Will this identify the song's artist and title?",
+      "answer": "Not as its primary job. Song Genre Finder estimates genre and related audio attributes from sound. For artist, title, label or release identification, use catalog metadata you can verify or a service explicitly built for catalog matching, then confirm the exact version."
+    },
+    {
+      "question": "Can I combine two labels when a track does not fit one?",
+      "answer": "Yes in your internal notes, especially when segment evidence or human feedback supports a genuine hybrid. In a constrained form with one genre field, use the label that best matches its allowed vocabulary and keep the nuance elsewhere rather than inventing an unrecognized value."
+    }
+  ]
+}

@@ -210,6 +210,17 @@
       "copyContractRef": "copy:6504bfd778ec28e59d2ed3097ed74c54d2110e7b15551449ab2e51ccb4cd76fa",
       "verdict": "not_applicable",
       "lastModified": "2026-12-21"
+    },
+    {
+      "path": "/song-genre-finder-alternatives/",
+      "contentKey": "song-genre-finder-alternatives",
+      "role": "compare",
+      "title": "Song Genre Finder Alternatives: Which Method Fits?",
+      "description": "Compare song genre finder alternatives by input, privacy and output, and see when local analysis beats song-name lookup or human identification.",
+      "index": true,
+      "navLabel": "Alternatives",
+      "lastModified": "2026-12-30",
+      "canonical": "/song-genre-finder-alternatives/"
     }
   ],
   "nav": [
@@ -220,6 +231,10 @@
     {
       "label": "Pricing",
       "href": "/pricing/"
+    },
+    {
+      "href": "/song-genre-finder-alternatives/",
+      "label": "Alternatives"
     }
   ],
   "navGroups": [],
@@ -996,6 +1011,10 @@
         {
           "label": "Contact",
           "href": "/contact/"
+        },
+        {
+          "label": "Alternatives",
+          "href": "/song-genre-finder-alternatives/"
         }
       ]
     },

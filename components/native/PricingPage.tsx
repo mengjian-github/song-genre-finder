@@ -199,6 +199,7 @@ export default function PricingPage({ content }: NativeRouteProps) {
           </section>
         ) : null}
         <p className="ss-small" style={{ marginTop: "var(--space-4)" }}>Last updated: {content.lastUpdated}</p>
+        <p className="ss-body">Choosing between lookup, hosted and local tools? Read our <a href="/song-genre-finder-alternatives/">song genre finder alternatives</a> comparison to see which approach fits your track.</p>
       </main>
       <SiteFooter config={siteConfig} />
     </>
