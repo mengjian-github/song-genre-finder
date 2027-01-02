@@ -20,5 +20,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: normalizeRoutePath(route.path) === "/" ? "weekly" as const : "monthly" as const,
       priority: normalizeRoutePath(route.path) === "/" ? 0.8 : 0.6,
     })));
-  return [...primary, ...locales];
+  // Guide pages published outside siteConfig.routes (content JSON rendered by
+  // the catch-all route) are listed here explicitly so crawlers can find them.
+  const guides: MetadataRoute.Sitemap = [{
+    url: `${absoluteSiteUrl("/guides/song-genre-analysis-how-it-works")}/`,
+    changeFrequency: "monthly",
+    priority: 0.7,
+  }];
+  return [...primary, ...guides, ...locales];
 }
