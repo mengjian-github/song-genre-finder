@@ -53,8 +53,11 @@ function authNotConfigured(request) {
 
 // Aggregated events carry no identifiers: an empty or absent sid stays null,
 // and the props are stored without the kit's per-load attempt_id.
+// trial_task is server-only settlement (backend/trial-task.mjs): a browser
+// cannot post it, under any props, sid or replay.
 function sanitizeEvent(body) {
   if (!body || typeof body !== "object" || typeof body.name !== "string" || !body.name) return null;
+  if (body.name === "trial_task") return null;
   const props = body.props && typeof body.props === "object" ? { ...body.props } : {};
   delete props.attempt_id;
   return { name: body.name.slice(0, 200), path: typeof body.path === "string" ? body.path.slice(0, 300) : null, props };
