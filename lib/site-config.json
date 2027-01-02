@@ -212,6 +212,17 @@
       "lastModified": "2026-12-21"
     },
     {
+      "path": "/guides/song-genre-analysis-how-it-works/",
+      "contentKey": "song-genre-analysis-how-it-works",
+      "role": "guide",
+      "title": "How Song Genre Analysis Works: Signals, Profiles and Confidence",
+      "description": "See how the Song Genre Finder works: local decoding, frame-level audio features, comparison against eleven style profiles, and how to read confidence, evidence, BPM and section changes.",
+      "index": true,
+      "navLabel": "How It Works",
+      "lastModified": "2027-01-05",
+      "canonical": "/guides/song-genre-analysis-how-it-works/"
+    },
+    {
       "path": "/song-genre-finder-alternatives/",
       "contentKey": "song-genre-finder-alternatives",
       "role": "compare",
