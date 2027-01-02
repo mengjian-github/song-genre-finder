@@ -1,0 +1,69 @@
+{
+  "title": "How Song Genre Analysis Works: Signals, Profiles and Confidence",
+  "description": "See how the Song Genre Finder works: local decoding, frame-level audio features, comparison against eleven style profiles, and how to read confidence, evidence, BPM and section changes.",
+  "h1": "How song genre analysis works",
+  "heroText": "This page explains the method behind the song genre finder: what the browser measures in your audio, how those measurements become a ranked list of styles, and how to read a confidence score honestly. No catalog lookup is involved, and no audio leaves your device. To try it, open [Song Genre Finder](/) and choose a local file.",
+  "ctas": [
+    {
+      "label": "Open the Song Genre Finder",
+      "href": "/",
+      "primary": true
+    },
+    {
+      "label": "See plan limits and export options",
+      "href": "/pricing/"
+    }
+  ],
+  "sections": [
+    {
+      "id": "local-decoding",
+      "title": "Step one: the file is decoded on your device",
+      "body": "Song genre analysis here starts with a local audio file, not a song title or a catalog record. When you choose a file, the browser decodes it into raw samples using its own audio decoder. Nothing is uploaded at any stage; the analysis runs entirely on your device. A file the browser cannot decode, a silent file, or audio with too little to measure returns an error message instead of a guess, because a ranking needs real signal to compare."
+    },
+    {
+      "id": "feature-signals",
+      "title": "Step two: frame-level features become the evidence",
+      "body": "The decoded audio is cut into short overlapping frames, and each frame is measured. The measurements include how the sound's energy spreads across frequency bands (sub-bass, bass, low-mid, mid, high-mid and high), where the middle of the spectrum sits, how sharply the sound changes from one frame to the next, and how steady a repeating pulse is. Together these features describe texture and rhythm in numbers: a steady four-on-the-floor beat, a dominant bass region or a sustained orchestral texture each leave a different fingerprint. The tool reads the audio data only. It never looks at the filename or any artist tag, so renaming a file changes nothing."
+    },
+    {
+      "id": "reference-comparison",
+      "title": "Step three: features are compared with eleven style profiles",
+      "body": "The measurements are then scored against eleven broad style profiles, such as Electronic / Dance, Hip-Hop, Rock, Pop, Metal, Jazz, Classical, Ambient, Reggae, R&B / Funk and Folk / Country. Each profile describes where its style's features typically sit: a typical tempo range, a typical balance between low and middle frequencies, how steady the beat usually is. The scores are normalized so the whole set shares one hundred percent of the match, and the five strongest candidates are shown as bars. This is a feature-based comparison, not a trained neural network and not a database lookup: a band measurement cannot identify an individual instrument, a singer or a regional subgenre, and the tool does not claim to."
+    },
+    {
+      "id": "confidence-levels",
+      "title": "Step four: confidence is a share of the match, not a probability",
+      "body": "The confidence number shows each profile's share of the total match across all eleven styles. Only five bars are displayed, so the visible percentages usually add up to less than 100%. A large gap between the top two bars means the evidence points clearly in one direction; a small gap means the track sits near a boundary, and the honest reading is a close call, not a definite label. If the beat was too unclear to measure, the tempo field shows a dash instead of a number. Treat every score as a listening aid: open Technical detail to see the share of sound below 250 Hz, the middle of the spectrum and the beat regularity behind each score, then check the cited passages with your own ears."
+    },
+    {
+      "id": "supporting-readings",
+      "title": "The supporting readings: BPM, energy and section changes",
+      "body": "Alongside the ranking, the analysis reports an estimated tempo in BPM, an energy reading from 0 to 100, and up to eight section estimates spaced across the recording. BPM is an estimate of the dominant pulse; a loud, fast-seeming master and a quiet take at the same tempo can share one BPM while reading differently on energy, because energy measures signal level, not speed. The section estimates score short ranges of the track separately, so you can see whether the top label comes from the intro, the chorus or one unusual breakdown. Their timestamps are starting points for listening, not verified downbeats."
+    },
+    {
+      "id": "illustrative-example",
+      "title": "An illustrative example of reading a close result",
+      "body": "Illustrative example, not a recorded measurement: suppose a track's top bar reads Electronic / Dance and the runner-up reads Hip-Hop a fraction of a point behind, with the evidence citing a large share of sound below 250 Hz and a steady estimated tempo. The useful note for that file is something like \u201cclose match between Electronic / Dance and Hip-Hop, strong low end, steady beat — check the drums before deciding,\u201d not \u201cit is definitely electronic.\u201d Section estimates that agree across the track would strengthen the top label; one section that leans the other way would suggest a hybrid worth noting separately. Replace every value in this pattern with what the live tool actually returns for your file."
+    },
+    {
+      "id": "limits",
+      "title": "What the method cannot do",
+      "body": "Because the comparison is feature-based against eleven broad profiles, some things stay out of reach. The tool cannot name a regional subgenre, identify an artist or a recording, read your mood into a label, or rank audio that is mostly silence, speech, applause or room sound. Narrow scenes grouped inside a broad label (R&B / Funk, Electronic / Dance) cannot be separated. When a ranking surprises you, the fastest check is to play the section the evidence points to. For a tour of other identification methods and when each fits, see the alternatives guide, and for hands-on steps see how to use the song genre finder on the home page."
+    }
+  ],
+  "faq": [
+    {
+      "question": "Is my audio uploaded during the analysis?",
+      "answer": "No. Decoding and scoring both run in your browser, and the audio never leaves your device. See the [privacy policy](/privacy/) for details about site data."
+    },
+    {
+      "question": "Why is the top confidence score often well under 100%?",
+      "answer": "Confidence is each profile's share of the match across all eleven styles, and only the five strongest are displayed. Close scores mean the features genuinely sit between two profiles, which is information, not a malfunction."
+    },
+    {
+      "question": "Does the analysis use a trained AI model?",
+      "answer": "No. The ranking comes from rules that compare measured features of your audio with eleven broad style profiles. It is not a catalog lookup and does not download a model."
+    }
+  ],
+  "lastUpdated": "2027-01-05"
+}
