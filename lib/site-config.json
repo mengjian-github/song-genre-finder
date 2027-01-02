@@ -220,6 +220,7 @@
       "index": true,
       "navLabel": "How It Works",
       "lastModified": "2027-01-05",
+      "routeArchetype": "article_guide",
       "canonical": "/guides/song-genre-analysis-how-it-works/"
     },
     {

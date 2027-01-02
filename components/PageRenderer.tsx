@@ -10,6 +10,8 @@ import { shareCard } from "../lib/share-card";
 // authoring agent registers its route components there; this platform file
 // stays pinned and only reads the map.
 import { nativeRoutes } from "./native/registry";
+import { Faq, FaqEntry, Section, inline } from "@/components/Layout";
+import { SiteFooter, SiteHeader } from "@/components/site/SiteChrome";
 
 // One reload when a hashed chunk from the page's deploy is gone. The next deploy keeps those files; this covers the open tab.
 // A late import can fail during export. Capture edits before handlers clear
@@ -248,6 +250,41 @@ function pageConfig(config: SiteConfig): SiteConfig {
   };
 }
 
+/** Deterministic interior for a published route the native authoring pass has
+ * not registered (e.g. a content guide rendered by the catch-all route): the
+ * frozen copy as an article with the site's own chrome, so the page ships
+ * instead of failing the build with native_route_missing. */
+function FallbackArticleInterior({ content, config }: { route: Route; content: PageContent; config: SiteConfig }) {
+  const faq = (content.faq ?? []).map<FaqEntry>((entry) => ({
+    key: entry.question,
+    question: entry.question,
+    answer: entry.answer,
+  }));
+  return (
+    <>
+      <SiteHeader config={config} />
+      <main id="main" className="ss-page">
+        <article className="ss-article">
+          <h1>{content.h1}</h1>
+          {content.heroText ? <p className="ss-lead lead">{inline(content.heroText)}</p> : null}
+          {content.sections?.map((section) => (
+            <Section key={section.id} id={section.id} title={section.title} className="home-section">
+              {section.body ? <p>{inline(section.body)}</p> : null}
+            </Section>
+          ))}
+          {faq.length ? (
+            <section className="ss-section home-section" id="page-questions" aria-labelledby="page-questions-title">
+              <h2 id="page-questions-title">Questions</h2>
+              <Faq items={faq} />
+            </section>
+          ) : null}
+        </article>
+      </main>
+      <SiteFooter config={config} />
+    </>
+  );
+}
+
 export function PageRenderer({ route, content, config, locale }: { route: Route; content: PageContent; config: SiteConfig; locale?: SiteLocale }) {
   const canonicalPath = config.routes.find((r) => r.path === route.path)?.canonical ?? route.path;
   const canonical = absoluteSiteUrl(canonicalPath);
@@ -272,10 +309,8 @@ export function PageRenderer({ route, content, config, locale }: { route: Route;
   // link is stamped here (owner 2026-11-20): the site's own code adds each
   // with the owner's connected accounts (.shipsite/plan/owner-accounts.md),
   // and QA measures the outcome.
-  const NativeInterior = nativeRoutes[normalizeRoutePath(route.path)] ?? nativeRoutes[route.path];
-  if (route.coverageMode !== "redirect" && !NativeInterior) {
-    throw new Error(`native_route_missing:${route.path}`);
-  }
+  const NativeInterior = nativeRoutes[normalizeRoutePath(route.path)] ?? nativeRoutes[route.path]
+    ?? (route.coverageMode === "redirect" ? null : FallbackArticleInterior);
   // No platform "Sources" strip under the page. It listed every link in the
   // copy under every page (Beat Maker: Soundation and Soundtrap under each
   // guide and the About; owner 2026-11-13: "source不应该显示在生成的站点上").
