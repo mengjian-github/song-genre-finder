@@ -20,12 +20,7 @@ type PricingSection = {
 export default function PricingPage({ content }: NativeRouteProps) {
   const sections = (content.sections ?? []) as PricingSection[];
   const plans = sections.find((section) => section.id === "plans");
-  const rest = sections
-    .filter((section) => section.id !== "plans")
-    .sort((a, b) => {
-      const order = ["comparison", "paid-value", "trust"];
-      return Math.max(order.indexOf(a.id ?? ""), 0) - Math.max(order.indexOf(b.id ?? ""), 0);
-    });
+  const rest = sections.filter((section) => section.id !== "plans");
   const faq = ((content.faq ?? []) as { question: string; answer: string }[]).map<FaqEntry>((entry) => ({
     key: entry.question,
     question: entry.question,
@@ -99,27 +94,8 @@ export default function PricingPage({ content }: NativeRouteProps) {
         <h1 className="text-display">{content.h1}</h1>
         <p className="ss-lead lead">{inline(content.heroText)}</p>
         {plans ? (
-          <Section
-            id={plans.id}
-            title={plans.title}
-            className="home-section"
-            aside={
-              <table>
-                <caption>Paid plans at a glance</caption>
-                <tbody>
-                  <tr><th scope="row">Songs a month</th><td>150–600</td></tr>
-                  <tr><th scope="row">Files per run</th><td>10–50</td></tr>
-                  <tr><th scope="row">CSV export</th><td>every result</td></tr>
-                  <tr><th scope="row">Team seats</th><td>up to 3</td></tr>
-                </tbody>
-              </table>
-            }
-          >
+          <Section id={plans.id} title={plans.title} className="home-section">
             {plans.body ? <p>{inline(plans.body)}</p> : null}
-          </Section>
-        ) : null}
-        {plans ? (
-          <Section className="home-section">
             <Plans
               periods={{ month: "Monthly", year: "Yearly", label: "Billing period" }}
               defaultPeriod="month"
